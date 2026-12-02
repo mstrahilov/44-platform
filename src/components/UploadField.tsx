@@ -18,9 +18,11 @@ type UploadFieldProps = {
   onChange: (nextValue: string) => void;
   onAudioMetadata?: (durationSeconds: number) => void;
   onAudioAnalysis?: (analysis: { durationSeconds: number | null; waveformPeaks: number[]; mimeType: string; fileSizeBytes: number }) => void;
+  onFileNameChange?: (fileName: string) => void;
   hideLabel?: boolean;
   hideSuccessMessage?: boolean;
   hideActionsWhenPreviewed?: boolean;
+  fullWidthAction?: boolean;
   storage?: 'public' | 'private-item' | 'audio-track';
   audioAssetId?: string;
   onAudioAssetChange?: (assetId: string) => void;
@@ -40,9 +42,11 @@ export function UploadField({
   onChange,
   onAudioMetadata,
   onAudioAnalysis,
+  onFileNameChange,
   hideLabel = false,
-  hideSuccessMessage = false,
+  hideSuccessMessage = true,
   hideActionsWhenPreviewed = false,
+  fullWidthAction = false,
   storage = 'public',
   onAudioAssetChange,
   onUploadingChange,
@@ -74,6 +78,7 @@ export function UploadField({
       // uploads use lightweight media metadata instead of decoding the entire file
       // in memory, which keeps phone uploads from competing with audio analysis.
       onChange(uploadedValue);
+      onFileNameChange?.(file.name);
       if (processed) {
         onAudioAssetChange?.(processed.assetId);
         if (processed.durationSeconds && onAudioMetadata) onAudioMetadata(Math.ceil(processed.durationSeconds));
@@ -125,13 +130,13 @@ export function UploadField({
   }
 
   return (
-    <div className="dashboard-field">
+    <div className="dashboard-field" style={fullWidthAction ? { width: '100%', marginTop: '16px' } : undefined}>
       {!hideLabel && <div className="dashboard-field-label">{label}</div>}
       {value && previewKind !== 'none' && (previewKind === 'image' || accept?.includes('image')) ? (
         <div className="upload-preview upload-preview-image ui44-media-preview ui44-media-preview-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={value} alt="" />
-          <button type="button" className="upload-preview-remove" aria-label={`Remove ${label}`} onClick={() => { onChange(''); onAudioAssetChange?.(''); }}>
+          <button type="button" className="upload-preview-remove" aria-label={`Remove ${label}`} onClick={() => { onChange(''); onAudioAssetChange?.(''); onFileNameChange?.(''); }}>
             ×
           </button>
         </div>
@@ -143,8 +148,8 @@ export function UploadField({
           </button>
         </div>
       ) : null}
-      {!(hideActionsWhenPreviewed && value) ? <div className="ui44-upload-actions">
-        <label htmlFor={inputId} className={`os-button os-button-secondary os-button-compact${uploading ? ' ui44-upload-button-busy' : ''}`}>
+      {!(hideActionsWhenPreviewed && value) ? <div className="ui44-upload-actions" style={fullWidthAction ? { width: '100%', display: 'grid' } : undefined}>
+        <label htmlFor={inputId} className={`os-button os-button-secondary os-button-compact${uploading ? ' ui44-upload-button-busy' : ''}`} style={fullWidthAction ? { width: '100%', display: 'flex', flex: '1 1 100%', boxSizing: 'border-box', justifyContent: 'center' } : undefined}>
           {uploading ? (storage === 'audio-track' ? 'Preparing…' : 'Uploading…') : buttonLabel}
         </label>
         <Ui44FileInput
@@ -154,7 +159,6 @@ export function UploadField({
           disabled={uploading}
           className="ui44-file-input-hidden"
         />
-        {value ? <span className="upload-state upload-state-complete">Uploaded</span> : null}
       </div> : null}
       {message && !(hideSuccessMessage && message === 'Upload complete.') ? (
         <div

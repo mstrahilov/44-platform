@@ -25,7 +25,7 @@ import {
 } from '@/lib/domain/releaseFeatures';
 
 type LibraryMetricRow = StudioLibraryMetric;
-type StudioRowIconName = 'calendar' | 'play' | 'music' | 'book' | 'game' | 'waveform';
+type StudioRowIconName = 'calendar' | 'calendarPlus' | 'play' | 'video' | 'music' | 'book' | 'game' | 'asset' | 'waveform';
 
 type OverviewState = {
   products: Product[];
@@ -51,6 +51,7 @@ export default function StudioPage() {
   const studioToolbarActions = useMemo(() => STUDIO_CREATE_ACTIONS.map(action => ({
     id: action.href,
     label: action.label,
+    icon: <StudioRowIcon name={action.icon} />,
     onSelect: () => router.push(action.href),
   })), [router]);
   useTopbarOverflow(user && profile && isCreatorProfile(profile) ? studioToolbarActions : undefined);
@@ -157,7 +158,7 @@ export default function StudioPage() {
         <main className="dashboard-page">
           <HubHero
             title="Studio"
-            copy="Creator tools, catalog health, and earnings live here once you sign in."
+            copy="Creator tools and catalog health live here once you sign in."
           />
           <EmptyMessage>Log in to use your creator Studio.</EmptyMessage>
           <div className="ui44-centered-action">
@@ -366,10 +367,13 @@ function StudioOverviewRow({
 function StudioRowIcon({ name }: { name: StudioRowIconName }) {
   const paths: Record<StudioRowIconName, ReactNode> = {
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>,
+    calendarPlus: <><rect x="3" y="4" width="15" height="16" rx="2" /><path d="M16 2v5M7 2v5M3 9h15M19 15v6M16 18h6" /></>,
     play: <><path d="m8 5 12 7-12 7z" /></>,
+    video: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m10 9 5 3-5 3z" /></>,
     music: <><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></>,
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20" /></>,
     game: <><path d="M6 8h12a4 4 0 0 1 3.8 5.3l-1 3A2.5 2.5 0 0 1 17 18l-2.5-2h-3L9 18a2.5 2.5 0 0 1-3.8-1.7l-1-3A4 4 0 0 1 8 8" /><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01" /></>,
+    asset: <><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 12 8 4 8-4M4 17l8 4 8-4" /></>,
     waveform: <><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M22 11v2" /></>,
   };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -394,12 +398,12 @@ function eventYearIsCurrent(value: string, timezone: string) {
 
 
 const STUDIO_CREATE_ACTIONS = [
-  { label: 'Add Music', href: '/studio/products/new?section=music' },
-  { label: 'Add Video', href: '/studio/videos/new' },
-  { label: 'Add Book', href: '/studio/products/new?section=books' },
-  { label: 'Add Asset', href: '/studio/assets/new' },
-  { label: 'Add Game', href: '/studio/products/new?section=games' },
-  { label: 'Add Event', href: '/studio/events/new' },
+  { label: 'Add Music', href: '/studio/products/new?section=music', icon: 'music' as const },
+  { label: 'Add Video', href: '/studio/videos/new', icon: 'video' as const },
+  { label: 'Add Book', href: '/studio/products/new?section=books', icon: 'book' as const },
+  { label: 'Add Asset', href: '/studio/assets/new', icon: 'asset' as const },
+  { label: 'Add Game', href: '/studio/products/new?section=games', icon: 'game' as const },
+  { label: 'Add Event', href: '/studio/events/new', icon: 'calendarPlus' as const },
 ];
 
 function StudioCreateMenu() {
@@ -443,6 +447,7 @@ function StudioCreateMenu() {
         {open && <div className="ui44-paper-menu page-filter-popover studio-create-popover" role="menu" aria-label="Add Studio content">
           {STUDIO_CREATE_ACTIONS.map(action => (
             <Link key={action.href} href={action.href} className="ui44-paper-menu-item page-filter-option" role="menuitem" onClick={() => setOpen(false)}>
+              <span className="studio-create-action-icon" aria-hidden="true"><StudioRowIcon name={action.icon} /></span>
               {action.label}
             </Link>
           ))}

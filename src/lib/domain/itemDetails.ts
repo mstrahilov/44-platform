@@ -4,6 +4,7 @@ import { getProductExperience } from '@/lib/experience';
 import { comparePublicCatalogProducts, type Product } from '@/lib/products';
 import type { ProductAchievement, Track, UserAchievement } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
+import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 import { getPublicNativeContent } from '@/lib/domain/nativeContent';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import { beatReviewSurfacesEnabled, hydrateBeatProducts, listBuyerBeatLicenses } from '@/lib/domain/beats';
@@ -102,6 +103,7 @@ export async function getLibraryItemBundle(userId: string, libraryEntryId: strin
   if (error) throw error;
 
   const authorizedAssets = await Promise.all(((assetResult.data ?? []) as ItemAssetManifestRow[]).map(async asset => {
+    if (!FILE_DOWNLOADS_AVAILABLE) return { ...asset, file_url: null };
     if (!asset.is_unlocked || !asset.storage_path) return asset;
     const signed = await supabase.storage.from('item-files').createSignedUrl(asset.storage_path, 300);
     if (signed.error) throw signed.error;

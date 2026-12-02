@@ -2,6 +2,7 @@ import type { Database } from '@/lib/database.types';
 import type { Product } from '@/lib/products';
 import type { ProductCategory, Track } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { isMissingFunctionError } from '@/lib/schemaCompat';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 
@@ -70,6 +71,7 @@ export async function replaceStudioItemTaxonomy(itemId: string, typeId: string, 
 }
 
 export async function createStudioItem(payload: ItemInsert) {
+  if (COMMERCE_PAUSED) payload = { ...payload, price_cents: 0, local_price_cents: null, local_currency: null, market_mode: 'global', is_free: true, download_purchase_enabled: false };
   const result = await supabase.from('catalog_items').insert(payload).select('id').single();
   if (result.error) throw result.error;
   return result.data.id;
@@ -133,7 +135,7 @@ export async function loadStudioItemEditor(itemId: string, ownerId: string) {
     supabase.from('book_contents').select('*').eq('item_id', itemId).maybeSingle(),
     supabase.from('sample_pack_files').select('*').eq('item_id', itemId).order('sort_order'),
     listReleaseCreatorVideos(itemId),
-    supabase.from('audio_assets' as never).select('id,track_id,status,stream_public_url').in('track_id',
+    supabase.from('audio_assets' as never).select('id,track_id,status,stream_public_url,original_filename').in('track_id',
       (await supabase.from('tracks').select('id').eq('item_id', itemId)).data?.map(track => track.id) ?? []),
   ]);
   const error = trackResult.error || assetResult.error || achievementResult.error || typeResult.error || tagResult.error || linkResult.error || relatedResult.error || bookResult.error || samplesResult.error || audioAssetResult.error;
@@ -151,7 +153,7 @@ export async function loadStudioItemEditor(itemId: string, ownerId: string) {
     bookContent: bookResult.data,
     sampleFiles: samplesResult.data ?? [],
     attachedVideos: videos as ReleaseCreatorVideo[],
-    audioAssets: (audioAssetResult.data ?? []) as unknown as Array<{ id: string; track_id: string; status: string; stream_public_url: string | null }>,
+    audioAssets: (audioAssetResult.data ?? []) as unknown as Array<{ id: string; track_id: string; status: string; stream_public_url: string | null; original_filename: string | null }>,
   };
 }
 
@@ -159,6 +161,16 @@ export async function updateStudioItem(itemId: string, ownerId: string, payload:
   if (!ownerId) throw new Error('Could not verify the Item owner.');
   const itemPatch = { ...payload };
   delete itemPatch.status;
+  // Keep historical commerce values when saving unrelated editor changes.
+  if (COMMERCE_PAUSED) {
+    delete itemPatch.price_cents;
+    delete itemPatch.local_price_cents;
+    delete itemPatch.local_currency;
+    delete itemPatch.market_mode;
+    delete itemPatch.available_locally_only;
+    delete itemPatch.is_free;
+    delete itemPatch.download_purchase_enabled;
+  }
   const result = await supabase.rpc('update_owned_item', { target_item_id: itemId, patch: itemPatch });
   if (result.error) throw new Error(result.error.message);
 }

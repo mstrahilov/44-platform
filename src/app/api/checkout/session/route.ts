@@ -1,5 +1,6 @@
 import { persistSanitizedErrorEvent } from '@/lib/server/opsErrorSink';
 import type Stripe from 'stripe';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import {
   authenticateCommerceRequest,
   automaticTaxEnabled,
@@ -27,6 +28,7 @@ type CheckoutRequestBody = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
+  if (COMMERCE_PAUSED) return Response.json({ error: 'Purchasing is currently unavailable.', code: 'commerce_paused' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   let orderId: string | null = null;
   try {
     const user = await authenticateCommerceRequest(request);

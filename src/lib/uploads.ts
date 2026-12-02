@@ -163,6 +163,13 @@ export async function uploadPrivateItemFile(params: { file: File; folder: string
   return { path, bucket: 'item-files' };
 }
 
+/** Remove a private upload that was staged but never attached to an Item. */
+export async function removePrivateItemFile(path: string) {
+  if (!path) return;
+  const result = await supabase.storage.from('item-files').remove([path]);
+  if (result.error) throw result.error;
+}
+
 export function getUploadErrorMessage(error: unknown) {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
     const message = error.message;

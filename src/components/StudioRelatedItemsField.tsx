@@ -28,6 +28,15 @@ type Props = {
   releaseOnly?: boolean;
 };
 
+export function StudioRelatedReleaseEmptyState({ onSelect, disabled = false }: { onSelect: () => void; disabled?: boolean }) {
+  return <>
+    <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-feature-panel studio-visuals-panel">
+      <p className="dashboard-form-note studio-visual-empty">No release attached yet.</p>
+    </div>
+    <button type="button" className="os-button os-button-secondary studio-video-select-release-button" disabled={disabled} onClick={onSelect}>Select Release</button>
+  </>;
+}
+
 /** Curated links to another item owned by the same creator. */
 export function StudioRelatedItemsField({ userId, itemId, selectedIds, onSelectedIdsChange, enabled = true, onEnabledChange, allowedExperienceType, releaseOnly = false }: Props) {
   const [items, setItems] = useState<StudioRelatedItem[]>([]);
@@ -96,7 +105,7 @@ export function StudioRelatedItemsField({ userId, itemId, selectedIds, onSelecte
               {selectedItems[0].cover_url ? <img className="studio-video-release-artwork" src={selectedItems[0].cover_url} alt="" /> : <span className="studio-video-release-placeholder" aria-hidden="true">44</span>}
               <span className="studio-video-release-title">{selectedItems[0].title}</span>
               <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => setPickerOpen(true)}>Change</button>
-            </div> : <button type="button" className="os-button os-button-secondary studio-video-select-release-button" onClick={() => setPickerOpen(true)}>Select Release</button>}
+            </div> : <StudioRelatedReleaseEmptyState onSelect={() => setPickerOpen(true)} />}
           </div>
         ) : (
           <div className="studio-related-items-controls">

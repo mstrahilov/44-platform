@@ -8,6 +8,7 @@ import type { Product } from '@/lib/products';
 import { ExternalLinkActions } from '@/components/ExternalLinkActions';
 import type { ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import { OS44Button } from '@/components/OS44Button';
+import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 import { YouTubeInlinePlayer } from '@/components/YouTubeInlinePlayer';
 import { DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 
@@ -273,7 +274,7 @@ export function LibraryBonusContentSection({
   bonusAssets: LibraryBonusAsset[];
   unlocked: boolean;
 }) {
-  if (bonusAssets.length === 0) return null;
+  if (!FILE_DOWNLOADS_AVAILABLE || bonusAssets.length === 0) return null;
 
   return (
     <div className="view-section">
@@ -326,6 +327,7 @@ export function LibraryVideosSection({ videos, title = 'Visuals' }: { videos: Re
 }
 
 export function LibraryFilesSection({ assets }: { assets: LibraryFileAsset[] }) {
+  if (!FILE_DOWNLOADS_AVAILABLE) return null;
   const files = assets.filter(asset => !['bonus_content', 'bonus_achievement'].includes(asset.asset_type ?? ''));
   if (files.length === 0) return null;
 

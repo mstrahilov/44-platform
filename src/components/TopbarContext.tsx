@@ -14,6 +14,7 @@ export type TopbarTab = {
 export type TopbarOverflowAction = {
   id: string;
   label: string;
+  icon?: ReactNode;
   onSelect?: () => void;
   disabled?: boolean;
   danger?: boolean;

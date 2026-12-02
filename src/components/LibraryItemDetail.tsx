@@ -24,6 +24,7 @@ import { PlaylistTrackList } from '@/components/PlaylistTrackList';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
 import { hideLibraryItem } from '@/lib/domain/library';
 import type { BeatLicenseGrant } from '@/lib/domain/beats';
+import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 import { supabase } from '@/lib/supabase';
 
 type LibraryKind = 'product';
@@ -163,8 +164,6 @@ function ProductLibraryDetail({
     label: includedFile.asset_type === 'book' ? 'Open' : 'Download',
     href: includedFile.file_url,
   } : baseAction;
-  const downloadHref = action.href;
-  const downloadUnavailableMessage = action.missingMessage;
   const runtimeKind = getProductRuntimeKind(product);
   const isMusic = runtimeKind === 'music';
   const isBook = runtimeKind === 'book';
@@ -230,8 +229,7 @@ function ProductLibraryDetail({
     ] : []),
     ...(isBook ? [{ id: 'open-book', label: 'Read', onSelect: () => {
       if (bookContent) router.push(`/reader/${product.id}?returnTo=${encodeURIComponent(`/library/item/${row.id}`)}`);
-      else if (downloadHref) window.open(downloadHref, '_blank', 'noopener,noreferrer');
-      else alert(downloadUnavailableMessage);
+      else alert('This book is not ready to read yet.');
     } }] : []),
     ...(runtimeKind === 'interactive' ? [{ id: 'launch-item', label: 'Play', onSelect: () => router.push(`/launch/${product.id}?returnTo=${encodeURIComponent(`/library/item/${row.id}`)}`) }] : []),
     { id: 'share', label: 'Share', onSelect: () => {
@@ -239,14 +237,10 @@ function ProductLibraryDetail({
       void navigator.clipboard?.writeText(url);
       window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
     } },
-    ...(isAsset ? [{ id: 'download', label: 'Download', onSelect: () => {
-      if (downloadHref) window.open(downloadHref, '_blank', 'noopener,noreferrer');
-      else alert(downloadUnavailableMessage);
-    } }] : []),
     { id: 'remove', label: 'Remove from Library', onSelect: () => {
       void hideLibraryItem(userId, row.id).then(() => router.push('/library')).catch(error => alert(error instanceof Error ? error.message : 'Could not remove this item.'));
     } },
-  ], [bookContent, downloadHref, downloadUnavailableMessage, isAsset, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, userId]));
+  ], [bookContent, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, userId]));
   const overachieverAchievement = achievements.find(achievement => achievement.code === 'overachiever');
   const hasOverachieverUnlocked = Boolean(overachieverAchievement && localUnlockedAchievementIds.has(overachieverAchievement.id));
 
@@ -387,7 +381,7 @@ function ProductLibraryDetail({
   ];
   const readerHref = `/reader/${product.id}?returnTo=${encodeURIComponent(`/library/item/${row.id}`)}`;
   const interactiveHref = `/launch/${product.id}?returnTo=${encodeURIComponent(`/library/item/${row.id}`)}`;
-  const primaryActions: ProductDetailAction[] = isMusic || isAsset ? [] : [{
+  const primaryActions: ProductDetailAction[] = isMusic || isAsset || (!FILE_DOWNLOADS_AVAILABLE && !isBook && runtimeKind !== 'interactive') ? [] : [{
     label: isMusic || runtimeKind === 'interactive' ? 'Play' : isBook ? 'Read' : isAsset ? 'Download' : action.label,
     href: isBook && bookContent ? readerHref : runtimeKind === 'interactive' ? interactiveHref : undefined,
     opensInNewWindow: runtimeKind === 'interactive',
@@ -458,7 +452,7 @@ function ProductLibraryDetail({
         signedDownloads={Object.fromEntries(assets.filter(asset => asset.asset_type === 'sample' && asset.id && asset.file_url).map(asset => [asset.id!, asset.file_url!]))}
       />}
 
-      {isMusic && hasActiveDownload && tracks.some(track => Boolean(track.audio_url)) && (
+      {FILE_DOWNLOADS_AVAILABLE && isMusic && hasActiveDownload && tracks.some(track => Boolean(track.audio_url)) && (
         <div className="view-section" id="downloads">
           <h2 className="view-section-title">Downloads</h2>
           <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
@@ -477,7 +471,7 @@ function ProductLibraryDetail({
         </div>
       )}
 
-      {beatLicenses.length > 0 && <LibraryBeatLicensesSection licenses={beatLicenses} assets={assets} />}
+      {FILE_DOWNLOADS_AVAILABLE && beatLicenses.length > 0 && <LibraryBeatLicensesSection licenses={beatLicenses} assets={assets} />}
       {isMusic && <LibraryBonusContentSection bonusAssets={bonusAssets} unlocked={hasOverachieverUnlocked} />}
       {!isMusic && !isBook && !isAsset && <LibraryFilesSection assets={assets} />}
       <ProductUpdatesSection productId={product.id} emptyMessage="No updates from this creator yet." />

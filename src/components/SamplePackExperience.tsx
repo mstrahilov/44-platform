@@ -5,6 +5,7 @@ import { useMusicPlayer, useMusicPlayerTime, type MusicQueueTrack } from '@/comp
 import type { SamplePackFile, SamplePlaybackProgress } from '@/lib/domain/nativeContent';
 import { listSampleProgress, saveSampleProgress } from '@/lib/domain/nativeContent';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
+import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 
 export function SamplePackExperience({
   itemId,
@@ -81,10 +82,10 @@ export function SamplePackExperience({
 
   return <div className={library ? 'view-section view-tracklist-section sample-pack-experience' : 'sample-pack-experience'}>
     {samples.length === 0 ? (
-      <p className="app-empty-text">No sample previews have been added yet.{library && fullPackUrl ? ' The full pack is ready to download.' : ''}</p>
+      <p className="app-empty-text">No sample previews have been added yet.{FILE_DOWNLOADS_AVAILABLE && library && fullPackUrl ? ' The full pack is ready to download.' : ''}</p>
     ) : <PlaylistTrackList label="Sample tracks" rows={samples.map((sample, index) => {
       const active = currentTrack?.id === sample.id;
-      const downloadUrl = sample.source_asset_id ? signedDownloads[sample.source_asset_id] : undefined;
+      const downloadUrl = FILE_DOWNLOADS_AVAILABLE && sample.source_asset_id ? signedDownloads[sample.source_asset_id] : undefined;
       return {
         id: sample.id,
         number: index + 1,

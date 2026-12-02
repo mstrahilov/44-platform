@@ -5,10 +5,13 @@
  * server-authoritative and fail closed through commerce_runtime_controls.
  */
 /** Emergency public presentation switch. Server-side order gates remain authoritative. */
-export const PUBLIC_PURCHASES_AVAILABLE = process.env.NEXT_PUBLIC_PUBLIC_PURCHASES_AVAILABLE === 'true';
+// Temporary product pause. Keep prices, files, and accounting records intact for 1.2.
+export const COMMERCE_PAUSED = true;
+export const FILE_DOWNLOADS_AVAILABLE = false;
+export const PUBLIC_PURCHASES_AVAILABLE = !COMMERCE_PAUSED && process.env.NEXT_PUBLIC_PUBLIC_PURCHASES_AVAILABLE === 'true';
 
 /** 1.2 launched standard non-exclusive Beat checkout independently of other paid formats. */
-export const PUBLIC_BEAT_PURCHASES_AVAILABLE = true;
+export const PUBLIC_BEAT_PURCHASES_AVAILABLE = !COMMERCE_PAUSED;
 
 export function cartCheckoutUiAvailable(items: Array<{
   offer_id?: string | null;

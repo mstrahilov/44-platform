@@ -2,6 +2,7 @@
 
 import { Ui44CheckboxInput, Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
 import type { MarketMode } from '@/lib/marketPreferences';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 export type StudioAvailability = 'free' | 'paid';
 
@@ -52,19 +53,14 @@ export function StudioPriceInput({
 
 export function StudioDigitalPricingFields({
   availability,
-  marketMode,
   globalPrice,
-  localPrice,
-  localCurrency,
   disabled,
   noticeId,
   freeAccessDescription,
   paidDownloadRequired = false,
   availabilityDisabled,
   onAvailabilityChange,
-  onMarketModeChange,
   onGlobalPriceChange,
-  onLocalPriceChange,
 }: {
   availability: StudioAvailability;
   marketMode: MarketMode;
@@ -82,6 +78,8 @@ export function StudioDigitalPricingFields({
   onLocalPriceChange: (value: string) => void;
 }) {
   const paid = paidDownloadRequired || availability === 'paid';
+
+  if (COMMERCE_PAUSED) return null;
 
   return (
     <div className="dashboard-form-grid dashboard-form-grid-2 release-market-grid ui44-form-grid">

@@ -1,6 +1,7 @@
 import type { Database, Json } from '@/lib/database.types';
 import type { BeatCatalogSummary, BeatLicenseOfferSummary, Product } from '@/lib/products';
 import { supabase } from '@/lib/supabase';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 // Beat catalog, Studio, and standard non-exclusive checkout launched in 1.2.
 // Database runtime controls remain the authoritative emergency boundary.
@@ -53,6 +54,27 @@ export async function listBeatAttributeTerms() {
 
 export async function saveOwnedBeatDraft(input: BeatDraftInput) {
   if (!beatReviewSurfacesEnabled) throw new Error('Beat review surfaces are disabled in this build.');
+  if (COMMERCE_PAUSED) {
+    if (input.itemId) {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) throw new Error('Sign in again before saving this Beat.');
+      const existing = await loadOwnedBeatEditor(input.itemId, data.user.id);
+      if (!existing) throw new Error('Beat was not found.');
+      const paidOffers = existing.beat?.licenseOffers.filter(offer => offer.priceCents > 0) ?? [];
+      if (paidOffers.length) {
+        // Metadata edits must retain the stored license prices and private files.
+        input = { ...input, tierPrices: Object.fromEntries(existing.beat!.licenseOffers.map(offer => [offer.tierCode, offer.priceCents])), privateFiles: {
+          untagged_mp3: existing.privateFiles.untagged_mp3 ?? '',
+          untagged_wav: existing.privateFiles.untagged_wav ?? '',
+          stems_zip: existing.privateFiles.stems_zip ?? '',
+        } };
+      } else if (Object.values(input.tierPrices).some(price => (price ?? 0) > 0)) {
+        throw new Error('Paid licenses are coming soon. Select Free to publish this Beat.');
+      }
+    } else if (Object.values(input.tierPrices).some(price => (price ?? 0) > 0)) {
+      throw new Error('Paid licenses are coming soon. Select Free to publish this Beat.');
+    }
+  }
   const result = await supabase.rpc('save_owned_beat_draft', {
     target_item_id: input.itemId ?? (null as unknown as string),
     target_title: input.title,

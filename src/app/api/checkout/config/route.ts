@@ -1,9 +1,11 @@
 import { authenticateCommerceRequest, checkoutConfigurationPresence, commerceAdminClient, commerceErrorResponse } from '@/lib/server/commerce';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  if (COMMERCE_PAUSED) return Response.json({ available: false, terms: null, reason: 'Purchasing is currently unavailable.' }, { headers: { 'Cache-Control': 'no-store' } });
   try {
     await authenticateCommerceRequest(request);
     const requiresPhysical = new URL(request.url).searchParams.get('requires_physical') === 'true';

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_URL || 'https://app.44os.com';
 const MARKETING_ORIGIN = process.env.NEXT_PUBLIC_MARKETING_URL || 'https://44os.com';
@@ -57,6 +58,16 @@ export function proxy(request: NextRequest) {
   const hostname = requestHostname(request);
   const pathname = request.nextUrl.pathname;
   const local = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+
+  if (COMMERCE_PAUSED) {
+    const hiddenRoutes = ['/cart', '/checkout', '/orders', '/studio/orders', '/studio/earnings', '/studio/payouts', '/studio/onboarding'];
+    if (hiddenRoutes.some(route => pathname === route || pathname.startsWith(`${route}/`))) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = pathname.startsWith('/studio/') ? '/studio' : '/you';
+      destination.search = '';
+      return NextResponse.redirect(destination, 307);
+    }
+  }
 
   if (local && pathname === LOCAL_PREVIEW_PATH && process.env.NODE_ENV !== 'production') {
     return marketingRewrite(request);

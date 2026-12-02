@@ -9,6 +9,7 @@ import { getProductExperience, productBrowseHref } from '@/lib/experience';
 import { useAuth } from '@/lib/useAuth';
 import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
 import { addToCart, removeFromCart, useCart } from '@/lib/cart';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { isFreeLibraryClaim } from '@/lib/libraryContent';
 import { saveItemToLibrary } from '@/lib/domain/itemDetails';
 import { Ui44SectionArrow } from '@/components/ui44/Controls';
@@ -154,7 +155,7 @@ function resolveProductActionEntries({
   onAddToLibrary: () => Promise<void>;
   onToggleCart: () => void;
 }) {
-  const paidDownloadAvailable = product.download_purchase_enabled
+  const paidDownloadAvailable = !COMMERCE_PAUSED && product.download_purchase_enabled
     && product.price_cents > 0
     && product.paid_offer_available === true;
   if (experience === 'music') {
@@ -192,6 +193,7 @@ function resolveProductActionEntries({
   }
 
   if (experience === 'physical' || (!product.is_free && !isFreeLibraryClaim(product))) {
+    if (COMMERCE_PAUSED) return [];
     if (product.paid_offer_available !== true) return [];
     if (experience === 'physical') {
       return [{ id: 'options', label: inCart ? 'Review Selected Options' : 'Choose Options', href: productBrowseHref(product) }];

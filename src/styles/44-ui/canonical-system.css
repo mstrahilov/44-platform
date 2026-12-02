@@ -11702,6 +11702,44 @@ body:is(.theme-dark, .theme-light) .ui44-action-button:disabled {
   cursor: not-allowed;
 }
 
+/* Dark-mode text actions use the same white pill treatment as the native
+   Studio controls. Icon-only controls and destructive actions keep their
+   owning visual contracts. */
+body.theme-dark
+  :is(
+    .ui44-button,
+    .os-button.os-button-primary,
+    .os-button.os-button-secondary,
+    .ui44-action-button
+  ):not(:disabled):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive),
+body.theme-dark
+  :is(
+    .ui44-button,
+    .os-button.os-button-primary,
+    .os-button.os-button-secondary,
+    .ui44-action-button
+  ):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive):is(:link, :visited) {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: transparent !important;
+  box-shadow: var(--os-shadow-2) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.theme-dark
+    :is(
+      .ui44-button,
+      .os-button.os-button-primary,
+      .os-button.os-button-secondary,
+      .ui44-action-button
+    ):not(:disabled):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive):hover {
+    background: #fff !important;
+    color: #111 !important;
+    border-color: transparent !important;
+    box-shadow: var(--os-shadow-2) !important;
+  }
+}
+
 body:is(.theme-dark, .theme-light)
   .ui44-action-button:is(.os-button-danger, .os-button-destructive, .ui44-button-destructive) {
   color: var(--os-color-danger) !important;

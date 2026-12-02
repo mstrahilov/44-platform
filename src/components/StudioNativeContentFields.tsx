@@ -1,6 +1,6 @@
 'use client';
 
-import type { Dispatch, SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { AUDIO_UPLOAD_ACCEPT, UploadField } from '@/components/UploadField';
 import { SectionHeader } from '@/components/Ui';
 import { Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
@@ -76,6 +76,55 @@ export function StudioBookFields({ userId, previewUrl, onPreviewUrlChange, total
   );
 }
 
+export function StudioAudioUploadField({ userId, value, folder, storage = 'public', audioAssetId, displayName, onChange, onAudioAssetChange, onFileNameChange, onAudioMetadata, onAudioAnalysis, onUploadingChange }: {
+  userId: string;
+  value: string;
+  folder: string;
+  storage?: 'public' | 'audio-track';
+  audioAssetId?: string;
+  displayName?: string;
+  onChange: (value: string) => void;
+  onAudioAssetChange?: (assetId: string) => void;
+  onFileNameChange?: (fileName: string) => void;
+  onAudioMetadata?: (durationSeconds: number) => void;
+  onAudioAnalysis?: (analysis: { durationSeconds: number | null; waveformPeaks: number[]; mimeType: string; fileSizeBytes: number }) => void;
+  onUploadingChange?: (uploading: boolean) => void;
+}) {
+  const [uploadedFileName, setUploadedFileName] = useState('');
+  const fileName = uploadedFileName || displayName || value.split('/').pop() || '';
+
+  return (
+    <div className="studio-audio-upload-field">
+      <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-audio-upload-file-status">
+        <p className="dashboard-form-note studio-visual-empty">{fileName || 'No file uploaded yet.'}</p>
+      </div>
+      <UploadField
+        label="Audio File"
+        folder={folder}
+        userId={userId}
+        value={value}
+        storage={storage}
+        audioAssetId={audioAssetId}
+        accept={AUDIO_UPLOAD_ACCEPT}
+        buttonLabel={fileName ? 'Replace audio' : 'Upload audio'}
+        previewKind="none"
+        hideLabel
+        hideSuccessMessage
+        fullWidthAction
+        onChange={onChange}
+        onAudioAssetChange={onAudioAssetChange}
+        onAudioMetadata={onAudioMetadata}
+        onAudioAnalysis={onAudioAnalysis}
+        onFileNameChange={fileName => {
+          setUploadedFileName(fileName);
+          onFileNameChange?.(fileName);
+        }}
+        onUploadingChange={onUploadingChange}
+      />
+    </div>
+  );
+}
+
 export function StudioSamplePreviewFields({ userId, samples, onChange, onUploadingChange, showCount = true }: { userId: string; samples: DraftSamplePreview[]; onChange: Dispatch<SetStateAction<DraftSamplePreview[]>>; onUploadingChange?: (uploading: boolean) => void; showCount?: boolean }) {
   function update(index: number, patch: Partial<DraftSamplePreview>) {
     onChange(current => current.map((sample, sampleIndex) => sampleIndex === index ? { ...sample, ...patch } : sample));
@@ -89,7 +138,7 @@ export function StudioSamplePreviewFields({ userId, samples, onChange, onUploadi
           showDescription
         />
         {showCount ? <label className="dashboard-field studio-native-short-field studio-sample-preview-count-field">
-          <span className="dashboard-field-label">Sample Preview Count</span>
+          <span className="dashboard-field-label">Sample Previews</span>
           <Ui44SelectInput value={samples.length || ''} onChange={event => onChange(current => ensureSamplePreviewCount(current, Number(event.target.value)))}>
             <option value="">Select number of previews</option>
             {Array.from({ length: 30 }, (_, index) => index + 1).map(count => <option key={count} value={count}>{count}</option>)}
@@ -105,16 +154,10 @@ export function StudioSamplePreviewFields({ userId, samples, onChange, onUploadi
                   <span className="dashboard-field-label">Sample Preview {index + 1}</span>
                   <Ui44TextInput className="os-input-field" value={sample.title} placeholder="Enter title" onChange={event => update(index, { title: event.target.value })} />
                 </label>
-                <UploadField
-                  label="Audio File"
+                <StudioAudioUploadField
                   folder="products/sample-previews"
                   userId={userId}
                   value={sample.previewUrl}
-                  accept={AUDIO_UPLOAD_ACCEPT}
-                  buttonLabel="Upload audio"
-                  previewKind="none"
-                  hideLabel
-                  hideSuccessMessage
                   onChange={previewUrl => update(index, { previewUrl })}
                   onUploadingChange={onUploadingChange}
                   onAudioAnalysis={analysis => update(index, {

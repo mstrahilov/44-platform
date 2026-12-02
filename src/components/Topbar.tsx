@@ -13,6 +13,7 @@ import { notificationIsEnabled } from '@/lib/notificationPreferences';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTopbar, type TopbarOverflowAction } from './TopbarContext';
 import { useCart } from '@/lib/cart';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
 import {
   loadNotificationReadState,
@@ -731,7 +732,7 @@ export function Topbar() {
           leading={mobileLeadingAction}
           trailing={<div className="os-mobile-toolbar-overflow">
             {mobileTrailingAction}
-            {overflowOpen && overflowActions?.length ? <div className="ui44-paper-menu os-mobile-toolbar-menu" role="menu">{overflowActions.map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.label}</button>)}</div> : null}
+            {overflowOpen && overflowActions?.length ? <div className="ui44-paper-menu os-mobile-toolbar-menu" role="menu">{overflowActions.map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.icon ? <span className="os-topbar-overflow-action-icon" aria-hidden="true">{action.icon}</span> : null}{action.label}</button>)}</div> : null}
           </div>}
         />
 
@@ -881,7 +882,7 @@ export function Topbar() {
           </div>
         )}
 
-        {cartCount > 0 && (
+        {!COMMERCE_PAUSED && cartCount > 0 && (
           <Link href="/cart" className="ui44-symbol-button ui44-symbol-button-cart os-topbar-icon-button os-topbar-cart-button" aria-label={`Cart · ${cartCount} item${cartCount === 1 ? '' : 's'}`}>
             <IconCart />
             <span className="os-topbar-cart-count">{cartCount}</span>

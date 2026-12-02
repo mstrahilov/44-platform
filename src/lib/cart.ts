@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 const STORAGE_KEY = '44-cart-v1';
 const CHANGE_EVENT = '44-cart-changed';
@@ -75,6 +76,7 @@ export function getCart(): CartItem[] {
 }
 
 export function addToCart(item: CartItem) {
+  if (COMMERCE_PAUSED) return;
   let items = readCart();
   const lineId = item.line_id || (item.merch_variant_id || item.merch_variant_preview_code
     ? `variant:${item.merch_variant_id || item.merch_variant_preview_code}`

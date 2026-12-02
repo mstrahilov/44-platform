@@ -23,7 +23,7 @@ export default function SupportPage() {
       <main className="app-page support-center">
         <HubHero
           title="Support"
-          copy="Find clear answers about 44OS accounts, Library, purchases, Merch, Community, and creator tools."
+          copy="Find clear answers about 44OS accounts, Library, Community, and creator tools."
         />
 
         <section className="support-search-hero" aria-labelledby="support-search-title">
@@ -39,7 +39,7 @@ export default function SupportPage() {
               aria-label="Search help articles"
             />
           </label>
-          <p className="os-type-meta">Try “refund,” “download,” “Creator pricing,” or “reset password.”</p>
+          <p className="os-type-meta">Try “playback,” “publishing,” or “reset password.”</p>
         </section>
 
         {normalizedQuery ? (

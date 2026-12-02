@@ -7,6 +7,7 @@ import { EmptyMessage, HubHero, PageShell, SectionHeader } from '@/components/Ui
 import { useTopbarBack, useTopbarMobileTrailingAction, useTopbarTitle } from '@/components/TopbarContext';
 import { StudioCreateCancel } from '@/components/StudioCreateCancel';
 import { StudioReleasePicker } from '@/components/StudioReleasePicker';
+import { StudioRelatedReleaseEmptyState } from '@/components/StudioRelatedItemsField';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
 import { OS44Button } from '@/components/OS44Button';
 import { useAuth } from '@/lib/useAuth';
@@ -348,11 +349,11 @@ export function StudioVideoEditor({
               />}
             />
             {relatedReleaseEnabled ? <div className="studio-video-release-picker-controls">
-              {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <p className="dashboard-form-note">You have no releases to attach.</p> : attachedReleases[0] ? <div className="studio-video-release-row studio-video-release-row-selected">
+              {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : attachedReleases[0] ? <div className="studio-video-release-row studio-video-release-row-selected">
                 {attachedReleases[0].cover_url ? <Image className="studio-video-release-artwork" src={attachedReleases[0].cover_url} alt="" width={56} height={56} unoptimized /> : <SharePlaceholderArtwork />}
                 <span className="studio-video-release-title">{attachedReleases[0].title}</span>
                 <button type="button" className="os-button os-button-secondary os-button-compact" disabled={mutatingAttachment} onClick={() => setReleasePickerOpen(true)}>Change</button>
-              </div> : <button type="button" className="os-button os-button-secondary studio-video-select-release-button" disabled={!creatorReleases.length || mutatingAttachment} onClick={() => setReleasePickerOpen(true)}>Select Release</button>}
+              </div> : <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} />}
             </div> : null}
           </section>
 
@@ -381,14 +382,14 @@ export function StudioVideoEditor({
             />}
           />
           {relatedReleaseEnabled ? <div className="studio-video-release-picker-controls">
-            {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <p className="dashboard-form-note">You have no releases to attach.</p> : selectedReleaseId ? (() => {
+            {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : selectedReleaseId ? (() => {
               const selectedRelease = creatorReleases.find(release => release.id === selectedReleaseId);
               return selectedRelease ? <div className="studio-video-release-row studio-video-release-row-selected">
                 {selectedRelease.cover_url ? <Image className="studio-video-release-artwork" src={selectedRelease.cover_url} alt="" width={56} height={56} unoptimized /> : <SharePlaceholderArtwork />}
                 <span className="studio-video-release-title">{selectedRelease.title}</span>
                 {!embedded || !initialReleaseId ? <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => setReleasePickerOpen(true)}>Change</button> : null}
               </div> : null;
-            })() : <button type="button" className="os-button os-button-secondary studio-video-select-release-button" onClick={() => setReleasePickerOpen(true)}>Select Release</button>}
+            })() : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
           </div> : null}
         </section>}
 

@@ -1,5 +1,6 @@
 import { authenticateCommerceRequest, commerceAdminClient } from '@/lib/server/commerce';
 import { audioApiError } from '@/lib/server/audio';
+import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,7 @@ function downloadFilename(trackTitle: string, originalFilename: string | null, f
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ trackId: string }> }) {
+  if (!FILE_DOWNLOADS_AVAILABLE) return Response.json({ error: 'File downloads are currently unavailable.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   try {
     const user = await authenticateCommerceRequest(request);
     const admin = commerceAdminClient();

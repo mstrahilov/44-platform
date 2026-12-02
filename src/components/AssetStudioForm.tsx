@@ -6,11 +6,13 @@ import { CenteredMessage, HubHero, PageShell, SectionHeader } from '@/components
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { StudioCreateCancel } from '@/components/StudioCreateCancel';
 import { UploadField } from '@/components/UploadField';
+import { StudioRequiredUpload } from '@/components/StudioRequiredUpload';
 import { getUploadErrorMessage, uploadPrivateItemFile } from '@/lib/uploads';
 import { uploadProcessedAudio } from '@/lib/audioUploads';
 import { ensureSamplePreviewCount, StudioSamplePreviewFields, type DraftSamplePreview } from '@/components/StudioNativeContentFields';
 import { Ui44CheckboxInput, Ui44FileInput, Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
 import { formatStudioPriceInput, StudioPriceInput } from '@/components/StudioPricingFields';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { StudioRightsPanel } from '@/components/StudioRightsPanel';
 import { useAuth } from '@/lib/useAuth';
 import { currencyForCountry, type MarketMode } from '@/lib/marketPreferences';
@@ -144,6 +146,7 @@ function FreeBeatAudioUpload({
   onPreviewChange,
   onDurationChange,
   onUploadingChange,
+  standalone = false,
 }: {
   userId: string;
   value: string;
@@ -151,6 +154,7 @@ function FreeBeatAudioUpload({
   onPreviewChange: (value: string) => void;
   onDurationChange: (value: string) => void;
   onUploadingChange: (uploading: boolean) => void;
+  standalone?: boolean;
 }) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
@@ -192,20 +196,24 @@ function FreeBeatAudioUpload({
     setMessage('');
   }
 
+  const actions = <div className="ui44-upload-actions">
+    <label htmlFor={inputId} className={`os-button os-button-secondary os-button-compact${uploading ? ' ui44-upload-button-busy' : ''}`}>
+      {uploading ? 'Uploading…' : value ? 'Replace file' : 'Upload file'}
+    </label>
+    <Ui44FileInput id={inputId} accept="audio/mpeg,audio/mp3,.mp3" onChange={handleFileChange} disabled={uploading} className="ui44-file-input-hidden" />
+  </div>;
+  const status = message && messageTone !== 'success' ? <div className={messageTone === 'error' ? 'dashboard-status dashboard-status-error ui44-status ui44-status-error' : 'dashboard-status ui44-status'} role={messageTone === 'error' ? 'alert' : 'status'}>{message}</div> : null;
+
+  if (standalone) return <div className="dashboard-field studio-required-upload-native">{actions}{status}</div>;
+
   return <div className="dashboard-field">
     <div className="dashboard-field-label">Audio File</div>
     {value ? <div className="upload-preview upload-preview-file ui44-media-preview ui44-media-preview-file">
       <span>{value.split('/').pop() || 'Uploaded MP3'}</span>
       <button type="button" className="upload-preview-remove" aria-label="Remove beat audio file" onClick={clearFile}>×</button>
     </div> : null}
-    <div className="ui44-upload-actions">
-      <label htmlFor={inputId} className={`os-button os-button-secondary os-button-compact${uploading ? ' ui44-upload-button-busy' : ''}`}>
-        {uploading ? 'Uploading…' : 'Upload file'}
-      </label>
-      <Ui44FileInput id={inputId} accept="audio/mpeg,audio/mp3,.mp3" onChange={handleFileChange} disabled={uploading} className="ui44-file-input-hidden" />
-      {value ? <span className="upload-state upload-state-complete">Uploaded</span> : null}
-    </div>
-    {message ? <div className={messageTone === 'error' ? 'dashboard-status dashboard-status-error ui44-status ui44-status-error' : messageTone === 'success' ? 'dashboard-status dashboard-status-success ui44-status ui44-status-success' : 'dashboard-status ui44-status'} role={messageTone === 'error' ? 'alert' : 'status'}>{message}</div> : null}
+    {actions}
+    {status}
   </div>;
 }
 
@@ -347,6 +355,10 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
           samplePricing: recovered.samplePricing ?? (recovered.paidDownload ? 'paid' : ''),
         };
       }
+      if (COMMERCE_PAUSED) {
+        nextForm.samplePricing = itemId ? nextForm.samplePricing : 'free';
+        if (!itemId && nextForm.beatPricing === 'paid') nextForm.beatPricing = '';
+      }
       setForm(nextForm);
       setReady(true);
     }).catch(loadError => {
@@ -396,11 +408,11 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
     if (!form.rightsConfirmed) { setError('Confirm that you own this work or have the necessary rights and permission to publish and distribute it through 44OS.'); return; }
     if (beatLike) {
       if (!beatReviewSurfacesEnabled || !databaseEnabled) { setError('Beat creation is currently unavailable because the Beat review control is off.'); return; }
-      if (!form.beatPricing) { setError('Select Free or Paid licenses under Beat Pricing.'); return; }
+      if (!form.beatPricing) { setError(COMMERCE_PAUSED ? 'Select Free under Beat Pricing.' : 'Select Free or Paid licenses under Beat Pricing.'); return; }
       const bpm = Number(form.bpm);
       if (!form.previewUrl.trim() || bpm < 40 || bpm > 240) { setError(form.beatPricing === 'free' ? 'Upload the Audio File and add a BPM from 40–240.' : 'Add an Audio Preview and a BPM from 40–240.'); return; }
-      if (form.beatPricing === 'paid' && form.enabledTiers.length === 0) { setError('Select at least one paid license.'); return; }
-      for (const tier of BEAT_TIERS.filter(row => form.beatPricing === 'paid' && form.enabledTiers.includes(row.code))) {
+      if (!COMMERCE_PAUSED && form.beatPricing === 'paid' && form.enabledTiers.length === 0) { setError('Select at least one paid license.'); return; }
+      for (const tier of BEAT_TIERS.filter(row => !COMMERCE_PAUSED && form.beatPricing === 'paid' && form.enabledTiers.includes(row.code))) {
         const cents = priceToCents(form.tierPrices[tier.code]);
         if (cents === null) { setError(`Add a valid USD price for the ${tier.title}.`); return; }
         if (tier.requiredFiles.some(key => !form[key].trim())) { setError(`${tier.title} is missing a required private delivery file.`); return; }
@@ -411,8 +423,8 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
       if (!form.samplePricing) { setError('Select Free or Paid under Sample Pack Pricing.'); return; }
       if (!form.packFile.trim()) { setError('Upload the pack ZIP before saving.'); return; }
       if (form.samplePreviews.some(sample => !sample.title.trim() || !sample.previewUrl.trim())) { setError('Add a title and audio preview for each sample preview.'); return; }
-      if (paidSamplePack && !paidSales?.can_sell_paid) { setError('Paid downloads are not available for this account. Select Free to publish this asset for free.'); return; }
-      if (paidSamplePack && priceToCents(form.price) === null) { setError('Enter a global price greater than zero.'); return; }
+      if (!COMMERCE_PAUSED && paidSamplePack && !paidSales?.can_sell_paid) { setError('Paid downloads are not available for this account. Select Free to publish this asset for free.'); return; }
+      if (!COMMERCE_PAUSED && paidSamplePack && priceToCents(form.price) === null) { setError('Enter a global price greater than zero.'); return; }
     }
     if (uploading) { setError('Wait for the current upload to finish before saving.'); return; }
 
@@ -548,7 +560,7 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
   const assetDirty = !itemId && Boolean(
     form.title.trim() || form.coverUrl || form.releaseDate || form.packFile || form.previewUrl ||
     form.mp3Path || form.wavPath || form.stemsPath || form.samplePreviews.length || form.youtubeUrl ||
-    form.rightsConfirmed || form.paidDownload || form.samplePricing || form.price || form.localPrice || form.beatPricing || form.enabledTiers.length
+    form.rightsConfirmed || form.paidDownload || (!COMMERCE_PAUSED && form.samplePricing) || form.price || form.localPrice || form.beatPricing || form.enabledTiers.length
   );
 
   return <PageShell>
@@ -566,28 +578,20 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
               <label className="dashboard-field"><span className="dashboard-field-label">Title</span><Ui44TextInput required value={form.title} placeholder="Enter asset title" onChange={event => update('title', event.target.value)} /></label>
               <label className="dashboard-field"><span className="dashboard-field-label">Item Type</span><Ui44SelectInput required disabled={Boolean(itemId)} value={form.subtype} onChange={event => update('subtype', event.target.value as AssetSubtype)}><option value="">Select item type</option>{availableTypes.map(type => <option key={type} value={type}>{ASSET_TYPE_LABELS[type]}</option>)}</Ui44SelectInput></label>
               {beatLike ? <label className="dashboard-field"><span className="dashboard-field-label">BPM</span><Ui44TextInput required type="number" min={40} max={240} value={form.bpm} onChange={event => update('bpm', event.target.value)} /></label> : null}
-              {beatLike ? <label className="dashboard-field"><span className="dashboard-field-label">Beat Pricing</span><Ui44SelectInput required value={form.beatPricing} onChange={event => {
+              {beatLike ? <label className="dashboard-field"><span className="dashboard-field-label">Beat Pricing</span><Ui44SelectInput required disabled={COMMERCE_PAUSED && Boolean(itemId) && form.beatPricing === 'paid'} value={form.beatPricing} onChange={event => {
                 const pricing = event.target.value as BeatPricing;
                 update('beatPricing', pricing);
                 if (pricing === 'free') update('enabledTiers', []);
               }}>
                 <option value="">Select beat pricing</option>
                 <option value="free">Free</option>
-                <option value="paid">Paid license</option>
+                <option value="paid" disabled={COMMERCE_PAUSED}>{COMMERCE_PAUSED ? 'Paid license (Coming soon)' : 'Paid license'}</option>
               </Ui44SelectInput></label> : null}
-              {beatLike && form.beatPricing === 'free' ? <FreeBeatAudioUpload
-                userId={user.id}
-                value={form.mp3Path}
-                onChange={value => update('mp3Path', value)}
-                onPreviewChange={value => update('previewUrl', value)}
-                onDurationChange={value => update('previewDuration', value)}
-                onUploadingChange={setUploading}
-              /> : null}
-              {beatLike && form.beatPricing === 'paid' ? <div className="asset-beat-preview-field">
+              {!COMMERCE_PAUSED && beatLike && form.beatPricing === 'paid' ? <div className="asset-beat-preview-field">
                 <UploadField label="Audio Preview" folder="products/beat-previews" userId={user.id} value={form.previewUrl} accept="audio/mpeg,audio/mp3,audio/wav" onChange={value => update('previewUrl', value)} onAudioMetadata={duration => update('previewDuration', duration.toString())} onUploadingChange={setUploading} />
               </div> : null}
               {samplePackLike ? <>
-                <label className="dashboard-field">
+                {!COMMERCE_PAUSED ? <label className="dashboard-field">
                   <span className="dashboard-field-label">Sample Pack Pricing</span>
                   <Ui44SelectInput required value={form.samplePricing} onChange={event => {
                     const pricing = event.target.value as SamplePackPricing;
@@ -597,28 +601,58 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
                     <option value="free">Free</option>
                     <option value="paid">Paid</option>
                   </Ui44SelectInput>
-                </label>
-                {form.samplePricing === 'paid' ? <div className="dashboard-field">
+                </label> : null}
+                {!COMMERCE_PAUSED && form.samplePricing === 'paid' ? <div className="dashboard-field">
                   <span className="dashboard-field-label">Price (USD)</span>
                   <StudioPriceInput currency="USD" value={form.price} disabled={paidUnavailable} onChange={value => update('price', formatStudioPriceInput(value))} />
                   {paidUnavailable ? <span className="dashboard-form-note">Paid downloads are not available for this account.</span> : null}
                 </div> : null}
                 <label className="dashboard-field">
-                  <span className="dashboard-field-label">Sample Preview Count</span>
+                  <span className="dashboard-field-label">Sample Previews</span>
                   <Ui44SelectInput value={form.samplePreviews.length || ''} onChange={event => updateSamplePreviews(current => ensureSamplePreviewCount(current, Number(event.target.value)))}>
                     <option value="">Select number of previews</option>
                     {Array.from({ length: 30 }, (_, index) => index + 1).map(count => <option key={count} value={count}>{count}</option>)}
                   </Ui44SelectInput>
                 </label>
-                {form.samplePricing ? <div className="asset-inline-upload">
-                  <div className="dashboard-field-label">Sample Pack File (ZIP)</div>
-                  <UploadField label="Sample Pack File (ZIP)" hideLabel folder="products/assets" userId={user.id} value={form.packFile} accept="application/zip,.zip" storage="private-item" buttonLabel="Upload file" onChange={value => update('packFile', value)} onUploadingChange={setUploading} />
-                </div> : null}
               </> : null}
             </div>
           </section>
 
-          {form.subtype && beatLike && form.beatPricing === 'paid' ? <section className="dashboard-form-section">
+          {beatLike && form.beatPricing === 'free' ? <StudioRequiredUpload
+            title="Audio File"
+            description="Upload the MP3 audio file for this beat."
+            folder="beats/mp3"
+            storage="private-item"
+            userId={user.id}
+            value={form.mp3Path}
+            accept="audio/mpeg,audio/mp3,.mp3"
+            onChange={value => update('mp3Path', value)}
+            onUploadingChange={setUploading}
+          >
+            <FreeBeatAudioUpload
+              standalone
+              userId={user.id}
+              value={form.mp3Path}
+              onChange={value => update('mp3Path', value)}
+              onPreviewChange={value => update('previewUrl', value)}
+              onDurationChange={value => update('previewDuration', value)}
+              onUploadingChange={setUploading}
+            />
+          </StudioRequiredUpload> : null}
+
+          {samplePackLike ? <StudioRequiredUpload
+            title="Sample Pack File (ZIP)"
+            description="Upload the ZIP file for this sample pack."
+            folder="products/assets"
+            storage="private-item"
+            userId={user.id}
+            value={form.packFile}
+            accept="application/zip,.zip"
+            onChange={value => update('packFile', value)}
+            onUploadingChange={setUploading}
+          /> : null}
+
+          {!COMMERCE_PAUSED && form.subtype && beatLike && form.beatPricing === 'paid' ? <section className="dashboard-form-section">
             <SectionHeader title="Licenses" description="Choose the license tiers and prices to offer." showDescription />
             <div className="dashboard-achievement-picker dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip asset-license-list">
               {BEAT_TIERS.map(tier => {
@@ -641,7 +675,7 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
             </div>
           </section> : null}
 
-          {form.subtype && !beatLike ? <StudioSamplePreviewFields userId={user.id} samples={form.samplePreviews} onChange={updateSamplePreviews} onUploadingChange={setUploading} showCount={false} /> : null}
+          {samplePackLike && form.samplePreviews.length > 0 ? <StudioSamplePreviewFields userId={user.id} samples={form.samplePreviews} onChange={updateSamplePreviews} onUploadingChange={setUploading} showCount={false} /> : null}
           {form.subtype ? <StudioRightsPanel checked={form.rightsConfirmed} onChange={checked => update('rightsConfirmed', checked)} /> : null}
         </form>
       </div>

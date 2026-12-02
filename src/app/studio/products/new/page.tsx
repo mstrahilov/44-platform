@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageShell, HubHero, CenteredMessage, SectionHeader } from '@/components/Ui';
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { StudioCreateCancel } from '@/components/StudioCreateCancel';
-import { AUDIO_UPLOAD_ACCEPT, UploadField } from '@/components/UploadField';
+import { UploadField } from '@/components/UploadField';
 import { TagMultiSelect } from '@/components/TagMultiSelect';
 import {
   createReleaseFeatureState,
@@ -24,21 +24,24 @@ import type { Database } from '@/lib/database.types';
 import { ExternalLinksEditor } from '@/components/ExternalLinksEditor';
 import { activeExternalLinkDrafts, listExternalLinkPlatforms, materializeExternalLinkDrafts, replaceOwnedItemExternalLinks, validateExternalLinkDrafts, type ExternalLinkDraft, type ExternalLinkPlatform } from '@/lib/domain/externalLinks';
 import { saveStudioBookContent, replaceStudioSampleFiles } from '@/lib/domain/nativeContent';
-import { StudioSamplePreviewFields, type DraftSamplePreview } from '@/components/StudioNativeContentFields';
+import { StudioAudioUploadField, StudioSamplePreviewFields, type DraftSamplePreview } from '@/components/StudioNativeContentFields';
 import { Ui44CheckboxInput, Ui44SelectInput, Ui44TextInput, Ui44Textarea } from '@/components/ui44/Inputs';
 import { clearStudioFormRecovery, readStudioFormRecovery, writeStudioFormRecovery } from '@/lib/studioFormRecovery';
 import { loadCreatorPaidSalesState, type CreatorPaidSalesState } from '@/lib/domain/creatorCommerce';
 import { normalizeOptionalReleaseDate, releaseYear } from '@/lib/releaseDates';
 import { StudioDigitalPricingFields, StudioPriceInput } from '@/components/StudioPricingFields';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { StudioRelatedItemsField } from '@/components/StudioRelatedItemsField';
 import { StudioDateInput } from '@/components/StudioDateInput';
 import { StudioRightsPanel } from '@/components/StudioRightsPanel';
 import { OS44Button } from '@/components/OS44Button';
 import { supabase } from '@/lib/supabase';
 import { StudioVisualsEditor } from '@/components/StudioVisualsEditor';
+import { StudioRequiredUpload } from '@/components/StudioRequiredUpload';
 import { replaceStudioReleaseVideoAttachments, type CreatorVideoPage } from '@/lib/domain/releaseFeatures';
 import { AssetStudioForm } from '@/components/AssetStudioForm';
 import { hasConfiguredAchievements } from '@/lib/studioSectionState';
+import { removePrivateItemFile } from '@/lib/uploads';
 
 function buildSlug(title: string) {
   const base = normalizeTaxonomyValue(title) || 'item';
@@ -50,6 +53,7 @@ type DraftTrack = {
   durationSeconds: string;
   audioUrl: string;
   audioAssetId?: string;
+  audioFileName?: string;
 };
 
 type NewItemRecovery = {
@@ -170,6 +174,20 @@ function NewProductContent() {
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [formRecoveryReady, setFormRecoveryReady] = useState(false);
+  const pendingPrivateUploadPaths = useRef(new Set<string>());
+
+  async function cleanupPendingPrivateUploads() {
+    const paths = Array.from(pendingPrivateUploadPaths.current);
+    pendingPrivateUploadPaths.current.clear();
+    await Promise.allSettled(paths.map(path => removePrivateItemFile(path)));
+  }
+
+  function handleItemFileChange(nextValue: string) {
+    if (nextValue) pendingPrivateUploadPaths.current.add(nextValue);
+    setItemFileUrl(nextValue);
+  }
+
+  useEffect(() => () => { void cleanupPendingPrivateUploads(); }, []);
 
   const mobilePublishAction = useMemo(() => usesToolbarPublish ? (
     <button type="submit" form="studio-new-product-form" className="ui44-symbol-button studio-music-publish-action" aria-label={isGameSection ? 'Submit game' : isBookSection ? 'Publish book' : 'Publish release'} title={isGameSection ? 'Submit game' : isBookSection ? 'Publish book' : 'Publish release'} disabled={!userId || saving || activeUploadCount > 0}>
@@ -232,6 +250,7 @@ function NewProductContent() {
         setMerchFulfillmentMode(recovered.merchFulfillmentMode);
         setMerchShippingScope(recovered.merchShippingScope); setCoverUrl(recovered.coverUrl);
         setGalleryUrls(recovered.galleryUrls); setItemFileUrl(recovered.itemFileUrl);
+        if (recovered.itemFileUrl) pendingPrivateUploadPaths.current.add(recovered.itemFileUrl);
         setSamplePreviews(recovered.samplePreviews); setYear(recovered.year); setReleaseDate(recovered.releaseDate ?? (recovered.year ? `${recovered.year}-01-01` : ''));
         setTrackCount(recovered.trackCount || '1'); setTracks(recovered.tracks); setFeatureState(recovered.featureState); setAttachedVideos(recovered.attachedVideos ?? []);
         setExternalLinks(recovered.externalLinks); setExternalLinksEnabled(recovered.externalLinksEnabled ?? false);
@@ -332,6 +351,7 @@ function NewProductContent() {
       return;
     }
     if (!rightsConfirmed) {
+      await cleanupPendingPrivateUploads();
       setError('Confirm that you own this work or have permission to publish it.');
       return;
     }
@@ -374,7 +394,7 @@ function NewProductContent() {
     setSaving(true);
     setError('');
 
-    if (section.id === 'assets' && creatorCommerceUnavailable) {
+    if (!COMMERCE_PAUSED && section.id === 'assets' && creatorCommerceUnavailable) {
       setSaving(false);
       setError('Paid downloads are not available for this account, so a Sample Pack cannot be published yet.');
       return;
@@ -385,8 +405,8 @@ function NewProductContent() {
     const enteredLocalPriceCents = localPrice.trim() && Number.isFinite(localPriceNumber)
       ? Math.max(0, Math.round(localPriceNumber * 100))
       : null;
-    const requiresGlobalPrice = isGameProduct ? false : isMerchProduct ? !merchUsesLocalOnlyPricing : !creatorCommerceUnavailable && availability === 'paid';
-    const requiresLocalPrice = isMerchProduct ? merchUsesLocalOnlyPricing : false;
+    const requiresGlobalPrice = !COMMERCE_PAUSED && (isGameProduct ? false : isMerchProduct ? !merchUsesLocalOnlyPricing : !creatorCommerceUnavailable && availability === 'paid');
+    const requiresLocalPrice = !COMMERCE_PAUSED && isMerchProduct && merchUsesLocalOnlyPricing;
     if (requiresGlobalPrice && (!Number.isFinite(priceNumber) || priceNumber <= 0)) {
       setSaving(false);
       setError('Enter a price greater than zero for a paid Item.');
@@ -397,7 +417,7 @@ function NewProductContent() {
       setError(`Enter a ${localCurrency} local price greater than zero.`);
       return;
     }
-    const isFree = isGameProduct ? true : isMerchProduct ? false : creatorCommerceUnavailable || availability === 'free';
+    const isFree = COMMERCE_PAUSED || (isGameProduct ? true : isMerchProduct ? false : creatorCommerceUnavailable || availability === 'free');
     const priceCents = isFree || merchUsesLocalOnlyPricing ? 0 : Math.round(priceNumber * 100);
     const localPriceCents = requiresLocalPrice ? enteredLocalPriceCents : null;
     const slug = buildSlug(cleanTitle);
@@ -517,6 +537,7 @@ function NewProductContent() {
         }]);
         const fullAsset = insertedAssets[0];
         if (!fullAsset) throw new Error('The protected Item file was not recorded.');
+        pendingPrivateUploadPaths.current.delete(itemFileUrl.trim());
         if (section.id === 'books') {
           await saveStudioBookContent({
             itemId: insertedProductId,
@@ -736,38 +757,6 @@ function NewProductContent() {
                 <Ui44Textarea className="os-input-field dashboard-textarea" value={description} onChange={event => setDescription(event.target.value)} placeholder="Enter description" />
               </label> : null}
 
-              {isBookProduct ? <div className="studio-inline-upload">
-                <div className="dashboard-field-label">Book file (PDF)</div>
-                <UploadField
-                  label="Book file (PDF)"
-                  hideLabel
-                  folder="products/books"
-                  storage="private-item"
-                  userId={user.id}
-                  value={itemFileUrl}
-                  accept="application/pdf,.pdf"
-                  buttonLabel="Upload"
-                  onChange={setItemFileUrl}
-                  onUploadingChange={handleUploadActivity}
-                />
-              </div> : null}
-
-              {isGameProduct ? <div className="studio-inline-upload">
-                <div className="dashboard-field-label">Unity WebGL export (ZIP)</div>
-                <UploadField
-                  label="Unity WebGL export (ZIP)"
-                  hideLabel
-                  folder="products/games"
-                  storage="private-item"
-                  userId={user.id}
-                  value={itemFileUrl}
-                  accept="application/zip,.zip"
-                  buttonLabel="Upload file"
-                  onChange={setItemFileUrl}
-                  onUploadingChange={handleUploadActivity}
-                />
-              </div> : null}
-
               {section.id !== 'assets' && !isBookProduct && !isGameProduct && !isMusicProduct ? <div className="dashboard-field">
                 <div className="dashboard-field-label">Item Tags</div>
                 <TagMultiSelect options={taxonomyTags.filter(tag => tag.category_id === categoryId && (!tag.item_type_id || tag.item_type_id === storeTypeId))} value={selectedTagIds} onChange={setSelectedTagIds} />
@@ -812,7 +801,7 @@ function NewProductContent() {
                 </div>
               ) : null}
 
-              {!isGameProduct && !isMerchProduct && !isMusicProduct && !isBookProduct ? (
+              {!COMMERCE_PAUSED && !isGameProduct && !isMerchProduct && !isMusicProduct && !isBookProduct ? (
                 <>
                   <StudioDigitalPricingFields
                     availability={availability}
@@ -834,7 +823,7 @@ function NewProductContent() {
                     onLocalPriceChange={setLocalPrice}
                   />
                 </>
-              ) : isMerchProduct ? (
+              ) : !COMMERCE_PAUSED && isMerchProduct ? (
                 <div className="dashboard-form-grid dashboard-form-grid-2 ui44-form-grid">
                   {!merchUsesLocalOnlyPricing ? (
                     <label className="dashboard-field">
@@ -931,12 +920,36 @@ function NewProductContent() {
                 value={itemFileUrl}
                 accept="application/zip,.zip"
                 buttonLabel="Upload full pack ZIP"
-                onChange={setItemFileUrl}
+                onChange={handleItemFileChange}
                 onUploadingChange={handleUploadActivity}
                 />
               ) : null}
               </div>
             </section>
+
+            {isBookProduct ? <StudioRequiredUpload
+              title="Book file (PDF)"
+              description="Upload the PDF version of this book."
+              folder="products/books"
+              storage="private-item"
+              userId={user.id}
+              value={itemFileUrl}
+              accept="application/pdf,.pdf"
+              onChange={handleItemFileChange}
+              onUploadingChange={handleUploadActivity}
+            /> : null}
+
+            {isGameProduct ? <StudioRequiredUpload
+              title="Unity WebGL export (ZIP)"
+              description="Upload a Unity WebGL export ZIP for this game."
+              folder="products/games"
+              storage="private-item"
+              userId={user.id}
+              value={itemFileUrl}
+              accept="application/zip,.zip"
+              onChange={handleItemFileChange}
+              onUploadingChange={handleUploadActivity}
+            /> : null}
 
             {section.id === 'assets' ? <StudioSamplePreviewFields userId={user.id} samples={samplePreviews} onChange={setSamplePreviews} onUploadingChange={handleUploadActivity} /> : null}
 
@@ -963,20 +976,16 @@ function NewProductContent() {
                             />
                           </label>
 
-                          <UploadField
-                            label="Audio File"
+                          <StudioAudioUploadField
                             folder="tracks/audio"
                             userId={user.id}
                             value={track.audioUrl}
+                            displayName={track.audioFileName}
                             storage={audioPipelineEnabled() ? 'audio-track' : 'public'}
                             audioAssetId={track.audioAssetId}
-                            accept={AUDIO_UPLOAD_ACCEPT}
-                            buttonLabel="Upload audio"
-                            previewKind="none"
-                            hideLabel
-                            hideSuccessMessage
                             onChange={nextValue => updateTrack(index, { audioUrl: nextValue })}
                             onAudioAssetChange={audioAssetId => updateTrack(index, { audioAssetId })}
+                            onFileNameChange={audioFileName => updateTrack(index, { audioFileName })}
                             onAudioMetadata={durationSeconds => updateTrack(index, { durationSeconds: String(durationSeconds) })}
                             onUploadingChange={handleUploadActivity}
                           />
@@ -1040,7 +1049,7 @@ function NewProductContent() {
               />
             ) : null}
 
-            {isMusicProduct || isBookProduct || isGameProduct ? (
+            {!COMMERCE_PAUSED && (isMusicProduct || isBookProduct || isGameProduct) ? (
               <section className="dashboard-form-section">
                   <SectionHeader title="Paid Download" description="Set prices for downloadable files." showDescription alignActionWithTitle action={(
                   <button type="button" role="switch" aria-label="Enable paid download" aria-checked={isGameProduct ? false : availability === 'paid'} disabled={creatorCommerceUnavailable || isGameProduct} className={!isGameProduct && availability === 'paid' ? 'settings-toggle settings-toggle-on ui44-switch ui44-switch-on' : 'settings-toggle ui44-switch'} onClick={() => { if (!isGameProduct) setAvailability(value => value === 'paid' ? 'free' : 'paid'); }} />

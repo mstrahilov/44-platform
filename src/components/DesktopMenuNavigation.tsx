@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { supabase } from '@/lib/supabase';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 
 type DesktopMenuDestination = 'profile' | 'studio' | 'orders' | 'messages' | 'settings' | 'support';
 
@@ -13,6 +14,7 @@ export function DesktopMenuNavigation() {
 
   useEffect(() => {
     async function navigate(destination: DesktopMenuDestination) {
+      if (COMMERCE_PAUSED && destination === 'orders') return;
       if (destination !== 'profile') {
         const routes: Record<Exclude<DesktopMenuDestination, 'profile'>, string> = {
           studio: '/studio',

@@ -4793,13 +4793,51 @@ body:is(.theme-dark, .theme-light) .web-push-prompt.ui44-paper-menu {
 }
 
 .studio-create-popover {
-  width: 200px;
+  width: max-content;
+  min-width: 190px;
 }
 
 .studio-create-popover .page-filter-option {
   display: flex;
   align-items: center;
   width: 100%;
+  gap: 10px;
+  padding-inline: 12px;
+}
+
+.studio-create-action-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.studio-create-action-icon > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Studio actions can also be rendered by the responsive Topbar overflow menu.
+   Keep the icon geometry global because that toolbar may remain visible in a
+   desktop-width embedded viewport while still using the mobile menu layout. */
+.os-topbar-overflow-action-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.os-topbar-overflow-action-icon > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .studio-create-button > span {
@@ -4934,6 +4972,49 @@ body:is(.theme-dark, .theme-light) .web-push-prompt.ui44-paper-menu {
   gap: 16px;
 }
 
+.studio-audio-upload-field {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+}
+
+.studio-audio-upload-field > .dashboard-field {
+  margin-top: 16px !important;
+}
+
+.studio-audio-upload-file-status {
+  display: flex;
+  width: 100%;
+  height: var(--44ui-control-height);
+  min-height: var(--44ui-control-height);
+  box-sizing: border-box;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.studio-audio-upload-file-status .studio-visual-empty {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-audio-upload-field .ui44-upload-actions {
+  display: grid;
+  width: 100% !important;
+  margin: 0;
+}
+
+.studio-audio-upload-field .ui44-upload-actions > label {
+  display: flex;
+  box-sizing: border-box;
+  justify-content: center;
+  width: 100% !important;
+  flex: 1 1 100%;
+}
+
 /* Studio release editor: Tracks and Achievements sit directly on the themed
    workspace. Other Studio form sections intentionally retain their panels. */
 .studio-tracks-section .dashboard-track-editor-list {
@@ -4958,9 +5039,9 @@ body:is(.theme-dark, .theme-light) .web-push-prompt.ui44-paper-menu {
 }
 
 .studio-tracks-section .dashboard-track-editor-copy {
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 0.42fr);
-  align-items: end;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
 }
 
 .studio-achievements-content {
@@ -8542,6 +8623,10 @@ body.theme-dark .social-profile-tabs button[aria-selected="true"] {
 .studio-visual-video-title { min-width: 0; overflow: hidden; font-size: 17px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .studio-visual-video-service { color: var(--os-color-secondary); font-size: 15px; line-height: 1.25; }
 .studio-visual-empty { padding: 16px; }
+.studio-required-upload-controls { display: grid; gap: 12px; }
+.studio-required-upload-controls > .dashboard-field { gap: 0; }
+.studio-required-upload-controls .ui44-upload-actions { margin: 0; }
+.studio-required-upload-controls .ui44-upload-actions > label { width: 100%; }
 .studio-visual-remove-button { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ff3048; color: #fff; cursor: pointer; }
 .studio-visual-remove-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .studio-visual-remove-button:hover { background: #e51f38; }
@@ -8884,7 +8969,8 @@ body.theme-dark .social-profile-tabs button[aria-selected="true"] {
 }
 
 .studio-video-select-release-button {
-  justify-self: start;
+  width: 100%;
+  justify-self: stretch;
 }
 
 .studio-video-release-row-selected {
@@ -9423,6 +9509,22 @@ body.accent-violet {
     font: 600 var(--os-type-button-size)/var(--os-type-button-line) var(--os-font-app);
     text-align: left;
     white-space: nowrap;
+  }
+
+  .os-topbar-overflow-action-icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+  }
+
+  .os-topbar-overflow-action-icon > svg {
+    display: block;
+    width: 20px;
+    height: 20px;
   }
 
   .os-mobile-toolbar-menu button:disabled {
@@ -11227,6 +11329,24 @@ body.theme-dark :is(
 
 .search-page .social-feed > .social-row {
   border-top: 1px solid var(--os-color-hairline);
+}
+
+/* Keep dark-theme text actions consistent with the native Studio treatment
+   at every viewport size: white pill, black label, and the same elevation. */
+body.theme-dark .os-button:is(.os-button-primary, .os-button-secondary) {
+  background: #fff;
+  color: #111;
+  border-color: transparent;
+  box-shadow: var(--os-shadow-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.theme-dark .os-button:is(.os-button-primary, .os-button-secondary):hover {
+    background: #fff;
+    color: #111;
+    border-color: transparent;
+    box-shadow: var(--os-shadow-2);
+  }
 }
 
 @media (max-width: 768px) {
@@ -14040,6 +14160,7 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
     right: 0;
     left: auto;
     width: min(210px, calc(100vw - (var(--os-content-inset) * 2)));
+    min-width: 0;
     padding: 6px;
     gap: 2px;
   }

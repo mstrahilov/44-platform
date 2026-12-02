@@ -1,3 +1,5 @@
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
+
 export type SupportArticleSection = {
   heading: string;
   paragraphs?: string[];
@@ -26,7 +28,7 @@ export type SupportCategoryId =
   | 'creators-studio'
   | 'safety-policies';
 
-export const SUPPORT_CATEGORIES: Array<{
+const ALL_SUPPORT_CATEGORIES: Array<{
   id: SupportCategoryId;
   title: string;
   description: string;
@@ -41,7 +43,8 @@ export const SUPPORT_CATEGORIES: Array<{
   { id: 'safety-policies', title: 'Safety, privacy & policies', description: 'Security, reporting, copyright, privacy requests, and support.' },
 ];
 
-export const SUPPORT_ARTICLES: SupportArticle[] = [
+// Retain the complete commerce help catalog for the future payments release.
+const ALL_SUPPORT_ARTICLES: SupportArticle[] = [
   {
     slug: 'what-is-44os',
     title: 'What is 44OS?',
@@ -477,6 +480,44 @@ export const SUPPORT_ARTICLES: SupportArticle[] = [
     actions: [{ label: 'Email Support', href: 'mailto:support@44os.com?subject=44OS%20support%20request' }],
   },
 ];
+
+export const SUPPORT_ARTICLES = COMMERCE_PAUSED
+  ? ALL_SUPPORT_ARTICLES.filter(article => (
+    !['orders-payments', 'merch-shipping'].includes(article.category)
+    && !/payout|\bwise\b/i.test(JSON.stringify(article))
+    && !/download|pricing|sales/i.test(`${article.slug} ${article.title}`)
+  )).map(article => {
+    if (article.slug === 'what-is-44os') return { ...article, sections: [
+      article.sections[0],
+      { heading: 'What Members can do', bullets: ['Browse published work and creator profiles.', 'Listen, read, watch, and save supported work to Library.', 'Take part in Community, follow creators, and use Inbox.'] },
+      { heading: 'What Creators can do', paragraphs: ['Approved Creators use Studio to publish and manage work, post updates, and list events.'] },
+    ] };
+    if (article.slug === 'find-your-way-around') return { ...article, sections: article.sections.map(section => ({ ...section, bullets: section.bullets?.map(text => text.replace(' or purchased', '').replace('Inbox, Orders, Creator', 'Inbox, Creator')) })) };
+    if (article.slug === 'add-items-to-library') return { ...article,
+      description: 'Save supported work and revisit it from your Library.',
+      keywords: ['save', 'add', 'library', 'remove', 'restore'],
+      sections: [
+        { heading: 'Save work to Library', paragraphs: ['Use Add to Library on supported releases to keep them in your collection.'] },
+        { heading: 'Remove and re-add', paragraphs: ['Removing an Item hides it from your active Library view. You can add available work again later.'] },
+      ],
+    };
+    if (article.slug === 'read-books-and-use-bookmarks') return { ...article, sections: article.sections.filter(section => section.heading !== 'Download access') };
+    if (article.slug === 'publish-and-manage-items') return { ...article, sections: [
+      { heading: 'Supported creator formats', paragraphs: ['Approved Creators can publish Music, Videos, Books, Assets, Games, Events, and Creator Updates in Studio.'] },
+      { heading: 'Prepare the Item', bullets: ['Use accurate titles, artwork, and details.', 'Upload only work you own or have permission to publish.', 'Add public previews where supported.'] },
+      article.sections[2],
+    ] };
+    return article;
+  })
+  : ALL_SUPPORT_ARTICLES;
+
+export const SUPPORT_CATEGORIES = ALL_SUPPORT_CATEGORIES
+  .filter(category => SUPPORT_ARTICLES.some(article => article.category === category.id))
+  .map(category => COMMERCE_PAUSED && category.id === 'browse-library'
+    ? { ...category, description: 'Discover, save, play, read, and revisit creative work.' }
+    : COMMERCE_PAUSED && category.id === 'creators-studio'
+      ? { ...category, description: 'Creator access, publishing, and catalog management.' }
+      : category);
 
 export function supportArticleHref(article: Pick<SupportArticle, 'slug'>) {
   return `/support/${article.slug}`;

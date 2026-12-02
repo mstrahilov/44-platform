@@ -14,6 +14,7 @@ import { Ui44SelectInput, Ui44TextInput, Ui44Textarea } from '@/components/ui44/
 import { UploadField } from '@/components/UploadField';
 import { StudioDateTimeInput } from '@/components/StudioDateInput';
 import { StudioReleasePicker, type StudioReleasePickerItem } from '@/components/StudioReleasePicker';
+import { StudioRelatedReleaseEmptyState } from '@/components/StudioRelatedItemsField';
 
 type Draft = { title:string;shortDescription:string;format:EventFormat | '';startLocal:string;endLocal:string;timezone:string;locationText:string;onlineUrl:string;infoUrl:string;coverUrl:string;relatedReleaseEnabled:boolean;relatedReleaseId:string };
 const blank = (): Draft => ({ title:'',shortDescription:'',format:'',startLocal:'',endLocal:'',timezone:browserTimeZone(),locationText:'',onlineUrl:'',infoUrl:'',coverUrl:'',relatedReleaseEnabled:false,relatedReleaseId:'' });
@@ -110,7 +111,7 @@ export default function StudioEventEditor() {
                     <span className="studio-video-release-title">{release.title}</span>
                     <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => setReleasePickerOpen(true)}>Change</button>
                   </div>;
-                })() : <button type="button" className="os-button os-button-secondary studio-video-select-release-button" onClick={() => setReleasePickerOpen(true)}>Select Release</button>}
+                })() : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
               </div> : null}
             </section>
 

@@ -16,6 +16,7 @@ import { AchievementToast, type AchievementToastData } from '@/components/Achiev
 import { useTopbarBack } from '@/components/TopbarContext';
 import { useTopbarOverflow } from '@/components/TopbarContext';
 import { addToCart, useCart } from '@/lib/cart';
+import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
 import { resolvePrice } from '@/lib/pricing';
 import { useExchangeRates } from '@/lib/exchangeRates';
 import { useViewerMarket } from '@/components/MarketPreferenceSync';
@@ -402,7 +403,7 @@ function ProductStoreDetail({
   );
   const merchPriceLabel = merchPrice.label;
   const releaseMeta = isMerch
-    ? [merchTag.toUpperCase(), merchPriceLabel]
+    ? [merchTag.toUpperCase(), ...(!COMMERCE_PAUSED ? [merchPriceLabel] : [])]
     : [(product.item_type || productMeta(product)).toUpperCase(), ...(product.year ? [String(product.year)] : [])];
   return (
     <>
@@ -425,7 +426,7 @@ function ProductStoreDetail({
         showCreatorIdentity={!isMerch}
         imageUrlOverride={isMerch ? displayedMerchImage : undefined}
         className={isMerch ? 'view-merch-purchase-header' : undefined}
-        beforeActions={isMerch ? <MerchPurchaseControls
+        beforeActions={!COMMERCE_PAUSED && isMerch ? <MerchPurchaseControls
           variants={merchVariants}
           selectedVariant={selectedMerchVariant}
           selectedColor={selectedMerchColor}
@@ -453,7 +454,7 @@ function ProductStoreDetail({
           />)}
         </div> : undefined}
       />
-      {isMerch && merchPrice.source === 'converted' ? (
+      {!COMMERCE_PAUSED && isMerch && merchPrice.source === 'converted' ? (
         <p className="dashboard-form-note exchange-rate-attribution">
           Converted display price · <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates by Exchange Rate API</a>
         </p>
@@ -516,7 +517,7 @@ function ProductStoreDetail({
 
       {isReleasePage ? <LibraryVideosSection videos={videos} title="Visuals" /> : null}
 
-      {isBeat && product.beat ? <BeatLicensePanel product={product} /> : null}
+      {!COMMERCE_PAUSED && isBeat && product.beat ? <BeatLicensePanel product={product} /> : null}
 
       {isReleasePage || productExperience === 'asset' ? <MoreFromCreatorSection key={`more-${product.id}`} item={product} /> : null}
       {!isReleasePage && productExperience !== 'asset' ? <MoreFromCreatorSection key={`more-${product.id}`} item={product} /> : null}
@@ -653,10 +654,11 @@ function resolveStoreActions({
 }): ProductDetailAction[] {
   const experience = getProductExperience(product);
   const free = isFreeLibraryClaim(product);
-  const paidDownloadAvailable = product.download_purchase_enabled
+  const paidDownloadAvailable = !COMMERCE_PAUSED && product.download_purchase_enabled
     && product.price_cents > 0
     && product.paid_offer_available === true;
   if (product.beat) {
+    if (COMMERCE_PAUSED) return [];
     return [{
       label: 'Buy License',
       onClick: onBuyLicense,
@@ -713,6 +715,7 @@ function resolveStoreActions({
   }
 
   if (experience !== 'physical' && !paidDownloadAvailable) return [];
+  if (COMMERCE_PAUSED) return [];
   if (experience === 'physical' && product.paid_offer_available !== true) return [];
   return [
     experience === 'physical' && merchOptionState === 'unavailable'
