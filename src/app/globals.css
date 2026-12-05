@@ -665,6 +665,8 @@ body:is(.theme-dark, .theme-light) .information-dialog.ui44-dialog-surface.ui44-
 .legal-document { display: grid; gap: 28px; padding: clamp(24px, 5vw, 52px); }
 .legal-document section { display: grid; gap: 10px; }
 .legal-document p { line-height: 1.75; color: var(--os-color-ink-secondary); }
+.legal-companion { display: grid; gap: 28px; padding-top: 28px; border-top: 1px solid var(--os-border-divider); }
+.legal-document [id] { scroll-margin-top: 76px; }
 .legal-links { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 20px; border-top: 1px solid var(--os-border-divider); }
 
 .analytics-consent {

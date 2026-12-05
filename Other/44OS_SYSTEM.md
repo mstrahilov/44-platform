@@ -396,7 +396,9 @@ not a fourth role. Admins inherit Team access; explicitly granted Members or
 Creators may also receive Team access.
 
 New-account forms on web and iOS 1.1 use a required, initially unchecked Terms
-agreement and separate Privacy Policy link. Signup uses a versioned document
+agreement. Web signup opens the versioned Terms with the Privacy Policy in a
+clearly labeled section on the same page. The dedicated Privacy Policy URL
+remains available, including from iOS. Signup uses a versioned document
 from the platform API, and revision conflicts require a new affirmative choice.
 The server issues one short-lived, email-bound ticket for the accepted version.
 Auth account creation consumes the ticket and records the acceptance receipt in

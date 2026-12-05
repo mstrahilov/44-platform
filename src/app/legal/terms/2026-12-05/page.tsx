@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LegalPage, LegalSection } from '@/components/LegalPage';
+import { PrivacyPolicyContent } from '@/components/PrivacyPolicyContent';
 import { buildPageMetadata } from '@/lib/metadata';
 
 export const metadata = buildPageMetadata({
@@ -9,7 +10,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default function TermsDecember2026() {
-  return <LegalPage title="Terms of Service" summary="The terms governing accounts, publishing, purchases, and use of 44OS.">
+  return <LegalPage title="Terms of Service" summary="The terms governing accounts, publishing, purchases, and use of 44OS." privacyHref="#privacy-policy">
     <p className="os-type-meta">Effective and last updated December 5, 2026</p>
 
     <LegalSection title="Agreement and operator">
@@ -17,7 +18,7 @@ export default function TermsDecember2026() {
         These Terms of Service are an agreement between you and Miroslav Strahilov, operating
         44OS under the name forty four (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
         You must affirmatively accept the Terms presented to you when you create an account.
-        Our <Link href="/legal/privacy">Privacy Policy</Link> explains how we handle personal
+        Our <Link href="#privacy-policy">Privacy Policy</Link> explains how we handle personal
         information. If you act for someone else, you must have authority to accept these Terms
         on their behalf.
       </p>
@@ -145,7 +146,7 @@ export default function TermsDecember2026() {
       </p>
       <p>
         A ban restricts access. Closing an account can disable it and remove its public content.
-        Requests to delete personal information are handled under our <Link href="/legal/privacy">Privacy Policy</Link>.
+        Requests to delete personal information are handled under our <Link href="#privacy-policy">Privacy Policy</Link>.
         We may retain records as reasonably necessary for transactions, disputes, security,
         accounting, or legal obligations. Account restrictions do not waive mandatory consumer
         remedies or accrued payment obligations.
@@ -191,5 +192,10 @@ export default function TermsDecember2026() {
         <a href="mailto:support@44os.com">support@44os.com</a> or visit <Link href="/support">Support</Link>.
       </p>
     </LegalSection>
+
+    <article id="privacy-policy" aria-labelledby="privacy-policy-heading" className="legal-companion">
+      <h2 id="privacy-policy-heading" className="os-type-section-title">Privacy Policy</h2>
+      <PrivacyPolicyContent headingLevel={3} />
+    </article>
   </LegalPage>;
 }

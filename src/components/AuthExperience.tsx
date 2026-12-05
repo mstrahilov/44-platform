@@ -322,6 +322,22 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                 />
               </label>
             )}
+            <label className="login-field">
+              <span className="os-type-field-title">Password</span>
+              <Ui44TextInput
+                className="os-input-field os-input-large"
+                type="password"
+                value={password}
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                minLength={8}
+                required
+                autoFocus={isLogin}
+                onChange={event => {
+                  setPassword(event.target.value);
+                  setStatus(null);
+                }}
+              />
+            </label>
             {!isLogin && (
               <label className="login-creator-request">
                 <Ui44CheckboxInput
@@ -332,8 +348,22 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                   }}
                 />
                 <span>
-                  <strong>Set up a Creator profile</strong>
-                  <small>Start shaping your Creator space now. Publishing unlocks only after 44 reviews the profile.</small>
+                  <strong>Set up a Creator profile (optional)</strong>
+                  <small>Publish releases and other work once approved.</small>
+                </span>
+              </label>
+            )}
+            {!isLogin && (
+              <label className="login-creator-request">
+                <Ui44CheckboxInput
+                  checked={ageConfirmed}
+                  onChange={event => {
+                    setAgeConfirmed(event.target.checked);
+                    setStatus(null);
+                  }}
+                />
+                <span>
+                  <strong>I confirm I am at least 18 years old</strong>
                 </span>
               </label>
             )}
@@ -362,38 +392,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                     try { await loadSignupTerms(); } finally { setSubmitting(false); }
                   }}>Reload Terms of Service</button>
                 )}
-                <Link href="/legal/privacy" className="login-legal-link" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
               </div>
-            )}
-            <label className="login-field">
-              <span className="os-type-field-title">Password</span>
-              <Ui44TextInput
-                className="os-input-field os-input-large"
-                type="password"
-                value={password}
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-                minLength={8}
-                required
-                autoFocus={isLogin}
-                onChange={event => {
-                  setPassword(event.target.value);
-                  setStatus(null);
-                }}
-              />
-            </label>
-            {!isLogin && (
-              <label className="login-creator-request">
-                <Ui44CheckboxInput
-                  checked={ageConfirmed}
-                  onChange={event => {
-                    setAgeConfirmed(event.target.checked);
-                    setStatus(null);
-                  }}
-                />
-                <span>
-                  <strong>I confirm I am at least 18 years old</strong>
-                </span>
-              </label>
             )}
           </>
         )}
