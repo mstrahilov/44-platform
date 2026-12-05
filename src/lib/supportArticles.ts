@@ -81,7 +81,8 @@ const ALL_SUPPORT_ARTICLES: SupportArticle[] = [
     popular: true,
     sections: [
       { heading: 'Anyone can become a Member', paragraphs: ['44OS Member signup is public and does not require an invitation. Creator access is a separate administrator-approved role.'] },
-      { heading: 'Create your account', steps: ['Open Log In and choose the account-creation option.', 'Enter an email address you control and create a password.', 'Open the newest confirmation email from 44OS and follow its link.', 'Return to 44OS and sign in.'] },
+      { heading: 'Create your account', steps: ['Open Log In and choose the account-creation option.', 'Enter an email address you control and create a password.', 'Review the Terms of Service and check the agreement box to continue.', 'Open the newest confirmation email from 44OS and follow its link.', 'Return to 44OS and sign in.'] },
+      { heading: 'If your iPhone app cannot create an account', paragraphs: ['Update to the latest available 44OS app, or use Open Log In below from your browser to create and confirm your account. Then sign in on your iPhone with the same account.'] },
       { heading: 'If the email does not arrive', bullets: ['Check spam, junk, and any forwarding mailbox.', 'Confirm that the address was typed correctly.', 'Request one resend and use the newest email.', 'Allow a few minutes before making repeated requests.'] },
     ],
     actions: [{ label: 'Open Log In', href: '/login' }],

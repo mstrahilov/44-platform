@@ -5723,6 +5723,11 @@ body:is(.theme-dark, .theme-light) .login-field .os-input-field:is(:focus, :focu
   box-shadow: none;
 }
 
+body:is(.theme-dark, .theme-light) .login-legal-link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 body:is(.theme-dark, .theme-light) .login-creator-request {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

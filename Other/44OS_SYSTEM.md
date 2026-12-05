@@ -395,6 +395,16 @@ Creator, and Admin are profile roles. Team is an additional audited permission,
 not a fourth role. Admins inherit Team access; explicitly granted Members or
 Creators may also receive Team access.
 
+New-account forms on web and iOS 1.1 use a required, initially unchecked Terms
+agreement and separate Privacy Policy link. Signup uses a versioned document
+from the platform API, and revision conflicts require a new affirmative choice.
+The server issues one short-lived, email-bound ticket for the accepted version.
+Auth account creation consumes the ticket and records the acceptance receipt in
+the same transaction. Rollout compatibility lets older clients create accounts
+without generating a receipt. Once compatibility is retired, all newly created
+Auth accounts require a valid ticket. Existing sessions are independent of the
+signup agreement.
+
 Admin access exposes administration and Team resources. Team resources include
 the Handbook and approved Brand Kit. Authorization is checked server-side and
 must not be inferred from client state or hidden UI alone.

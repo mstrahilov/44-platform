@@ -16,12 +16,12 @@ export default function PrivacyPage() {
     title="Privacy Policy"
     summary="How forty four collects, uses, discloses, and safeguards information through 44OS."
   >
-    <p className="os-type-meta">Effective July 17, 2026 · Last updated September 15, 2026</p>
+    <p className="os-type-meta">Effective July 17, 2026 · Last updated December 5, 2026</p>
 
     <LegalSection title="Who we are and what this policy covers">
       <p>
-        forty four (&ldquo;forty four,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;)
-        operates 44OS. This Privacy Policy applies when you visit 44os.com or app.44os.com, use the
+        Miroslav Strahilov operates 44OS under the name forty four (&ldquo;we,&rdquo; &ldquo;us,&rdquo;
+        or &ldquo;our&rdquo;). This Privacy Policy applies when you visit 44os.com or app.44os.com, use the
         44OS iOS app, create or use a 44OS account, buy or publish an Item, contact Support, or
         otherwise use 44OS. It does not govern a third party&apos;s own website, service, app, or
         privacy practices.
@@ -36,12 +36,13 @@ export default function PrivacyPage() {
         <li><strong>Purchase information:</strong> cart contents, orders, purchased Items, prices, currency, tax and shipping amounts, transaction and payment status, refunds, disputes, and provider reference numbers.</li>
         <li><strong>Delivery information:</strong> a recipient&apos;s name, United States shipping address, contact details, selected product variant, fulfillment status, and tracking information for a physical order.</li>
         <li><strong>Creator onboarding information:</strong> for an Admin-approved Member becoming a Creator, eligibility and country information and, when paid selling is enabled, tax classification, certifications, tax-form information, signature evidence, review status, and a Wise payout-claim email address. At launch, 44OS does not ask Creators to store bank-account details with us.</li>
-        <li><strong>Communications:</strong> support requests, correspondence, notification preferences, consent records, and email delivery or suppression events.</li>
+        <li><strong>Communications and agreements:</strong> support requests, correspondence, notification preferences, consent records, email delivery or suppression events, and the version and time of your Terms acceptance when you affirmatively agree.</li>
         <li><strong>Device, usage, and security information:</strong> IP address, browser and device information, request and event timestamps, page or feature interactions, error and security events, and similar technical records needed to operate and protect 44OS.</li>
         <li><strong>Browser and app storage:</strong> necessary session information and local preferences such as cart contents, interface settings, notification state, and media-player state, stored in your browser or on your device.</li>
         <li><strong>Push notification tokens:</strong> if you allow notifications in the iOS app, Apple issues a device push token that we store and use, through Apple&apos;s Push Notification service, to deliver the notifications described below. Declining notifications does not affect any other 44OS feature.</li>
         <li><strong>iOS device permissions:</strong> if you choose to use a feature that requests it, the iOS app asks iOS for access to your photo library (to select artwork or images to upload) or your calendar (to add an event you choose to save). These are standard iOS permissions you grant directly to the app through the system prompt; we only receive the specific photo or event you choose to use, not ongoing access to your library or calendar, and you can review or revoke either permission at any time in iOS Settings.</li>
       </ul>
+      <p>Payment, fulfillment, and payout information applies when we provide those features or administer past transactions.</p>
       <p>
         We receive information directly from you, automatically from your browser, app, or device,
         from forty four administrators, and from service providers involved in authentication,
@@ -106,6 +107,15 @@ export default function PrivacyPage() {
         Public profile information and published Items are disclosed to other 44OS users and site
         visitors according to the visibility settings and features you use.
       </p>
+      <p>
+        Where authorized, we use limited public release information, including artwork, title,
+        credited artist names, and release details, to announce releases and show how 44OS works
+        on our website and official social channels. Visitors and users of those channels may
+        view or reshare those materials. We exclude private account information, messages, drafts,
+        and sensitive information from this use. App Store screenshots use fictional account
+        information and rights-cleared material. To request removal of promotional material we
+        control, contact <a href="mailto:support@44os.com">support@44os.com</a>.
+      </p>
     </LegalSection>
 
     <LegalSection title="How disclosures occur">
@@ -143,6 +153,10 @@ export default function PrivacyPage() {
         obligations. Retention depends on the type of record and why it is held. We may retain
         transaction, entitlement, moderation, tax, provider-evidence, and audit records after an
         account closes when those records remain necessary for these purposes.
+      </p>
+      <p>
+        We keep your Terms acceptance record only as long as reasonably necessary to administer
+        your account, resolve disputes, or meet legal obligations, subject to applicable law.
       </p>
     </LegalSection>
 

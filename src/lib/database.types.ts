@@ -9659,6 +9659,14 @@ export type Database = {
         Args: { lookup_email: string }
         Returns: boolean
       }
+      get_signup_terms: {
+        Args: never
+        Returns: { version: string; enforcement_enabled: boolean }[]
+      }
+      issue_signup_terms_ticket: {
+        Args: { p_token: string; p_email: string; p_version: string }
+        Returns: boolean
+      }
       add_item_submission_child_tombstone: {
         Args: {
           reason: string

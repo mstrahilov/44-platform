@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { accountExistsForEmail, usernameIsTaken } from '@/lib/domain/accounts';
@@ -12,6 +13,7 @@ import { Ui44CheckboxInput, Ui44SelectInput, Ui44TextInput } from '@/components/
 import { OS44Button } from '@/components/OS44Button';
 
 type AuthStep = 'email' | 'password';
+type SignupTermsDocument = { version: string; termsPath: string };
 
 export type AuthExperienceProps = {
   variant: 'standalone' | 'account';
@@ -43,6 +45,8 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
   const [countryCode, setCountryCode] = useState('');
   const [creatorAccountRequested, setCreatorAccountRequested] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [signupTerms, setSignupTerms] = useState<SignupTermsDocument | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [accountExists, setAccountExists] = useState<boolean | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -51,6 +55,19 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
   useEffect(() => {
     if (!loading && user && authenticatedDestination) router.replace(authenticatedDestination);
   }, [authenticatedDestination, loading, router, user]);
+
+  async function loadSignupTerms() {
+    setSignupTerms(null);
+    setTermsAccepted(false);
+    try {
+      const response = await fetch('/api/auth/signup/terms', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Terms unavailable');
+      const document = await response.json() as SignupTermsDocument;
+      setSignupTerms(document);
+    } catch {
+      setStatus('Could not load the Terms of Service. Try again to continue.');
+    }
+  }
 
   async function continueWithEmail() {
     const cleanEmail = email.trim().toLowerCase();
@@ -66,6 +83,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
       setEmail(cleanEmail);
       setAccountExists(exists);
       setStep('password');
+      if (!exists) await loadSignupTerms();
     } catch {
       setStatus('We could not check that email right now. Please try again.');
     } finally {
@@ -101,6 +119,10 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
       setStatus('Choose the country where you live.');
       return;
     }
+    if (!accountExists && (!signupTerms || !termsAccepted)) {
+      setStatus('Agree to the Terms of Service to create an account.');
+      return;
+    }
 
     setSubmitting(true);
     setStatus(null);
@@ -131,38 +153,47 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
       return;
     }
 
-    const response = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        email,
-        password,
-        displayName: cleanDisplayName,
-        username: cleanUsername,
-        countryCode,
-        creatorAccountRequested,
-      }),
-    });
-    const data = await response.json() as {
-      error?: string;
-      session?: { accessToken: string; refreshToken: string } | null;
-    };
-    setSubmitting(false);
-    if (!response.ok) {
-      setStatus(authMessage(data.error));
-      return;
-    }
-
-    if (data.session) {
-      const sessionResult = await supabase.auth.setSession({ access_token: data.session.accessToken, refresh_token: data.session.refreshToken });
-      if (sessionResult.error) {
-        setStatus(authMessage(sessionResult.error.message));
+    try {
+      const response = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
+          displayName: cleanDisplayName,
+          username: cleanUsername,
+          countryCode,
+          creatorAccountRequested,
+          termsAccepted,
+          termsVersion: signupTerms?.version,
+        }),
+      });
+      const data = await response.json() as {
+        error?: string;
+        code?: string;
+        session?: { accessToken: string; refreshToken: string } | null;
+      };
+      if (!response.ok) {
+        setStatus(authMessage(data.error));
+        if (data.code === 'signup_terms_stale') await loadSignupTerms();
         return;
       }
-      router.replace('/profile/edit');
-      return;
+
+      if (data.session) {
+        const sessionResult = await supabase.auth.setSession({ access_token: data.session.accessToken, refresh_token: data.session.refreshToken });
+        if (sessionResult.error) {
+          setStatus(authMessage(sessionResult.error.message));
+          return;
+        }
+        router.replace('/profile/edit');
+        return;
+      }
+      router.replace('/account/confirmation');
+    } catch {
+      setStatus('Account creation is temporarily unavailable. Try again.');
+    } finally {
+      setSubmitting(false);
     }
-    router.replace('/account/confirmation');
   }
 
   async function sendEmailLink() {
@@ -184,6 +215,8 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
     setUsername('');
     setCountryCode('');
     setCreatorAccountRequested(false);
+    setSignupTerms(null);
+    setTermsAccepted(false);
     setAccountExists(null);
     setStatus(null);
   }
@@ -229,7 +262,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
           <>
             <div className="login-email-summary">
               <span>{email}</span>
-              <button type="button" onClick={changeEmail}>Change</button>
+              <button type="button" onClick={changeEmail} disabled={submitting}>Change</button>
             </div>
             {!isLogin && (
               <label className="login-field">
@@ -304,6 +337,34 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                 </span>
               </label>
             )}
+            {!isLogin && (
+              <div className="login-field">
+                {signupTerms ? (
+                  <label className="login-creator-request">
+                    <Ui44CheckboxInput
+                      checked={termsAccepted}
+                      required
+                      onChange={event => {
+                        setTermsAccepted(event.target.checked);
+                        setStatus(null);
+                      }}
+                    />
+                    <span>
+                      <strong>I agree to the <Link href={signupTerms.termsPath} className="login-legal-link" target="_blank" rel="noopener noreferrer">Terms of Service</Link></strong>
+                    </span>
+                  </label>
+                ) : submitting ? (
+                  <p role="status">Loading Terms of Service…</p>
+                ) : (
+                  <button type="button" onClick={async () => {
+                    setSubmitting(true);
+                    setStatus(null);
+                    try { await loadSignupTerms(); } finally { setSubmitting(false); }
+                  }}>Reload Terms of Service</button>
+                )}
+                <Link href="/legal/privacy" className="login-legal-link" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
+              </div>
+            )}
             <label className="login-field">
               <span className="os-type-field-title">Password</span>
               <Ui44TextInput
@@ -340,7 +401,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
         <OS44Button
           className="os-button os-button-primary os-button-large login-primary-action"
           type="submit"
-          disabled={submitting || (!isLogin && step === 'password' && !ageConfirmed)}
+          disabled={submitting || (!isLogin && step === 'password' && (!ageConfirmed || !termsAccepted || !signupTerms))}
         >
           {submitting
             ? step === 'email' ? 'Checking…' : 'Working…'
