@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { headers } from 'next/headers';
 import './surface-base.css';
 import './analytics-consent.css';
@@ -128,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   if (marketing) {
     return (
       <html lang="en">
-        <head><script dangerouslySetInnerHTML={{ __html: AUTH_HANDOFF_BOOTSTRAP }} /></head>
+        <head><Script id="44os-auth-handoff" strategy="beforeInteractive">{AUTH_HANDOFF_BOOTSTRAP}</Script></head>
         <body className="marketing-surface">
           <AnalyticsConsentBoundary measurementId={analyticsMeasurementId} />
           {children}

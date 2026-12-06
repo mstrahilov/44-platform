@@ -316,7 +316,7 @@ export default function Sidebar() {
     { app: getOSApp('store'), label: 'Home' },
     { app: getOSApp('community'), label: 'Community' },
     { app: getOSApp('radio'), label: 'Radio' },
-    { app: getOSApp('library'), label: 'Library' },
+    ...(user ? [{ app: getOSApp('library'), label: 'Library' }] : []),
     { app: getOSApp('you'), label: 'Account' },
   ].filter((entry): entry is { app: OSApp; label: string } => Boolean(entry.app));
 
@@ -378,7 +378,7 @@ export default function Sidebar() {
           </Link>
         ) : null}
       </nav>
-      <nav className="sidebar-nav-mobile" aria-label="Primary navigation">
+      <nav className={`sidebar-nav-mobile${user ? '' : ' sidebar-nav-mobile-logged-out'}`} aria-label="Primary navigation">
         {mobileDockApps.map(({ app, label }) => (
           <Link
             key={app.id}

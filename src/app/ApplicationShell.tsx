@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import Script from 'next/script';
 import Sidebar from '@/components/Sidebar';
 import { Topbar } from '@/components/Topbar';
 import { TopbarProvider } from '@/components/TopbarContext';
@@ -14,12 +15,6 @@ import { getMarketingUrl } from '@/lib/siteUrl';
 import { DesktopMenuNavigation } from '@/components/DesktopMenuNavigation';
 import { UserActivityReporter } from '@/components/UserActivityReporter';
 import { getPublicArtworkOrigin } from '@/lib/publicArtwork';
-
-const THEME_BOOTSTRAP = `(function(){try{
-  localStorage.removeItem('44-theme-mode');
-  localStorage.removeItem('44-theme-accent');
-  document.body.className = 'theme-dark accent-ocean';
-}catch(e){}})();`;
 
 const SITE_IDENTITY_JSON_LD = JSON.stringify({
   '@context': 'https://schema.org',
@@ -51,11 +46,9 @@ export default function ApplicationShell({
     <html lang="en">
       <head>
         {/* The application-only generated sheet must not be hoisted into marketing by Next. */}
-        {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href={process.env.NEXT_PUBLIC_APPLICATION_CSS || '/_surface/44os-app.css'} />
         {storageOrigin ? <link rel="preconnect" href={storageOrigin} crossOrigin="anonymous" /> : null}
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_IDENTITY_JSON_LD }} />
+        <Script id="44os-site-identity" type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_IDENTITY_JSON_LD }} />
       </head>
       <body className="theme-dark accent-ocean" suppressHydrationWarning>
         <ThemeSync />

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SocialAvatar } from '@/components/Social';
-import { AuthExperience } from '@/components/AuthExperience';
 import { PageShell, RouteLoading } from '@/components/Ui';
 import { loadAccountOverview, type AccountOverview } from '@/lib/domain/accountOverview';
 import { supabase } from '@/lib/supabase';
@@ -49,6 +48,7 @@ export function YouApp() {
         setState(INITIAL_STATE);
         setLoading(false);
       });
+      if (!authLoading) router.replace('/login?source=account');
       return;
     }
 
@@ -66,20 +66,14 @@ export function YouApp() {
     return () => {
       active = false;
     };
-  }, [authLoading, userId]);
+  }, [authLoading, router, userId]);
 
   if (authLoading || loading) {
     return <RouteLoading label="Loading Account" />;
   }
 
   if (!user) {
-    return (
-      <PageShell>
-        <main className="login-page login-page-account page-scroll">
-          <AuthExperience variant="account" authenticatedDestination={null} />
-        </main>
-      </PageShell>
-    );
+    return <RouteLoading label="Opening Log In" />;
   }
 
   const profile = state.profile?.id === userId ? state.profile : null;

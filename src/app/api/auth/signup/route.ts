@@ -1,4 +1,4 @@
-import { COUNTRIES } from '@/lib/marketPreferences';
+import { COUNTRIES, currencyForCountry } from '@/lib/marketPreferences';
 import { processEmailOutbox } from '@/lib/server/email';
 import { getSignupTerms, issueSignupTermsTicket, signupAuthClient } from '@/lib/server/signupTerms';
 import { getAppPathUrl } from '@/lib/siteUrl';
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     if (!displayName || displayName.length > 80) return Response.json({ error: 'Enter your name to create your account.' }, { status: 400 });
     if (!isValidUsername(username)) return Response.json({ error: 'Use 3–32 letters, numbers, or underscores for your username.' }, { status: 400 });
     if (!COUNTRIES.some(country => country.code === countryCode)) return Response.json({ error: 'Choose the country where you live.' }, { status: 400 });
+    const currencyCode = currencyForCountry(countryCode);
     const auth = signupAuthClient();
     const terms = await getSignupTerms(auth);
     const isLegacySignup = body.termsAccepted === undefined && body.termsVersion === undefined;
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
           name: displayName,
           username,
           country_code: countryCode,
+          currency_code: currencyCode,
           creator_account_requested: creatorAccountRequested,
           ...(signupTicket ? { signup_terms_ticket: signupTicket } : {}),
         },

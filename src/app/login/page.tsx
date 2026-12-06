@@ -7,13 +7,14 @@ function safeReturnPath(value: string | undefined) {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string }>;
+  searchParams: Promise<{ returnTo?: string; source?: string }>;
 }) {
   const params = await searchParams;
+  const authenticatedDestination = params.source === 'account' ? '/you' : safeReturnPath(params.returnTo);
 
   return (
     <main className="login-page page-scroll">
-      <AuthExperience variant="standalone" authenticatedDestination={safeReturnPath(params.returnTo)} />
+      <AuthExperience variant="standalone" authenticatedDestination={authenticatedDestination} />
     </main>
   );
 }

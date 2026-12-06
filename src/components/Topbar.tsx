@@ -146,9 +146,9 @@ export function Topbar() {
   const [notificationFilterActive, setNotificationFilterActive] = useState(false);
   const [searchDraft, setSearchDraft] = useState('');
   const [previousPath, setPreviousPath] = useState<string | null>(null);
-  const [searchKey, setSearchKey] = useState(() => (
-    typeof window === 'undefined' ? '' : window.location.search.replace(/^\?/, '')
-  ));
+  // Keep the first render identical on the server and client. The URL query is
+  // applied in the effect below once hydration has completed.
+  const [searchKey, setSearchKey] = useState('');
   const notifWrapRef = useRef<HTMLDivElement | null>(null);
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -438,6 +438,9 @@ export function Topbar() {
   const isCommunityRoot = pathname === '/community';
   const isCommunitySurface = pathname === '/community' || (pathname.startsWith('/community/') && pathname !== '/community/new');
   const isAccountRoot = pathname === '/you';
+  const isSignupRoute = pathname === '/signup';
+  const isLoginRoute = pathname === '/login';
+  const isAuthRoute = isSignupRoute || isLoginRoute;
   const isNotificationsPage = pathname === '/notifications';
   const isInboxRoot = pathname === '/inbox';
   const isStudioRoot = pathname === '/studio';
@@ -573,7 +576,7 @@ export function Topbar() {
     <button type="button" className="ui44-symbol-button" aria-label="Close Add Track" title="Close" onClick={() => router.push(playlistTrackPickerHref)}>
       <IconClose />
     </button>
-  ) : isDetailRoute ? mobileBackAction : isCommunitySurface ? (
+  ) : !isAuthRoute && isDetailRoute ? mobileBackAction : isCommunitySurface ? (
     <Link href="/community/new" className="ui44-symbol-button" aria-label="New Post" title="New Post">
       <IconNewPost />
     </Link>
@@ -590,7 +593,7 @@ export function Topbar() {
     </button>
   ) : mobileSearchAction);
 
-  const mobileTrailingAction = registeredMobileTrailingAction ?? (isPlaylistPickerRoute ? (
+  const mobileTrailingAction = registeredMobileTrailingAction ?? (isSignupRoute ? null : isPlaylistPickerRoute ? (
     <button type="button" className="ui44-symbol-button" aria-label={toolbarTitle === 'New Playlist' ? 'Create playlist' : 'Create new playlist'} title="Create playlist" onClick={() => window.dispatchEvent(new CustomEvent('playlist-picker:primary-action'))}>
       {toolbarTitle === 'New Playlist' ? <IconCheck /> : <IconPlus />}
     </button>
@@ -692,7 +695,7 @@ export function Topbar() {
             </svg>}
           </button>
         )}
-        {!registeredLeadingAction && !back && (mobileTopbarState.mode === 'back' || mobileTopbarState.mode === 'search-back') && (
+        {!registeredLeadingAction && !back && !isAuthRoute && (mobileTopbarState.mode === 'back' || mobileTopbarState.mode === 'search-back') && (
           <button
             type="button"
             className="ui44-symbol-button ui44-symbol-button-back os-topbar-back os-topbar-back-mobile-only"
@@ -728,7 +731,7 @@ export function Topbar() {
 
         <MobileToolbar
           title={mobileTopbarTitle}
-          hideTitle={isAccountRoot || topbarOverlay}
+          hideTitle={isAccountRoot || isAuthRoute || topbarOverlay}
           leading={mobileLeadingAction}
           trailing={<div className="os-mobile-toolbar-overflow">
             {mobileTrailingAction}

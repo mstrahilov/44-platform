@@ -1,16 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { accountExistsForEmail, usernameIsTaken } from '@/lib/domain/accounts';
-import { COUNTRIES } from '@/lib/marketPreferences';
+import { COUNTRIES, setStoredViewerPreferences } from '@/lib/marketPreferences';
 import { getAppPathUrl } from '@/lib/siteUrl';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/useAuth';
 import { isValidUsername, sanitizeUsernameInput } from '@/lib/usernames';
 import { Ui44CheckboxInput, Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
 import { OS44Button } from '@/components/OS44Button';
+import { useTopbarLeadingAction } from '@/components/TopbarContext';
 
 type AuthStep = 'email' | 'password';
 type SignupTermsDocument = { version: string; termsPath: string };
@@ -103,6 +104,12 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
       return;
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+      setStatus('Enter a valid email address.');
+      return;
+    }
+
     const cleanDisplayName = displayName.trim();
     const cleanUsername = username.trim();
 
@@ -127,14 +134,28 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
     setSubmitting(true);
     setStatus(null);
 
+    if (!accountExists) {
+      try {
+        if (await accountExistsForEmail(cleanEmail)) {
+          setSubmitting(false);
+          setStatus('That email is already in use. Choose another email or return to Log In.');
+          return;
+        }
+      } catch {
+        setSubmitting(false);
+        setStatus('We could not check that email right now. Please try again.');
+        return;
+      }
+    }
+
     if (accountExists) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       setSubmitting(false);
       if (error) {
         setStatus(authMessage(error.message));
         return;
       }
-      if (authenticatedDestination) router.push(authenticatedDestination);
+      router.replace(authenticatedDestination ?? (variant === 'account' ? '/you' : '/'));
       return;
     }
 
@@ -158,7 +179,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          email,
+          email: cleanEmail,
           password,
           displayName: cleanDisplayName,
           username: cleanUsername,
@@ -215,6 +236,7 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
     setUsername('');
     setCountryCode('');
     setCreatorAccountRequested(false);
+    setAgeConfirmed(false);
     setSignupTerms(null);
     setTermsAccepted(false);
     setAccountExists(null);
@@ -222,7 +244,35 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
   }
 
   const isLogin = accountExists === true;
+  const signupLeadingAction = useMemo<ReactNode>(() => {
+    if (step !== 'password' || isLogin) return undefined;
+    return (
+      <button
+        type="button"
+        className="ui44-symbol-button ui44-symbol-button-back os-topbar-back"
+        aria-label="Back to Log In"
+        title="Back to Log In"
+        onClick={() => router.push('/login')}
+      >
+        <svg width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M13 5l-6 6 6 6" />
+        </svg>
+      </button>
+    );
+  }, [isLogin, router, step]);
+  useTopbarLeadingAction(signupLeadingAction);
   const titleId = variant === 'account' ? 'account-auth-title' : 'login-title';
+  const canCreateAccount = isLogin || (
+    step === 'password'
+    && signupTerms !== null
+    && termsAccepted
+    && ageConfirmed
+    && /^\S+@\S+\.\S+$/.test(email.trim())
+    && displayName.trim().length > 0
+    && isValidUsername(username.trim())
+    && password.length >= 8
+    && COUNTRIES.some(country => country.code === countryCode)
+  );
 
   return (
     <section className="login-shell" aria-labelledby={titleId} data-auth-variant={variant}>
@@ -230,13 +280,11 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
         <h1 id={titleId} className="os-type-page-title ui44-type ui44-type-page-title">
           {step === 'email' ? '44OS' : isLogin ? 'Welcome back' : 'Create your account'}
         </h1>
-        <p className="os-type-body">
-          {step === 'email'
-            ? 'Enter your email to get started.'
-            : isLogin
-              ? 'Enter your password to log in.'
-              : 'Add your public name, username, and country, then choose a password. We’ll email you if verification is required.'}
-        </p>
+        {(step === 'email' || isLogin) && (
+          <p className="os-type-body">
+            {step === 'email' ? 'Enter your email to get started.' : 'Enter your password to log in.'}
+          </p>
+        )}
       </div>
 
       <form className="login-form" onSubmit={handleSubmit}>
@@ -260,10 +308,30 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
           </label>
         ) : (
           <>
-            <div className="login-email-summary">
-              <span>{email}</span>
-              <button type="button" onClick={changeEmail} disabled={submitting}>Change</button>
-            </div>
+            {isLogin ? (
+              <div className="login-email-summary">
+                <span>{email}</span>
+                <button type="button" onClick={changeEmail} disabled={submitting}>Change</button>
+              </div>
+            ) : (
+              <label className="login-field">
+                <span className="os-type-field-title">Email</span>
+                <Ui44TextInput
+                  className="os-input-field os-input-large"
+                  type="email"
+                  value={email}
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  autoFocus
+                  onChange={event => {
+                    setEmail(event.target.value);
+                    setStatus(null);
+                  }}
+                />
+              </label>
+            )}
             {!isLogin && (
               <label className="login-field">
                 <span className="os-type-field-title">Name</span>
@@ -274,31 +342,11 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                   autoComplete="name"
                   maxLength={80}
                   required
-                  autoFocus
                   onChange={event => {
                     setDisplayName(event.target.value);
                     setStatus(null);
                   }}
                 />
-              </label>
-            )}
-            {!isLogin && (
-              <label className="login-field">
-                <span className="os-type-field-title">Country</span>
-                <Ui44SelectInput
-                  value={countryCode}
-                  required
-                  autoComplete="country"
-                  onChange={event => {
-                    setCountryCode(event.target.value);
-                    setStatus(null);
-                  }}
-                >
-                  <option value="">Choose your country</option>
-                  {COUNTRIES.map(country => (
-                    <option key={country.code} value={country.code}>{country.name}</option>
-                  ))}
-                </Ui44SelectInput>
               </label>
             )}
             {!isLogin && (
@@ -339,18 +387,24 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
               />
             </label>
             {!isLogin && (
-              <label className="login-creator-request">
-                <Ui44CheckboxInput
-                  checked={creatorAccountRequested}
+              <label className="login-field">
+                <span className="os-type-field-title">Country</span>
+                <Ui44SelectInput
+                  value={countryCode}
+                  required
+                  autoComplete="country"
                   onChange={event => {
-                    setCreatorAccountRequested(event.target.checked);
+                    const nextCountry = event.target.value;
+                    setCountryCode(nextCountry);
+                    if (nextCountry) setStoredViewerPreferences(nextCountry);
                     setStatus(null);
                   }}
-                />
-                <span>
-                  <strong>Set up a Creator profile (optional)</strong>
-                  <small>Publish releases and other work once approved.</small>
-                </span>
+                >
+                  <option value="">Choose your country</option>
+                  {COUNTRIES.map(country => (
+                    <option key={country.code} value={country.code}>{country.name}</option>
+                  ))}
+                </Ui44SelectInput>
               </label>
             )}
             {!isLogin && (
@@ -394,13 +448,28 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
                 )}
               </div>
             )}
+            {!isLogin && (
+              <label className="login-creator-request login-creator-optional">
+                <Ui44CheckboxInput
+                  checked={creatorAccountRequested}
+                  onChange={event => {
+                    setCreatorAccountRequested(event.target.checked);
+                    setStatus(null);
+                  }}
+                />
+                <span>
+                  <strong>Set up a Creator profile (optional)</strong>
+                  <small>Publish releases and other work once approved.</small>
+                </span>
+              </label>
+            )}
           </>
         )}
 
         <OS44Button
-          className="os-button os-button-primary os-button-large login-primary-action"
+          className="login-primary-action"
           type="submit"
-          disabled={submitting || (!isLogin && step === 'password' && (!ageConfirmed || !termsAccepted || !signupTerms))}
+          disabled={submitting || (!isLogin && step === 'password' && !canCreateAccount)}
         >
           {submitting
             ? step === 'email' ? 'Checking…' : 'Working…'
@@ -408,19 +477,18 @@ export function AuthExperience({ variant, authenticatedDestination }: AuthExperi
         </OS44Button>
 
         {step === 'password' && isLogin && (
-          <OS44Button
-            className="os-button os-button-primary os-button-large login-primary-action"
-            type="button"
-            onClick={() => void sendEmailLink()}
-            disabled={linkSubmitting || submitting}
-          >
-            {linkSubmitting ? 'Sending…' : 'Send login link'}
-          </OS44Button>
-        )}
-        {step === 'password' && isLogin && (
-          <OS44Button className="os-button os-button-ghost os-button-compact login-link-action" href="/account/recovery">
-            Forgot password?
-          </OS44Button>
+          <div className="login-secondary-actions">
+            <OS44Button
+              type="button"
+              onClick={() => void sendEmailLink()}
+              disabled={linkSubmitting || submitting}
+            >
+              {linkSubmitting ? 'Sending…' : 'Send login link'}
+            </OS44Button>
+            <OS44Button href="/account/recovery">
+              Forgot password?
+            </OS44Button>
+          </div>
         )}
       </form>
 

@@ -329,6 +329,7 @@ export function getActiveOSAppId(pathname: string): OSAppId | '' {
   if (pathname.startsWith('/notifications')) return 'you';
   if (pathname.startsWith('/orders')) return 'you';
   if (pathname.startsWith('/account')) return 'you';
+  if (pathname.startsWith('/signup')) return 'you';
   if (pathname.startsWith('/dashboard') || pathname.startsWith('/studio')) return 'you';
   if (pathname.startsWith('/team')) return 'you';
   if (pathname.startsWith('/admin')) return 'admin';
@@ -354,6 +355,7 @@ export function getActiveMobileOSAppId(pathname: string): OSAppId | '' {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/settings') ||
     pathname.startsWith('/account') ||
+    pathname.startsWith('/signup') ||
     pathname.startsWith('/support') ||
     pathname.startsWith('/login')
   ) return 'you';
@@ -398,6 +400,7 @@ export function getMobileTopbarTitle(pathname: string): string {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/settings') ||
     pathname.startsWith('/account') ||
+    pathname.startsWith('/signup') ||
     pathname.startsWith('/support') ||
     pathname.startsWith('/login')
   ) return 'Account';
@@ -433,6 +436,10 @@ export function getMobileTopbarState(pathname: string): MobileTopbarState {
 
   if (pathname === '/search') {
     return { mode: 'search-back', fallbackHref: '/' };
+  }
+
+  if (pathname === '/signup') {
+    return { mode: 'back', fallbackHref: '/login' };
   }
 
   if (pathname.startsWith('/store/item/')) {

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AccountConfirmationPage() {
   return (
-    <main className="login-page page-scroll">
+    <main className="login-page account-confirmation-page page-scroll">
       <section className="login-shell account-confirmation-shell" aria-labelledby="account-confirmation-title">
         <div className="login-copy">
           <p className="account-confirmation-eyebrow">ACCOUNT CREATED</p>
@@ -21,11 +21,11 @@ export default function AccountConfirmationPage() {
             Check your email
           </h1>
           <p className="os-type-body">
-            We sent a confirmation link to your inbox. Open it to verify your email and continue to Profile Edit to finish setting up your account.
+            We sent a confirmation link to your inbox. Open it to verify your email and finish setting up your account.
           </p>
         </div>
 
-        <OS44Button className="os-button os-button-primary os-button-large login-primary-action" href="/login">
+        <OS44Button className="login-primary-action" href="/login">
           Return to Log In
         </OS44Button>
       </section>
