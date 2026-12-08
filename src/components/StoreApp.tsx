@@ -6,13 +6,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageShell, ProductCard, ProductGrid, HubHero, HubSection, EmptyMessage, RouteLoading } from '@/components/Ui';
 import { getProductExperience, type ProductExperience } from '@/lib/experience';
-import { comparePublicCatalogProducts, type Product } from '@/lib/products';
+import { comparePublicCatalogProducts, newestPublishedMusicPerCreator, type Product } from '@/lib/products';
 import type { StoreCategory } from '@/lib/storeRoutes';
 import { useAuth } from '@/lib/useAuth';
 import {
   listHomeFeaturedItemIds,
   listNewDiscoveryCreators,
   loadStoreDiscoveryCatalog,
+  listLatestMusicReleasesByCreator,
   type DiscoveryCreator,
 } from '@/lib/domain/catalog';
 import { listHomeVideoPreviews, type HomeVideoPreview } from '@/lib/domain/releaseFeatures';
@@ -123,20 +124,6 @@ function compareRecentlyAddedProducts(a: Product, b: Product) {
   return createdAtDifference || a.id.localeCompare(b.id);
 }
 
-function keepNewestProductPerCreator(products: Product[], avoidedCreatorKeys = new Set<string>()) {
-  const productsByCreator = new Map<string, Product[]>();
-  products.forEach(product => {
-    const creatorId = creatorFilterKey(product);
-    productsByCreator.set(creatorId, [...(productsByCreator.get(creatorId) ?? []), product]);
-  });
-  return Array.from(productsByCreator.values()).flatMap(creatorProducts => {
-    const creatorId = creatorFilterKey(creatorProducts[0]);
-    if (avoidedCreatorKeys.has(creatorId)) return [];
-    const product = creatorProducts[0];
-    return product ? [product] : [];
-  });
-}
-
 export default function StoreApp({ category, frontDoor = false }: { category: StoreCategory; frontDoor?: boolean }) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -148,6 +135,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [newCreators, setNewCreators] = useState<DiscoveryCreator[]>([]);
   const [homeVideoPreviews, setHomeVideoPreviews] = useState<HomeVideoPreview[]>([]);
   const [featuredItemIds, setFeaturedItemIds] = useState<string[]>([]);
+  const [latestReleases, setLatestReleases] = useState<Product[] | null>(null);
+  const [latestReleasesError, setLatestReleasesError] = useState(false);
+  const [latestReleasesAttempt, setLatestReleasesAttempt] = useState(0);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -169,6 +159,17 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [beatTier, setBeatTier] = useState('all');
   const products = catalog?.ownerId === viewerId ? catalog.products : EMPTY_PRODUCTS;
   const loading = catalogLoading || catalog?.ownerId !== viewerId;
+
+  useEffect(() => {
+    if (authLoading || category !== 'all') return;
+    let active = true;
+    void listLatestMusicReleasesByCreator().then(releases => {
+      if (!active) return;
+      setLatestReleases(releases);
+      setLatestReleasesError(false);
+    }).catch(() => { if (active) setLatestReleasesError(true); });
+    return () => { active = false; };
+  }, [authLoading, category, latestReleasesAttempt]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -534,7 +535,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   if (category === 'all') {
     const musicProducts = products.filter(product => getProductExperience(product) === 'music' && !isBeatProduct(product));
     const sortedMusicProducts = [...musicProducts].sort(comparePublicCatalogProducts);
-    const recentlyAddedMusicProducts = [...musicProducts].sort(compareRecentlyAddedProducts);
     const shelfProducts = (filter: StoreFilter) => products
       .filter(product => getProductExperience(product) === filter)
       .sort(comparePublicCatalogProducts)
@@ -546,13 +546,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     const featuredProduct = featuredItemIds
       .map(itemId => products.find(product => product.id === itemId))
       .find(Boolean) ?? sortedMusicProducts[0] ?? null;
-    const featuredProductIds = new Set(featuredProduct ? [featuredProduct.id] : []);
-    const featuredCreatorKeys = new Set(featuredProduct ? [creatorFilterKey(featuredProduct)] : []);
-    const newReleaseProducts = keepNewestProductPerCreator(recentlyAddedMusicProducts, featuredCreatorKeys).slice(0, 8);
-    const newReleaseProductIds = new Set(newReleaseProducts.map(product => product.id));
-    const browseMusicProducts = sortedMusicProducts
-      .filter(product => !featuredProductIds.has(product.id) && !newReleaseProductIds.has(product.id))
-      .slice(0, 8);
+    const newReleaseProducts = latestReleases ?? newestPublishedMusicPerCreator(musicProducts);
 
     return (
       <PageShell>
@@ -575,8 +569,12 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
               ) : <>
                 <div className="store-home-content">
                   {featuredProduct ? <DiscoverFeature product={featuredProduct} /> : null}
-                  {newReleaseProducts.length > 0 && (
+                  {(newReleaseProducts.length > 0 || latestReleasesError) && (
                     <HubSection title="New Releases" action={<Ui44SectionArrow label="Open Browse Music" onClick={() => browseCategory('music', 'release-date')} />}>
+                      {latestReleasesError ? <div role="alert">
+                        Could not load all creators’ latest releases.
+                        <button type="button" className="os-button os-button-secondary" onClick={() => setLatestReleasesAttempt(value => value + 1)}>Try Again</button>
+                      </div> : null}
                       <ProductGrid className="store-mobile-shelf">
                         {newReleaseProducts.map(product => (
                           <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle={frontDoor} />
@@ -593,7 +591,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
                       />)}
                     </div>
                   </HubSection>}
-                  {browseMusicProducts.length > 0 && <HomeProductShelf title="Browse Music" products={browseMusicProducts} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('music')} singleLineTitles={frontDoor} />}
                   {homeVideoPreviews.length > 0 && <HomeVideoShelf videos={homeVideoPreviews} onBrowse={() => router.push('/videos')} />}
                   {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
                   {assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}

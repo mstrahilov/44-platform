@@ -43,6 +43,7 @@ export async function listVisibleLibraryItemIds(userId: string) {
   const result = await supabase
     .from('library_entries')
     .select('item_id,status')
+    .neq('status', 'archived')
     .eq('user_id', userId);
 
   if (result.error) throw result.error;

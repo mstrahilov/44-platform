@@ -9663,6 +9663,14 @@ export type Database = {
         Args: never
         Returns: { version: string; enforcement_enabled: boolean }[]
       }
+      get_radio_station_snapshot_v1: {
+        Args: never
+        Returns: Json
+      }
+      list_radio_rotation_v1: {
+        Args: { version?: string | null }
+        Returns: Json
+      }
       issue_signup_terms_ticket: {
         Args: { p_token: string; p_email: string; p_version: string }
         Returns: boolean

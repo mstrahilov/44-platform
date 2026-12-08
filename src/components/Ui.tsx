@@ -29,7 +29,7 @@ export function PageShell({ children }: { children: ReactNode }) {
 export function RouteLoading({ label = 'Loading' }: { label?: string }) {
   return (
     <PageShell>
-      <div className="ui44-route-loading ui44-state-loading" role="status" aria-label={label} />
+      <main><div className="ui44-route-loading ui44-state-loading" role="status" aria-label={label} /></main>
     </PageShell>
   );
 }
@@ -121,18 +121,28 @@ export function ProductCard({ product, owned: ownedProp, singleLineTitle = false
     { id: 'share', label: 'Share Link', onSelect: copyShareLink },
   ];
 
+  return <CatalogCard href={href} title={product.title} subtitle={creatorLabel}
+    image={image} shape={shape} singleLineTitle={singleLineTitle}
+    onContextMenu={event => openContextMenu(event, entries)} />;
+}
+
+export function CatalogCard({ href, title, subtitle, image, shape = 'square', singleLineTitle = false, onContextMenu }: {
+  href: string;
+  title: string;
+  subtitle: string;
+  image?: string | null;
+  shape?: 'portrait' | 'square';
+  singleLineTitle?: boolean;
+  onContextMenu?: React.MouseEventHandler<HTMLAnchorElement>;
+}) {
   return (
-    <Link
-      href={href}
-      className="product-tile ui44-catalog-card"
-      onContextMenu={event => openContextMenu(event, entries)}
-    >
+    <Link href={href} className="product-tile ui44-catalog-card" onContextMenu={onContextMenu}>
       <div className={`product-tile-art product-tile-art-${shape} ui44-catalog-art`}>
         {image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} />}
       </div>
       <div className="product-tile-info ui44-catalog-copy">
-        <div className={`product-tile-title ui44-catalog-title${singleLineTitle ? ' ui44-catalog-title-single-line' : ''}`}>{product.title}</div>
-        <div className="product-tile-subtitle product-tile-creator ui44-catalog-subheadline">{creatorLabel}</div>
+        <div className={`product-tile-title ui44-catalog-title${singleLineTitle ? ' ui44-catalog-title-single-line' : ''}`}>{title}</div>
+        <div className="product-tile-subtitle product-tile-creator ui44-catalog-subheadline">{subtitle}</div>
       </div>
     </Link>
   );

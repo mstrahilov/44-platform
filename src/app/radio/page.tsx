@@ -11,42 +11,64 @@ import { useAuth } from '@/lib/useAuth';
 import {
   getSyncedRadioPlayback,
   loadRadioBundle,
+  loadRadioStation,
+  enrichRadioArtists,
   radioArtistHref,
   type RadioBundle,
   type RadioPlayableTrack,
 } from '@/lib/radio';
-import { radioRotationDayKey } from '@/lib/radioRotation';
 import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 
 const REFRESH_MS = 15000;
 
 export default function RadioPage() {
-  const { playQueue, currentTrack, isPlaying, toggleRadioPlayback } = useMusicPlayer();
+  const { playQueue, updateRadioQueue, currentTrack, isPlaying, toggleRadioPlayback } = useMusicPlayer();
   const { user } = useAuth();
   const [bundle, setBundle] = useState<RadioBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [playlistPickerTrackId, setPlaylistPickerTrackId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    let loadedDayKey = '';
+    let fetching = false;
+    let lastRefreshAt = 0;
 
     async function load() {
-      const loadedAt = new Date();
-      const nextBundle = await loadRadioBundle(loadedAt);
-      if (!alive) return;
-      loadedDayKey = radioRotationDayKey(loadedAt);
-      setBundle(nextBundle);
-      setNow(loadedAt);
-      setLoading(false);
+      if (fetching) return;
+      fetching = true;
+      try {
+        let station = await loadRadioStation();
+        if (!alive) return;
+        setBundle(station);
+        setNow(new Date());
+        setLoading(false);
+        setLoadError('');
+        lastRefreshAt = Date.now();
+        const rotation = await loadRadioBundle();
+        if (rotation.rotationKey !== station.rotationKey) station = await loadRadioStation(true);
+        if (!alive) return;
+        if (rotation.rotationKey !== station.rotationKey) throw new Error('Radio changed while refreshing.');
+        const completeBundle = { ...rotation, anchor: station.anchor };
+        setBundle(completeBundle);
+        void enrichRadioArtists(completeBundle).then(enriched => {
+          if (alive) setBundle(enriched);
+        }).catch(() => undefined);
+      } catch {
+        if (alive) setLoadError('Could not refresh Radio. Please try again.');
+      } finally {
+        fetching = false;
+        if (alive) setLoading(false);
+      }
     }
 
     void load();
     const timer = window.setInterval(() => {
       const nextNow = new Date();
       setNow(nextNow);
-      if (radioRotationDayKey(nextNow) !== loadedDayKey) void load();
+      if (Date.now() - lastRefreshAt >= 30_000) void load();
     }, REFRESH_MS);
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') void load();
@@ -60,10 +82,10 @@ export default function RadioPage() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pageshow', handlePageShow);
     };
-  }, []);
+  }, [attempt]);
 
   const playback = useMemo(
-    () => (bundle ? getSyncedRadioPlayback({ tracks: bundle.tracks, now }) : { index: -1, offsetSeconds: 0 }),
+    () => (bundle ? getSyncedRadioPlayback({ tracks: bundle.tracks, now, anchor: bundle.anchor }) : { index: -1, offsetSeconds: 0 }),
     [bundle, now],
   );
 
@@ -71,6 +93,9 @@ export default function RadioPage() {
     () => (bundle?.tracks ?? []).map(track => toQueueTrack(track)),
     [bundle?.tracks],
   );
+  useEffect(() => {
+    if (bundle?.rotationComplete) updateRadioQueue(queue);
+  }, [bundle?.rotationComplete, queue, updateRadioQueue]);
 
   const syncedTrack = playback.index >= 0 ? bundle?.tracks[playback.index] ?? null : null;
   const heroImage = syncedTrack?.coverUrl ?? null;
@@ -106,8 +131,10 @@ export default function RadioPage() {
   ], []));
 
   function handlePlayLive() {
-    if (!queue.length || playback.index < 0) return;
-    playQueue(queue, playback.index, playback.offsetSeconds);
+    if (!bundle || !queue.length) return;
+    const livePlayback = getSyncedRadioPlayback({ tracks: bundle.tracks, anchor: bundle.anchor });
+    if (livePlayback.index < 0) return;
+    playQueue(queue, livePlayback.index, livePlayback.offsetSeconds);
   }
 
   function handleRadioAction() {
@@ -133,6 +160,10 @@ export default function RadioPage() {
           {ambientStyle ? <div className="radio-artwork-background-veil" /> : null}
         </div>
         <div className="radio-page-content">
+          {loadError ? <div role="alert" className="ui44-status ui44-status-error">
+            <p>{loadError}</p>
+            <button type="button" className="os-button os-button-secondary" onClick={() => setAttempt(value => value + 1)}>Try Again</button>
+          </div> : null}
           {loading ? (
             <div className="radio-loading-state" role="status" aria-live="polite">
               <EmptyMessage status>Loading Radio…</EmptyMessage>
@@ -184,11 +215,11 @@ export default function RadioPage() {
                     <h1 className="view-album-title radio-hero-title">No track in rotation</h1>
                   )}
 
-                  {syncedTrack ? (
+                  {syncedTrack?.artistProfileSlug ? (
                     <Link href={withRadioSource(radioArtistHref(syncedTrack))} className="library-creator-chip radio-hero-artist">
                       {syncedTrack.artistName}
                     </Link>
-                  ) : null}
+                  ) : syncedTrack ? <span className="library-creator-chip radio-hero-artist">{syncedTrack.artistName}</span> : null}
 
                   <div className="radio-hero-actions">
                     <button

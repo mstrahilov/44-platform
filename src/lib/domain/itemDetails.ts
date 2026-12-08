@@ -4,7 +4,7 @@ import { getProductExperience } from '@/lib/experience';
 import { comparePublicCatalogProducts, type Product } from '@/lib/products';
 import type { ProductAchievement, Track, UserAchievement } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
-import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
+import { COMMERCE_PAUSED, FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 import { getPublicNativeContent } from '@/lib/domain/nativeContent';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import { beatReviewSurfacesEnabled, hydrateBeatProducts, listBuyerBeatLicenses } from '@/lib/domain/beats';
@@ -69,21 +69,27 @@ export async function getDetailedLibraryItem(userId: string, libraryEntryId: str
   return result.data as unknown as DetailedLibraryItemRow | null;
 }
 
-export async function getLibraryItemBundle(userId: string, libraryEntryId: string) {
+export async function getLibraryItemBundle(userId: string, libraryEntryId: string, onRow?: (row: DetailedLibraryItemRow) => void, onTracks?: (tracks: Track[]) => void) {
   const row = await getDetailedLibraryItem(userId, libraryEntryId);
   if (!row?.products) return null;
+  onRow?.(row);
   if (row.item_id === LOCAL_MASK_ITEM_ID) return {
     row, tracks: [], achievements: [], unlockedAchievements: [], assets: [], videos: [],
     nativeContent: { book: null, samples: [] }, beatLicenses: [], hasActiveDownload: false,
   };
 
-  const isMusic = getProductExperience(row.products) === 'music';
+  const experience = getProductExperience(row.products);
+  const isMusic = experience === 'music';
   const [trackResult, achievementBundle, assetResult, downloadEntitlementResult, videos, nativeContent, beatLicenses] = await Promise.all([
     supabase
       .from('tracks')
       .select('id,item_id,number,title,duration_seconds,audio_url,download_url')
       .eq('item_id', row.item_id)
-      .order('number'),
+      .order('number').then(result => {
+        if (result.error) throw result.error;
+        onTracks?.((result.data ?? []) as Track[]);
+        return result;
+      }),
     isMusic ? getMusicAchievementBundle(userId, row.item_id) : Promise.resolve({ achievements: [], unlockedAchievements: [] }),
     supabase.rpc('list_item_asset_manifest', { target_item_id: row.item_id }),
     supabase
@@ -95,8 +101,8 @@ export async function getLibraryItemBundle(userId: string, libraryEntryId: strin
       .eq('status', 'active')
       .maybeSingle(),
     listReleaseCreatorVideos(row.item_id),
-    getPublicNativeContent(row.item_id),
-    beatReviewSurfacesEnabled ? listBuyerBeatLicenses(row.item_id) : Promise.resolve([]),
+    ['book', 'asset'].includes(experience) ? getPublicNativeContent(row.item_id) : Promise.resolve({ book: null, samples: [] }),
+    beatReviewSurfacesEnabled && experience === 'asset' ? listBuyerBeatLicenses(row.item_id) : Promise.resolve([]),
   ]);
 
   const error = trackResult.error || assetResult.error || downloadEntitlementResult.error;
@@ -125,35 +131,24 @@ export async function getLibraryItemBundle(userId: string, libraryEntryId: strin
 
 export async function getCatalogItem(identifier: string) {
   if (localMaskPreviewEnabled && (identifier === LOCAL_MASK_ITEM_ID || identifier.toLowerCase() === 'mask')) return localMaskProduct;
-  const query = supabase.from('catalog_items').select('*, creators:profiles!author_id(*), external_links:item_external_links(id,label,platform,url,sort_order)');
+  const query = supabase.from('catalog_items').select('*, creators:profiles!author_id(*), external_links:item_external_links(id,label,platform,url,sort_order), category:item_categories(id,name,slug), type_assignment:item_type_assignments(item_types(*)), tag_assignments:item_tag_assignments(item_tags(*))');
   const result = await (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier)
     ? query.eq('id', identifier)
     : query.eq('slug', identifier)
   ).maybeSingle();
 
   if (result.error) throw result.error;
-  const item = result.data as Product | null;
-  if (!item) return null;
-  const [categoryResult, typeAssignmentResult, tagAssignmentResult, [hydratedItem]] = await Promise.all([
-    item.item_category_id
-      ? supabase.from('item_categories').select('id,name,slug').eq('id', item.item_category_id).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-    supabase.from('item_type_assignments').select('item_types(*)').eq('item_id', item.id).maybeSingle(),
-    supabase.from('item_tag_assignments').select('item_tags(*)').eq('item_id', item.id),
-    hydratePaidSalesStatus([item]),
-  ]);
-  const taxonomyError = categoryResult.error || typeAssignmentResult.error || tagAssignmentResult.error;
-  if (taxonomyError) throw taxonomyError;
-  const typeRow = typeAssignmentResult.data?.item_types;
-  return {
-    ...hydratedItem,
-    browse_category: categoryResult.data ? { id: categoryResult.data.id, label: categoryResult.data.name, slug: categoryResult.data.slug } : null,
-    browse_type: Array.isArray(typeRow) ? typeRow[0] ?? null : typeRow ?? null,
-    browse_tags: (tagAssignmentResult.data ?? []).flatMap(row => {
-      const tag = row.item_tags;
-      return Array.isArray(tag) ? tag : tag ? [tag] : [];
-    }),
+  if (!result.data) return null;
+  const { category, type_assignment, tag_assignments, ...row } = result.data;
+  const item = {
+    ...row,
+    browse_category: category ? { id: category.id, label: category.name, slug: category.slug } : null,
+    browse_type: type_assignment?.item_types ?? null,
+    browse_tags: tag_assignments.flatMap(assignment => assignment.item_tags ?? []),
   } as Product;
+  if (COMMERCE_PAUSED) return item;
+  const [hydrated] = await hydratePaidSalesStatus([item]);
+  return hydrated;
 }
 
 export async function listRelatedCatalogItems(item: Product, limit = 8) {
@@ -194,6 +189,7 @@ export async function getItemLibraryOwnership(userId: string, itemId: string) {
       .select('id,item_id,acquisition_type')
       .eq('user_id', userId)
       .eq('item_id', itemId)
+      .neq('status', 'archived')
       .neq('status', 'hidden')
       .maybeSingle(),
     supabase

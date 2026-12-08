@@ -29,7 +29,10 @@ export default function StudioRadioPage() {
       setFetching(false);
     }
 
-    void load();
+    void load().catch(() => {
+      setStatus('Could not load Radio. Please refresh to try again.');
+      setFetching(false);
+    });
   }, [user]);
 
   if (loading) {

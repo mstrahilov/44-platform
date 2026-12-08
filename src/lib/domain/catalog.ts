@@ -1,5 +1,5 @@
 import type { Database } from '@/lib/database.types';
-import type { Product } from '@/lib/products';
+import { newestPublishedMusicPerCreator, type Product } from '@/lib/products';
 import type { CommunityCatalogItem } from '@/lib/communityV11';
 import { supabase } from '@/lib/supabase';
 import { beatReviewSurfacesEnabled, loadBeatCatalogSummaries } from '@/lib/domain/beats';
@@ -28,6 +28,30 @@ export async function listNewDiscoveryCreators(limit = 10): Promise<DiscoveryCre
 
   if (result.error) throw result.error;
   return (result.data ?? []).filter(profile => Boolean(profile.avatar_url)) as DiscoveryCreator[];
+}
+
+export async function listLatestMusicReleasesByCreator() {
+  const pageSize = 200;
+  const latestByCreator = new Map<string, Product>();
+  let cursor: { created_at: string; id: string } | null = null;
+  while (true) {
+    let query = supabase.from('catalog_items')
+      .select('id,author_id,slug,title,creator,item_type,cover_url,hero_url,experience_type,fulfillment_type,status,price_cents,is_free,download_purchase_enabled,year,release_date,created_at,creators:profiles!author_id(id,username,slug,display_name,avatar_url)')
+      .eq('status', 'published').eq('experience_type', 'music')
+      .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(pageSize);
+    if (cursor) query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id})`);
+    const result = await query;
+    if (result.error) throw result.error;
+    const rows = (result.data ?? []) as Product[];
+    for (const release of rows) {
+      const creatorKey = release.author_id || release.creators?.id || release.creator.trim().toLocaleLowerCase();
+      if (!latestByCreator.has(creatorKey)) latestByCreator.set(creatorKey, release);
+    }
+    if (rows.length < pageSize) break;
+    const last = rows[rows.length - 1];
+    cursor = { created_at: last.created_at, id: last.id };
+  }
+  return newestPublishedMusicPerCreator([...latestByCreator.values()]);
 }
 
 export async function listHomeFeaturedItemIds(): Promise<string[]> {

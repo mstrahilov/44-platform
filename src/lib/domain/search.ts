@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { localMaskPreviewEnabled, localMaskProduct } from '@/lib/localMaskPreview';
 import { loadCommunityFeed } from '@/lib/domain/community';
 import { listLocalCommunityPosts, listLocalCommunityReplies } from '@/lib/communityV11';
+import { listCreatorVideosForBrowse } from '@/lib/domain/releaseFeatures';
 
 export type SearchProfile = Pick<Profile, 'id' | 'slug' | 'username' | 'display_name' | 'avatar_url' | 'bio' | 'role' | 'creator_type'>;
 
@@ -61,9 +62,11 @@ export function loadPlatformSearchDirectory(viewerId: string | null) {
 }
 
 export async function loadPlatformSearchIndex(viewerId: string | null) {
-  const [directory, communityIndex] = await Promise.all([
+  const [directory, communityIndex, videoResult] = await Promise.all([
     loadPlatformSearchDirectory(viewerId),
     loadCommunityFeed(),
+    listCreatorVideosForBrowse().then(videos => ({ videos, error: false }))
+      .catch(() => ({ videos: [], error: true })),
   ]);
   const localPosts = listLocalCommunityPosts();
   const localReplies = listLocalCommunityReplies()
@@ -81,5 +84,7 @@ export async function loadPlatformSearchIndex(viewerId: string | null) {
     posts,
     replies,
     likes,
+    videos: videoResult.videos,
+    videoError: videoResult.error,
   };
 }

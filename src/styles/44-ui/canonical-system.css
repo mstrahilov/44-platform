@@ -10185,11 +10185,39 @@ body:is(.theme-dark, .theme-light)
    circular controls. Detail destinations replace the title-side space with
    Back; the compact brand mark is not repeated in the mobile toolbar. */
 body:is(.theme-dark, .theme-light) .os-topbar-mobile-search-trigger,
+body:is(.theme-dark, .theme-light) .os-topbar-search-close-mobile,
 body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
   display: none;
 }
 
 @media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .os-topbar-mode-search-back .os-topbar-left,
+  body:is(.theme-dark, .theme-light) .os-topbar-mode-search-back .os-mobile-toolbar {
+    display: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .os-topbar-search-close-mobile {
+    display: grid;
+    order: 2;
+    width: var(--os-topbar-control-size);
+    height: var(--os-topbar-control-size);
+    flex: 0 0 var(--os-topbar-control-size);
+  }
+
+  body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-home .os-mobile-search-overlay-bar {
+    grid-template-columns: minmax(0, 1fr) var(--os-topbar-control-size);
+  }
+
+  .os-mobile-search-overlay-home .os-mobile-search-overlay-field {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .os-mobile-search-overlay-home .os-mobile-search-overlay-back {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   body:is(.theme-dark, .theme-light) .os-topbar {
     padding-inline: var(--os-content-inset);
   }
@@ -10227,6 +10255,22 @@ body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
     overflow: hidden;
     background: var(--os-paper-bg);
     color: var(--os-color-ink);
+  }
+
+  .os-mobile-search-overlay-home > .app-environment-image {
+    pointer-events: none;
+  }
+
+  .os-mobile-search-overlay-home > :not(.app-environment-image) {
+    position: relative;
+  }
+
+  .os-library-search-results {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--os-space-5) var(--os-content-inset) var(--os-space-5);
   }
 
   body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-bar {
@@ -11679,8 +11723,7 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-sort-popover {
   gap: 8px;
 }
 
-.library-sort-control select,
-.library-search-page input {
+.library-sort-control select {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--ui44-border, rgba(127, 127, 127, .3));
@@ -11722,8 +11765,17 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-sort-popover {
 }
 
 .library-saved-track-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.library-search-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
-.library-search-page input { width: 100%; margin-bottom: 20px; }
+.library-search-page .ui44-input { width: 100%; }
+
+.search-page {
+  padding-top: var(--os-space-5);
+}
+
+body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-app-page.community-v11-page .social-feed-panel.ui44-panel {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 !important;
+}
 
 @media (max-width: 700px) {
   .library-music-release-header { align-items: flex-start; gap: 14px; }

@@ -119,6 +119,18 @@ export interface Item {
 /** @deprecated Use Item while route/component names are consolidated in M6. */
 export type Product = Item;
 
+/** New Releases represents each creator's most recently uploaded published music. */
+export function newestPublishedMusicPerCreator(products: Product[]) {
+  const releases = products.filter(product => product.status === 'published' && product.experience_type === 'music')
+    .sort((left, right) => (Date.parse(right.created_at) || 0) - (Date.parse(left.created_at) || 0) || left.id.localeCompare(right.id));
+  const byCreator = new Map<string, Product>();
+  for (const release of releases) {
+    const creatorKey = release.author_id || release.creators?.id || release.creator.trim().toLocaleLowerCase();
+    if (!byCreator.has(creatorKey)) byCreator.set(creatorKey, release);
+  }
+  return [...byCreator.values()];
+}
+
 export function formatItemPrice(item: Pick<Item, 'is_free' | 'price_cents'> & Partial<Item>) {
   return formatPrice(item);
 }

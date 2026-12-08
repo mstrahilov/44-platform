@@ -465,7 +465,7 @@ function PublicProfileContent({ username }: { username: string }) {
     const query = nextParams.toString();
     router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
   }
-  if (loading) {
+  if (loading && !profile) {
     return <PageShell><CenteredMessage status>Loading...</CenteredMessage></PageShell>;
   }
 
@@ -555,11 +555,12 @@ function PublicProfileContent({ username }: { username: string }) {
 
         </section>
 
-        {tabs.length === 0 && (
+        {loading && <CenteredMessage status>Loading profile content…</CenteredMessage>}
+        {!loading && tabs.length === 0 && (
           <div className="app-empty-text">No posts or published items yet.</div>
         )}
 
-        {tab === 'posts' && tabs.some(item => item.id === 'posts') && (
+        {!loading && tab === 'posts' && tabs.some(item => item.id === 'posts') && (
           <section className="social-feed social-feed-list social-feed-panel social-profile-posts ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip" aria-label="Posts">
             {generalPosts.length ? (
               generalPosts.map(post => (

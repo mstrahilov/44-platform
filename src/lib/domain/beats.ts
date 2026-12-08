@@ -2,6 +2,7 @@ import type { Database, Json } from '@/lib/database.types';
 import type { BeatCatalogSummary, BeatLicenseOfferSummary, Product } from '@/lib/products';
 import { supabase } from '@/lib/supabase';
 import { COMMERCE_PAUSED } from '@/lib/commerceAvailability';
+import { getProductExperience } from '@/lib/experience';
 
 // Beat catalog, Studio, and standard non-exclusive checkout launched in 1.2.
 // Database runtime controls remain the authoritative emergency boundary.
@@ -169,7 +170,7 @@ export async function loadBeatCatalogSummaries(itemIds: string[]) {
 
 export async function hydrateBeatProducts(products: Product[]) {
   if (!beatReviewSurfacesEnabled) return products;
-  const summaries = await loadBeatCatalogSummaries(products.map(product => product.id));
+  const summaries = await loadBeatCatalogSummaries(products.filter(product => getProductExperience(product) === 'asset').map(product => product.id));
   return products.map(product => ({ ...product, beat: summaries.get(product.id) }));
 }
 

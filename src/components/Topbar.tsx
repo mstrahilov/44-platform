@@ -325,12 +325,13 @@ export function Topbar() {
     if (!scrollerElement) return;
     const scroller: HTMLElement = scrollerElement;
     const isStudioEditorPath = /^\/studio\/(?:products|videos|assets|events)\//.test(pathname);
+    const resetScrollPosition = isStudioEditorPath || pathname === '/search';
 
     // Studio editors should always open at their toolbar. Restoring a prior
     // list position here can drop creators into Achievements or another
     // lower section when they reopen an item.
-    if (isStudioEditorPath) window.sessionStorage.removeItem(storageKey);
-    const saved = isStudioEditorPath ? null : window.sessionStorage.getItem(storageKey);
+    if (resetScrollPosition) window.sessionStorage.removeItem(storageKey);
+    const saved = resetScrollPosition ? null : window.sessionStorage.getItem(storageKey);
     const target = saved === null ? 0 : Number(saved);
     let restoreFrame = 0;
     let saveFrame = 0;
@@ -356,7 +357,7 @@ export function Topbar() {
     }
 
     function persistScroll() {
-      if (isStudioEditorPath) return;
+      if (resetScrollPosition) return;
       window.sessionStorage.setItem(storageKey, String(scroller.scrollTop));
     }
 
@@ -731,7 +732,7 @@ export function Topbar() {
 
         <MobileToolbar
           title={mobileTopbarTitle}
-          hideTitle={isAccountRoot || isAuthRoute || topbarOverlay}
+          hideTitle={isAccountRoot || isAuthRoute || topbarOverlay || mobileTopbarState.mode === 'search-back'}
           leading={mobileLeadingAction}
           trailing={<div className="os-mobile-toolbar-overflow">
             {mobileTrailingAction}
@@ -808,17 +809,13 @@ export function Topbar() {
             placeholder="Search"
             aria-label="Search 44OS"
           />
-          {searchDraft && (
-            <button
-              type="button"
-              className="os-topbar-search-clear"
-              aria-label="Clear search"
-              onClick={() => setSearchDraft('')}
-            >
-              ×
-            </button>
-          )}
         </form>}
+        {mobileTopbarState.mode === 'search-back' && <button
+          type="button"
+          className="ui44-symbol-button os-topbar-search-close-mobile"
+          aria-label="Close search"
+          onClick={() => router.push('/')}
+        ><IconClose /></button>}
 
         {user && (
           <div ref={notifWrapRef} className="os-topbar-notification-menu">

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PageShell, ProductCard, ProductGrid, EmptyMessage, HubSection, HubHero } from '@/components/Ui';
+import { PageShell, ProductCard, ProductGrid, EmptyMessage, HubSection } from '@/components/Ui';
 import { SocialAvatar, SocialPostRow } from '@/components/Social';
 import type { Product } from '@/lib/products';
 import { creatorHref } from '@/lib/platform';
@@ -15,6 +15,19 @@ import { useAuth } from '@/lib/useAuth';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
 import { searchSupportArticles, supportArticleHref } from '@/lib/supportArticles';
 import { listVisibleLibraryItemIds } from '@/lib/domain/library';
+import { getProductExperience, type ProductExperience } from '@/lib/experience';
+import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
+import type { CreatorVideoBrowseRow } from '@/lib/domain/releaseFeatures';
+import { communityItemReference, inferItemReferences, type CommunityV11Post } from '@/lib/communityV11';
+import { useTopbarBack } from '@/components/TopbarContext';
+
+const SEARCH_CATEGORIES: Array<{ experience: ProductExperience; title: string }> = [
+  { experience: 'music', title: 'Music' },
+  { experience: 'book', title: 'Books' },
+  { experience: 'asset', title: 'Assets' },
+  { experience: 'interactive', title: 'Games' },
+  { experience: 'physical', title: 'Merch' },
+];
 
 export default function SearchPage() {
   return (
@@ -30,6 +43,7 @@ function SearchContent() {
 }
 
 function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>['user']; authLoading: boolean }) {
+  useTopbarBack({ href: '/', label: 'Home', alwaysNavigate: true });
   const searchParams = useSearchParams();
   const router = useRouter();
   const userId = user?.id ?? null;
@@ -40,6 +54,8 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
   const [products, setProducts] = useState<Product[]>([]);
   const [posts, setPosts] = useState<SocialPost[]>([]);
   const [profiles, setProfiles] = useState<SearchProfile[]>([]);
+  const [videos, setVideos] = useState<CreatorVideoBrowseRow[]>([]);
+  const [videoError, setVideoError] = useState(false);
   const [replies, setReplies] = useState<ReplyEngagerRow[]>([]);
   const [likes, setLikes] = useState<LikeRow[]>([]);
   const [likingId, setLikingId] = useState('');
@@ -62,6 +78,8 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
       setProfiles(index.profiles);
       setReplies(index.replies);
       setLikes(index.likes);
+      setVideos(index.videos);
+      setVideoError(index.videoError);
     }).catch(() => {
       if (alive) setLoadError(true);
     }).finally(() => {
@@ -98,10 +116,18 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
     router.push(value ? `/search?q=${encodeURIComponent(value)}` : '/search');
   }
 
-  const productMatches = useMemo(
-    () => products.filter(product => matchesQuery(product, query)).slice(0, 12),
+  const productGroups = useMemo(
+    () => SEARCH_CATEGORIES.map(category => ({
+      ...category,
+      products: products.filter(product => getProductExperience(product) === category.experience && matchesQuery(product, query)).slice(0, 12),
+    })),
     [products, query],
   );
+  const videoMatches = useMemo(() => {
+    const normalized = query.toLocaleLowerCase();
+    return videos.filter(video => [video.title, video.creator_profile?.display_name, video.creator_profile?.username]
+      .filter(Boolean).join(' ').toLocaleLowerCase().includes(normalized)).slice(0, 12);
+  }, [query, videos]);
   const postMatches = useMemo(
     () => posts.filter(post => matchesQuery(post, query)).slice(0, 8),
     [posts, query],
@@ -113,7 +139,7 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
     [memberScope, profiles, query],
   );
   const supportMatches = useMemo(() => searchSupportArticles(query, 8), [query]);
-  const hasResults = productMatches.length + postMatches.length + profileMatches.length + supportMatches.length > 0;
+  const hasResults = productGroups.some(group => group.products.length > 0) || videoMatches.length + postMatches.length + profileMatches.length + supportMatches.length > 0 || videoError;
   const replyCounts = useMemo(() => countById(replies, 'post_id'), [replies]);
   const likeCounts = useMemo(() => countById(likes, 'post_id'), [likes]);
   const likedIds = useMemo(() => new Set(
@@ -141,11 +167,6 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
   return (
     <PageShell>
       <main className="app-page search-page">
-        <HubHero
-          title="Search"
-          copy={memberScope ? 'Browse members with profile photos.' : query ? `Results for "${query}".` : 'Find items, creators, posts, questions, and collaborations.'}
-        />
-
         <form className="page-search-control search-page-form ui44-composed-field ui44-composed-field-search" onSubmit={submitSearch} role="search">
           <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
           <Ui44TextInput
@@ -181,15 +202,7 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
                   ))}
                 </div>
               </HubSection>
-            ) : productMatches.length > 0 && (
-              <HubSection title="Items">
-                <ProductGrid>
-                  {productMatches.map(product => (
-                    <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} />
-                  ))}
-                </ProductGrid>
-              </HubSection>
-            )}
+            ) : null}
 
             {!memberScope && profileMatches.length > 0 && (
               <HubSection title="Creators">
@@ -211,22 +224,50 @@ function SearchResults({ user, authLoading }: { user: ReturnType<typeof useAuth>
               </HubSection>
             )}
 
+            {!memberScope && <>
+              {productGroups[0].products.length > 0 && <HubSection title="Music">
+                <ProductGrid>{productGroups[0].products.map(product =>
+                  <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} />
+                )}</ProductGrid>
+              </HubSection>}
+              {videoError ? <HubSection title="Videos"><EmptyMessage>Could not load videos. Refresh to try again.</EmptyMessage></HubSection>
+                : videoMatches.length > 0 && <HubSection title="Videos">
+                  <div className="video-browse-list">{videoMatches.map(video =>
+                    <VideoThumbnailPreviewCard key={video.id} video={video} />
+                  )}</div>
+                </HubSection>}
+              {productGroups.slice(1).filter(group => group.products.length > 0).map(group =>
+                <HubSection key={group.experience} title={group.title}>
+                  <ProductGrid>{group.products.map(product =>
+                    <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} />
+                  )}</ProductGrid>
+                </HubSection>
+              )}
+            </>}
+
             {postMatches.length > 0 && (
               <HubSection title="Posts">
-                <div className="social-feed">
-                  {postMatches.map(post => (
+                <div className="community-app-page community-v11-page search-post-results">
+                <div className="social-feed social-feed-list social-feed-panel ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
+                  {postMatches.map(post => <div key={post.id} className="social-feed-post">
                     <SocialPostRow
-                      key={post.id}
                       post={post}
-                      showTitle
-                      handleOnly={false}
+                      rowClassName="community-post-card"
+                      showAuthorHandle={false}
+                      references={(post as CommunityV11Post).community_references?.length
+                        ? (post as CommunityV11Post).community_references
+                        : [
+                          ...products.filter(product => product.id === post.item_id).map(communityItemReference),
+                          ...inferItemReferences(post.body ?? '', products),
+                        ].filter((reference, index, all) => all.findIndex(candidate => candidate.kind === reference.kind && candidate.id === reference.id) === index)}
                       replyCount={replyCounts[post.id] ?? 0}
                       likeCount={likeCounts[post.id] ?? 0}
                       liked={likedIds.has(post.id)}
                       onLike={() => { void toggleLike(post); }}
                       disabled={likingId === post.id}
                     />
-                  ))}
+                  </div>)}
+                </div>
                 </div>
               </HubSection>
             )}

@@ -64,7 +64,6 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
   const [activeFilter, setActiveFilter] = useState<LibraryFilter>(() => CATEGORY_FILTER[category]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [savedAlbums, setSavedAlbums] = useState<SavedMusicAlbum[]>([]);
-  const [savedMusicContractAvailable, setSavedMusicContractAvailable] = useState(true);
   const [sortMode, setSortMode] = useState<'recently-added' | 'creator' | 'release-date'>('recently-added');
 
   useEffect(() => {
@@ -86,14 +85,13 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
           listPlaylists(activeUserId),
           listSavedMusicAlbums(activeUserId).catch(musicError => {
             if (!isSavedMusicContractMissing(musicError)) throw musicError;
-            return null;
+            return [];
           }),
         ]);
         if (!alive) return;
         setRows(data as LibraryRow[]);
         setPlaylists(playlistData);
-        setSavedAlbums(musicAlbums ?? []);
-        setSavedMusicContractAvailable(musicAlbums !== null);
+        setSavedAlbums(musicAlbums);
       } catch (fetchError) {
         if (!alive) return;
         setError(fetchError instanceof Error ? fetchError.message : 'Could not load your Library.');
@@ -128,10 +126,20 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
   const libraryEntries = useMemo(() => [
     ...(activeFilter === 'all' ? playlists : [])
       .map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })),
-    ...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at, row })),
+    ...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at ?? '', row })),
   ].sort((left, right) => right.date.localeCompare(left.date)), [activeFilter, playlists, visibleRows]);
-  const legacyMusicRows = useMemo(() => rows.filter(row => row.products && getProductExperience(row.products) === 'music' && !isBeatProduct(row.products)), [rows]);
-  const releaseDateAvailable = category === 'music' ? savedAlbums.some(album => album.product.release_date) || legacyMusicRows.some(row => row.products?.release_date) : rows.some(row => row.products?.release_date);
+  const musicAlbums = useMemo(() => {
+    type Album = Pick<SavedMusicAlbum, 'item_id' | 'product' | 'saved_at'> & { entry?: LibraryRow };
+    const albums = new Map<string, Album>(savedAlbums.map(album => [album.item_id, album]));
+    for (const row of rows) {
+      const product = row.products;
+      if (!product || getProductExperience(product) !== 'music' || isBeatProduct(product)) continue;
+      const savedAt = albums.get(product.id)?.saved_at ?? '';
+      albums.set(product.id, { item_id: product.id, product, entry: row, saved_at: row.acquired_at > savedAt ? row.acquired_at : savedAt });
+    }
+    return [...albums.values()];
+  }, [rows, savedAlbums]);
+  const releaseDateAvailable = category === 'music' ? musicAlbums.some(album => album.product.release_date) : rows.some(row => row.products?.release_date);
   const useReleaseSort = sortMode === 'release-date' && releaseDateAvailable;
   const compareDate = (left: string | null | undefined, right: string | null | undefined, newestFirst: boolean) => {
     if (!left && !right) return 0;
@@ -139,7 +147,7 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
     if (!right) return -1;
     return newestFirst ? right.localeCompare(left) : left.localeCompare(right);
   };
-  const sortedAlbums = useMemo(() => [...savedAlbums].sort((left, right) => {
+  const sortedAlbums = useMemo(() => [...musicAlbums].sort((left, right) => {
     if (sortMode === 'creator') {
       const leftCreator = left.product.creators?.display_name || left.product.creator || '';
       const rightCreator = right.product.creators?.display_name || right.product.creator || '';
@@ -147,7 +155,7 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
     }
     if (useReleaseSort) return compareDate(left.product.release_date, right.product.release_date, true) || right.saved_at.localeCompare(left.saved_at);
     return right.saved_at.localeCompare(left.saved_at);
-  }), [savedAlbums, sortMode, useReleaseSort]);
+  }), [musicAlbums, sortMode, useReleaseSort]);
   const sortedLibraryEntries = useMemo(() => sortMode === 'recently-added' ? libraryEntries : [...libraryEntries].sort((left, right) => {
     const leftProduct = left.kind === 'item' ? left.row.products : null;
     const rightProduct = right.kind === 'item' ? right.row.products : null;
@@ -164,7 +172,7 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
     ...(rows.some(row => row.products && getProductExperience(row.products) === 'book') ? [{ id: 'books', label: 'Books', href: '/library/books' }] : []),
     ...(rows.some(row => row.products && (getProductExperience(row.products) === 'asset' || isBeatProduct(row.products))) ? [{ id: 'assets', label: 'Assets', href: '/library/assets' }] : []),
     ...(rows.some(row => row.products && getProductExperience(row.products) === 'interactive') ? [{ id: 'games', label: 'Games', href: '/library/games' }] : []),
-  ], [legacyMusicRows.length, playlists.length, rows, savedAlbums.length, savedMusicContractAvailable]);
+  ], [rows]);
   const topbarTabs = useMemo(() => availableCategories.map(entry => ({
     id: entry.id, label: entry.label, href: entry.href, active: category === entry.id, variant: 'section' as const,
   } satisfies TopbarTab)), [availableCategories, category]);
@@ -216,7 +224,7 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
     setRows(current => current.filter(item => item.id !== row.id));
   }
 
-  const hasMusicItems = savedMusicContractAvailable ? savedAlbums.length > 0 : legacyMusicRows.length > 0;
+  const hasMusicItems = sortedAlbums.length > 0;
   const hasCategoryItems = category === 'music' || libraryEntries.length > 0;
 
   return (
@@ -248,7 +256,9 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
             </section> : null}
             {category === 'music' && hasMusicItems ? <section className="library-item-group">
               <div className="app-grid ui44-catalog-grid">
-                {savedMusicContractAvailable ? sortedAlbums.map(album => <SavedMusicAlbumCard key={album.item_id} product={album.product} />) : sortedLibraryEntries.filter((entry): entry is Extract<typeof entry, { kind: 'item' }> => entry.kind === 'item').map(entry => <LibraryCard key={entry.row.id} row={entry.row} onRemove={removeLibraryRow} />)}
+                {sortedAlbums.map(album => album.entry
+                  ? <LibraryCard key={album.item_id} row={album.entry} onRemove={removeLibraryRow} />
+                  : <SavedMusicAlbumCard key={album.item_id} product={album.product} />)}
               </div>
             </section> : null}
             {category !== 'music' ? <div className="app-grid ui44-catalog-grid">

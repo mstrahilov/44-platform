@@ -61,31 +61,58 @@ export function LibraryItemDetail({
   const [unlockedAchievementIds, setUnlockedAchievementIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [contentLoading, setContentLoading] = useState(true);
+  const [contentError, setContentError] = useState('');
+  const [presentationOwner, setPresentationOwner] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     if (authLoading) return;
+    let active = true;
 
     if (!userId) {
       Promise.resolve().then(() => {
+        if (!active) return;
         setLoading(false);
         setError('Sign in to view this library item.');
       });
-      return;
+      return () => { active = false; };
     }
 
     async function fetchItem(userId: string) {
       setLoading(true);
+      setProductRow(null);
+      setTracks([]);
+      setAchievements([]);
+      setBonusAssets([]);
+      setAssets([]);
+      setBookContent(null);
+      setSampleFiles([]);
+      setVideos([]);
+      setBeatLicenses([]);
+      setHasActiveDownload(false);
+      setUnlockedAchievementIds(new Set());
+      setContentLoading(true);
+      setContentError('');
       setError(null);
 
       if (kind === 'product') {
         let bundle;
         try {
-          bundle = await getLibraryItemBundle(userId, id);
+          bundle = await getLibraryItemBundle(userId, id, row => {
+            if (!active) return;
+            setProductRow(row);
+            setPresentationOwner(`${userId}:${id}`);
+            setLoading(false);
+          }, rows => { if (active) setTracks(rows); });
         } catch (loadError) {
-          setError(loadError instanceof Error ? loadError.message : 'Library item not found.');
+          if (!active) return;
+          setContentError(loadError instanceof Error ? loadError.message : 'Could not load item content.');
+          setContentLoading(false);
           setLoading(false);
           return;
         }
+        if (!active) return;
         if (!bundle) {
           setError('Library item not found.');
           setLoading(false);
@@ -113,20 +140,25 @@ export function LibraryItemDetail({
       }
 
       setLoading(false);
+      setContentLoading(false);
     }
 
-    fetchItem(userId);
-  }, [authLoading, id, kind, legacyRedirect, router, userId]);
+    void fetchItem(userId);
+    return () => { active = false; };
+  }, [authLoading, id, kind, legacyRedirect, loadAttempt, router, userId]);
 
   if (authLoading || loading) return <div className="ui44-route-state ui44-state ui44-state-loading" role="status" aria-live="polite">Loading…</div>;
   if (error) return <div className="ui44-route-state">{error}</div>;
   if (!user) return <div className="ui44-route-state">Sign in to view this library item.</div>;
+  if (productRow && presentationOwner !== `${user.id}:${id}`) return <div role="status" className="ui44-route-state">Loading…</div>;
 
   if (kind === 'product' && productRow?.products) {
-    return <ProductLibraryDetail userId={user.id} row={productRow} tracks={tracks} achievements={achievements} assets={assets} bonusAssets={bonusAssets} videos={videos} beatLicenses={beatLicenses} unlockedAchievementIds={unlockedAchievementIds} bookContent={bookContent} sampleFiles={sampleFiles} hasActiveDownload={hasActiveDownload} />;
+    return <ProductLibraryDetail key={`${user.id}:${id}`} userId={user.id} row={productRow} tracks={tracks} achievements={achievements} assets={assets} bonusAssets={bonusAssets} videos={videos} beatLicenses={beatLicenses} unlockedAchievementIds={unlockedAchievementIds} bookContent={bookContent} sampleFiles={sampleFiles} hasActiveDownload={hasActiveDownload} contentLoading={contentLoading} contentError={contentError} onRetry={() => setLoadAttempt(value => value + 1)} />;
   }
 
-  return <div className="ui44-route-state">Library item not found.</div>;
+  return <div className="ui44-route-state">{contentError || 'Library item not found.'}
+    {contentError ? <OS44Button onClick={() => setLoadAttempt(value => value + 1)}>Try Again</OS44Button> : null}
+  </div>;
 }
 
 function ProductLibraryDetail({
@@ -142,6 +174,9 @@ function ProductLibraryDetail({
   bookContent,
   sampleFiles,
   hasActiveDownload,
+  contentLoading,
+  contentError,
+  onRetry,
 }: {
   userId: string;
   row: LibraryItemRow;
@@ -155,6 +190,9 @@ function ProductLibraryDetail({
   bookContent: BookContent | null;
   sampleFiles: SamplePackFile[];
   hasActiveDownload: boolean;
+  contentLoading: boolean;
+  contentError: string;
+  onRetry: () => void;
 }) {
   const product = row.products!;
   const baseAction = getProductLibraryPrimaryAction(product);
@@ -227,7 +265,7 @@ function ProductLibraryDetail({
     ...(isMusic ? [
       { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseNext(musicQueue), disabled: !musicQueue.length },
     ] : []),
-    ...(isBook ? [{ id: 'open-book', label: 'Read', onSelect: () => {
+    ...(isBook ? [{ id: 'open-book', label: 'Read', disabled: contentLoading, onSelect: () => {
       if (bookContent) router.push(`/reader/${product.id}?returnTo=${encodeURIComponent(`/library/item/${row.id}`)}`);
       else alert('This book is not ready to read yet.');
     } }] : []),
@@ -240,7 +278,7 @@ function ProductLibraryDetail({
     { id: 'remove', label: 'Remove from Library', onSelect: () => {
       void hideLibraryItem(userId, row.id).then(() => router.push('/library')).catch(error => alert(error instanceof Error ? error.message : 'Could not remove this item.'));
     } },
-  ], [bookContent, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, userId]));
+  ], [bookContent, contentLoading, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, userId]));
   const overachieverAchievement = achievements.find(achievement => achievement.code === 'overachiever');
   const hasOverachieverUnlocked = Boolean(overachieverAchievement && localUnlockedAchievementIds.has(overachieverAchievement.id));
 
@@ -400,10 +438,14 @@ function ProductLibraryDetail({
         creatorName={creatorDisplayName}
         creatorHrefValue={creatorLink}
         meta={releaseMeta}
-        actions={primaryActions.filter(primary => !['read', 'play'].includes(primary.label.toLowerCase()))}
+        actions={primaryActions.filter(primary => !['read', 'play'].includes(primary.label.toLowerCase())).map(action => contentLoading ? { ...action, disabled: true } : action)}
         externalLinks={product.external_links ?? []}
         showCreatorAvatar={false}
       />
+      {contentLoading ? <p role="status" className="os-type-body view-description">Loading item content…</p> : null}
+      {contentError ? <div role="alert" className="ui44-status ui44-status-error">{contentError}
+        <OS44Button onClick={onRetry}>Try Again</OS44Button>
+      </div> : null}
 
       {isMusic && tracks.length > 0 && <div className="view-section view-tracklist-section">
         <PlaylistTrackList label="Release tracks" rows={tracks.map((track, index) => {

@@ -6,6 +6,7 @@ import { productBrowseHref } from '@/lib/experience';
 import { creatorHref } from '@/lib/platform';
 import { searchSupportArticles } from '@/lib/supportArticles';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
+import { LibrarySearchResults } from '@/components/LibrarySearchResults';
 
 const BASE_SEARCH_SUGGESTIONS = [
   'Music',
@@ -178,11 +179,12 @@ export function MobileSearchOverlay({
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSubmit(value);
+    if (!libraryScope) onSubmit(value);
   }
 
   return (
-    <div className="os-mobile-search-overlay" role="dialog" aria-modal="true" aria-label={libraryScope ? 'Search Library' : 'Search 44OS'}>
+    <div className="os-mobile-search-overlay os-mobile-search-overlay-home" role="dialog" aria-modal="true" aria-label={libraryScope ? 'Search Library' : 'Search 44OS'}>
+      <div className="app-environment-image" aria-hidden="true" />
       <form className="os-mobile-search-overlay-bar" role="search" onSubmit={submitSearch}>
         <button
           type="button"
@@ -191,7 +193,7 @@ export function MobileSearchOverlay({
           onClick={onClose}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m15 5-7 7 7 7" />
+            <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
         <div className="os-mobile-search-overlay-field ui44-composed-field ui44-composed-field-search">
@@ -207,25 +209,17 @@ export function MobileSearchOverlay({
             onKeyDown={event => {
               if (event.key !== 'Enter') return;
               event.preventDefault();
-              onSubmit(value);
+              if (!libraryScope) onSubmit(value);
             }}
-            placeholder={libraryScope ? 'Search saved items' : 'Search'}
-            aria-label={libraryScope ? 'Search saved items' : 'Search 44OS'}
+            placeholder={libraryScope ? 'Search Library' : 'Search'}
+            aria-label={libraryScope ? 'Search Library' : 'Search 44OS'}
           />
-          {value && (
-            <button
-              type="button"
-              className="os-topbar-search-clear"
-              aria-label="Clear search"
-              onClick={() => onValueChange('')}
-            >
-              ×
-            </button>
-          )}
         </div>
       </form>
 
-      <div className="os-mobile-search-suggestions" aria-live="polite">
+      {libraryScope ? <div className="os-library-search-results">
+        <LibrarySearchResults query={value} onOpen={onClose} />
+      </div> : <div className="os-mobile-search-suggestions" aria-live="polite">
         {query && !libraryScope && loading && suggestions.length === 0 ? (
           <div className="os-mobile-search-status">Finding suggestions…</div>
         ) : query && suggestions.length === 0 ? (
@@ -257,7 +251,7 @@ export function MobileSearchOverlay({
             </button>
           ))
         )}
-      </div>
+      </div>}
     </div>
   );
 }

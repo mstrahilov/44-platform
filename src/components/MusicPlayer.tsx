@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { recordItemPlay } from '@/lib/domain/playAnalytics';
 import { Ui44RangeInput } from '@/components/ui44/Inputs';
 import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
@@ -46,6 +46,7 @@ type MusicPlayerContextValue = {
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
   playQueue: (tracks: MusicQueueTrack[], index?: number, startTimeSeconds?: number) => void;
+  updateRadioQueue: (tracks: MusicQueueTrack[]) => void;
   toggleTrack: (tracks: MusicQueueTrack[], index: number) => void;
   queueNext: (track: MusicQueueTrack) => void;
   queueReleaseNext: (tracks: MusicQueueTrack[]) => void;
@@ -689,6 +690,19 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     startTrack(nextQueue, index, 'queue', startTimeSeconds);
   }
 
+  const updateRadioQueue = useCallback((nextQueue: MusicQueueTrack[]) => {
+    const current = queueRef.current[currentIndexRef.current];
+    if (current?.playbackMode !== 'radio' || !nextQueue.length || nextQueue.some(track => track.playbackMode !== 'radio')) return;
+    const nextIndex = nextQueue.findIndex(track => track.id === current.id && track.audioUrl === current.audioUrl);
+    if (nextIndex < 0) return;
+    if (queueRef.current.length === nextQueue.length && queueRef.current.every((track, index) =>
+      track.id === nextQueue[index].id && track.audioUrl === nextQueue[index].audioUrl && track.durationSeconds === nextQueue[index].durationSeconds)) return;
+    queueRef.current = nextQueue;
+    currentIndexRef.current = nextIndex;
+    setQueue(nextQueue);
+    setCurrentIndex(nextIndex);
+  }, []);
+
   function toggleTrack(nextQueue: MusicQueueTrack[], index: number) {
     const nextTrack = nextQueue[index];
     if (!nextTrack?.audioUrl) return;
@@ -901,6 +915,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     expanded,
     setExpanded,
     playQueue,
+    updateRadioQueue,
     toggleTrack,
     queueNext,
     queueReleaseNext,
