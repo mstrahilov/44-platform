@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { recordItemPlay } from '@/lib/domain/playAnalytics';
 import { Ui44RangeInput } from '@/components/ui44/Inputs';
-import { DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
+import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 
 export type MusicQueueTrack = {
   id: string;
@@ -1201,7 +1201,7 @@ export function MusicPlayerBar() {
           <button type="button" className="music-player-scrim" aria-label="Minimize Now Playing" onClick={minimizeExpanded} />
           <section
             ref={sheetRef}
-            className={showingQueue ? 'ui44-player-sheet music-player-sheet music-player-sheet-queue-open' : 'ui44-player-sheet music-player-sheet'}
+            className={showingQueue ? 'ui44-player-sheet music-player-sheet music-player-sheet-queue-open' : 'ui44-player-sheet music-player-sheet music-player-sheet-artwork'}
             role="dialog"
             aria-label="Now Playing"
             aria-modal="true"
@@ -1209,6 +1209,16 @@ export function MusicPlayerBar() {
             onPointerUp={onSheetPointerUp}
             style={{ '--music-progress': String(percent / 100) } as CSSProperties}
           >
+            {!showingQueue && currentTrack.artworkUrl ? (
+              <>
+                <div
+                  className="music-player-artwork-background"
+                  style={{ backgroundImage: artworkBackdrop(currentTrack.artworkUrl, 400) }}
+                  aria-hidden="true"
+                />
+                <div className="music-player-artwork-veil" aria-hidden="true" />
+              </>
+            ) : null}
             <div className="music-player-sheet-header">
               <span className="music-player-sheet-header-spacer" aria-hidden="true" />
               <span className="music-player-sheet-header-spacer" aria-hidden="true" />

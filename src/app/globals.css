@@ -808,36 +808,31 @@ body {
   background: var(--os-color-app-environment);
 }
 
-/* Ambient background: three-point theme wash restored from the earlier 44OS theme system. */
+/* Match OSAmbientBackground: viewport-sized gradients over the theme base.
+   CSS draws the first gradient on top; SwiftUI paints its last child on top. */
 .app-environment-image {
-  position: absolute;
-  inset: -4%;
-  background:
-    radial-gradient(circle at 18% 12%, var(--theme-orb-a, color-mix(in srgb, var(--os-color-accent) 42%, transparent)), transparent 36%),
-    radial-gradient(circle at 80% 16%, var(--theme-orb-b, color-mix(in srgb, var(--os-color-accent) 22%, transparent)), transparent 34%),
-    radial-gradient(circle at 52% 82%, var(--theme-orb-c, color-mix(in srgb, var(--os-color-accent) 26%, transparent)), transparent 44%),
-    var(--os-color-app-environment);
-  filter: saturate(1.08);
-  transform: scale(1.04);
-}
-
-/* Slightly stronger glow on dark, softer wash on light. */
-body.theme-light .app-environment-image { opacity: 0.6; }
-
-.app-environment-veil {
-  display: none;
-}
-
-.app-environment-noise {
+  --os-ambient-orb-a: var(--theme-orb-a);
+  --os-ambient-orb-b: var(--theme-orb-b);
+  --os-ambient-orb-c: var(--theme-orb-c);
   position: absolute;
   inset: 0;
-  opacity: 0.045;
-  background-image:
-    linear-gradient(rgba(255,255,255,.42) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.42) 1px, transparent 1px);
-  background-size: 3px 3px;
-  mask-image: radial-gradient(circle at center, black, transparent 76%);
-  -webkit-mask-image: radial-gradient(circle at center, black, transparent 76%);
+  background:
+    radial-gradient(circle at 52% 82%, var(--os-ambient-orb-c), transparent 44%),
+    radial-gradient(circle at 80% 16%, var(--os-ambient-orb-b), transparent 34%),
+    radial-gradient(circle at 18% 12%, var(--os-ambient-orb-a), transparent 36%),
+    var(--os-color-app-environment);
+}
+
+/* Native light mode scales each orb's alpha, rather than the whole composite. */
+body.theme-light .app-environment-image {
+  --os-ambient-orb-a: color-mix(in srgb, var(--theme-orb-a) 60%, transparent);
+  --os-ambient-orb-b: color-mix(in srgb, var(--theme-orb-b) 60%, transparent);
+  --os-ambient-orb-c: color-mix(in srgb, var(--theme-orb-c) 60%, transparent);
+}
+
+.app-environment-veil,
+.app-environment-noise {
+  display: none;
 }
 
 /* ── Viewport frame — edge-to-edge on the accepted web/native shell ── */
@@ -850,18 +845,18 @@ body.theme-light .app-environment-image { opacity: 0.6; }
   display: flex;
 }
 
-/* ── App window — one unified glass surface ── */
+/* ── App window — content over the shared native-style ambient background ── */
 .app-shell {
   flex: 1;
   display: flex;
   flex-direction: row;
   overflow: hidden;
   border-radius: 0;
-  background: var(--os-shell-bg);
+  background: transparent;
   border: 0;
   box-shadow: none;
-  backdrop-filter: blur(44px) saturate(1.72);
-  -webkit-backdrop-filter: blur(44px) saturate(1.72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* ── Sidebar — integrated into the window, no own glass ── */
@@ -1463,7 +1458,7 @@ body.music-player-active .app-shell:has(.interactive-launch-page) .app-main-cont
 .music-player-icon-previous::before {
   content: '';
   position: absolute;
-  top: 3px;
+  top: 5px;
   width: 0;
   height: 0;
   border-top: 6px solid transparent;
@@ -1471,15 +1466,32 @@ body.music-player-active .app-shell:has(.interactive-launch-page) .app-main-cont
 }
 
 .music-player-icon-next::before {
-  left: 4px;
+  left: 3px;
   border-left: 9px solid currentColor;
-  filter: drop-shadow(6px 0 0 currentColor);
 }
 
 .music-player-icon-previous::before {
-  right: 4px;
+  right: 3px;
   border-right: 9px solid currentColor;
-  filter: drop-shadow(-6px 0 0 currentColor);
+}
+
+.music-player-icon-next::after,
+.music-player-icon-previous::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.music-player-icon-next::after {
+  right: 2px;
+}
+
+.music-player-icon-previous::after {
+  left: 2px;
 }
 
 .music-player-icon-shuffle {
@@ -9265,6 +9277,30 @@ body.accent-violet {
   color: var(--os-color-ink-secondary);
 }
 
+/* Brand44's native 92 × 68 frame contains a centered, aspect-fit square mark. */
+.login-welcome-logo {
+  width: 92px;
+  height: 68px;
+  justify-self: center;
+  background: currentColor;
+  mask: url('/brand/brand-44.svg') center / contain no-repeat;
+  -webkit-mask: url('/brand/brand-44.svg') center / contain no-repeat;
+}
+
+.login-shell-welcome .login-copy {
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.login-shell-has-brand .login-copy {
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.login-shell-welcome .login-form {
+  --login-form-gap: 16px;
+}
+
 .login-form,
 .login-field {
   display: grid;
@@ -9276,8 +9312,35 @@ body.accent-violet {
   gap: var(--login-form-gap);
 }
 
+.login-form-signup {
+  --login-form-gap: 16px;
+}
+
+.login-form-signup > .login-signup-terms {
+  margin-block-end: 8px;
+}
+
 .login-form > .login-creator-optional {
   margin-block-start: var(--login-form-gap);
+}
+
+.login-creator-profile {
+  display: grid;
+  gap: 2px;
+}
+
+.login-creator-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-creator-heading > strong {
+  color: var(--44ui-text-primary);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
 }
 
 .login-field {
@@ -9340,15 +9403,25 @@ body.accent-violet {
   cursor: pointer;
 }
 
-.login-secondary-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--login-form-gap);
+.login-forgot-password {
+  align-self: center;
+  margin: 0;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--os-color-ink);
+  font: 600 var(--44ui-type-subheadline-size)/var(--44ui-type-subheadline-line) var(--44ui-font-app);
+  text-align: center;
+  cursor: pointer;
 }
 
-.login-secondary-actions .ui44-action-button {
-  width: 100%;
-  min-width: 0;
+.login-forgot-password:hover {
+  opacity: 0.82;
+}
+
+.login-forgot-password:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .login-status {
@@ -9358,6 +9431,22 @@ body.accent-violet {
   border-radius: var(--os-radius-3);
   background: var(--os-paper-bg-soft);
   color: var(--os-color-ink-secondary);
+}
+
+.login-recovery-status {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--os-color-ink-secondary);
+  font-family: var(--44ui-font-app);
+  font-size: var(--44ui-type-body-size);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-align: center;
 }
 
 .account-confirmation-shell {
@@ -9385,6 +9474,10 @@ body.accent-violet {
   min-height: 100%;
 }
 
+.app-shell:has(.login-shell-welcome) .os-topbar {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .login-page {
     padding: 0;
@@ -9409,6 +9502,11 @@ body.accent-violet {
     min-height: calc(100dvh - var(--os-mobile-dock-height) - env(safe-area-inset-bottom));
   }
 
+  .login-page .login-shell-welcome {
+    min-height: calc(100dvh - var(--os-mobile-dock-height) - env(safe-area-inset-bottom));
+    padding-block: 40px;
+  }
+
   .login-copy {
     margin-bottom: 28px;
   }
@@ -9418,6 +9516,31 @@ body.accent-violet {
     line-height: var(--os-type-display-line);
     letter-spacing: 0;
     white-space: nowrap;
+  }
+
+  /* Match AuthWelcomeView's native title/body scales at the default mobile
+     text size. These rules are limited to the welcome and existing-account
+     steps and use shared semantic tokens. */
+  .login-page .login-shell-welcome .login-copy .os-type-page-title {
+    font-size: var(--44ui-type-page-title-size);
+    line-height: var(--44ui-type-page-title-line);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .login-page .login-shell-has-brand .login-copy .os-type-body {
+    font-family: var(--44ui-font-app);
+    font-size: var(--44ui-type-body-size);
+    line-height: 1.25;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .login-page .login-shell-existing-account .login-copy .os-type-page-title {
+    font-size: var(--os-type-display-size);
+    line-height: var(--os-type-display-line);
+    font-weight: 700;
+    letter-spacing: 0;
   }
 }
 
@@ -10636,7 +10759,7 @@ body.accent-violet {
 
 }
 
-/* Solid-surface enforcement: the unified .app-shell is the only glass material. */
+/* Preserve component surfaces over the ambient background; the app shell itself is transparent. */
 :where(
   .glass-panel,
   .os-glass-panel,
@@ -11712,9 +11835,8 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
 } }
 
 @media (max-width: 768px) {
-  /* Continue the existing unified shell material behind iOS system chrome.
-     These strips only fill the safe areas; Sidebar and Topbar geometry/material
-     remain unchanged. */
+  /* Keep the ambient field visible through the top safe area. The bottom
+     strip continues the navigation material rather than tinting the whole app. */
   .app-shell::before,
   .app-sidebar::after {
     content: '';
@@ -11723,9 +11845,9 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
     right: 0;
     z-index: 0;
     pointer-events: none;
-    background: var(--os-shell-bg);
-    backdrop-filter: blur(44px) saturate(1.72);
-    -webkit-backdrop-filter: blur(44px) saturate(1.72);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .app-shell::before {
@@ -11737,6 +11859,7 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
   .app-sidebar::after {
     bottom: 0;
     height: env(safe-area-inset-bottom);
+    background: var(--44ui-material-paper, var(--os-paper-bg));
   }
 
   body:has(.radio-page),

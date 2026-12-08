@@ -9,7 +9,7 @@ import { ExternalLinkActions } from '@/components/ExternalLinkActions';
 import type { ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import { OS44Button } from '@/components/OS44Button';
 import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
-import { YouTubeInlinePlayer } from '@/components/YouTubeInlinePlayer';
+import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
 import { DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 
 export type ProductDetailAction = {
@@ -316,11 +316,7 @@ export function LibraryVideosSection({ videos, title = 'Visuals' }: { videos: Re
     <div className="view-section library-video-embeds-section library-videos-section">
       <SectionHeader title={title} />
       <div className="library-video-card-list">
-        {videos.map(video => (
-          <div className="library-video-card" key={video.id}>
-            <YouTubeInlinePlayer videoId={video.youtube_video_id} />
-          </div>
-        ))}
+        {videos.map(video => <VideoThumbnailPreviewCard key={video.id} video={video} />)}
       </div>
     </div>
   );

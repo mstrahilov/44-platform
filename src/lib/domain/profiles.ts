@@ -107,7 +107,13 @@ export async function getPublicProfileContent(profile: Profile) {
       .eq('creator_id', profile.id)
       .order('youtube_published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false }),
-    supabase.from('creator_events').select('*').eq('creator_id', profile.id).order('starts_at', { ascending: true }),
+    supabase
+      .from('creator_events')
+      .select('*')
+      .eq('creator_id', profile.id)
+      .eq('moderation_state', 'visible')
+      .neq('lifecycle_state', 'removed')
+      .order('starts_at', { ascending: true }),
   ]);
   if (itemResult.error) throw itemResult.error;
   if (postResult.error) throw postResult.error;

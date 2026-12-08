@@ -14,10 +14,10 @@
 body.theme-light {
   --44ui-control-height: 44px;
   --44ui-glass-filter: none;
-  --44ui-paper-panel-radius: 24px;
+  --44ui-paper-panel-radius: 22px;
   --44ui-menu-inset: 6px;
   --44ui-material-paper: #ffffff;
-  --44ui-material-glass: var(--os-sidebar-tint);
+  --44ui-material-glass: rgba(255, 255, 255, 0.26);
   /* Light surfaces need a deliberate hairline: 10% disappears against the
      warm canvas once a glass surface is involved. */
   --44ui-panel-border: rgba(0, 0, 0, 0.16);
@@ -50,13 +50,13 @@ body:is(.theme-dark, .theme-light)
 
 body.theme-dark {
   --44ui-material-paper: #1c1e1b;
-  --44ui-material-glass: var(--os-sidebar-tint);
+  --44ui-material-glass: rgba(255, 255, 255, 0.07);
   --44ui-panel-border: rgba(255, 255, 255, 0.14);
   --44ui-interactive-hover: rgba(255, 255, 255, 0.12);
 }
 
-/* Glass panels reuse the Sidebar tint over the already-blurred App Shell.
-   The Shell remains the sole owner of environmental blur and saturation. */
+/* Glass panels reuse the Sidebar tint over the native-style ambient field.
+   The App Shell adds no global tint, blur, or saturation. */
 
 .ui44-panel {
   border: 1px solid var(--44ui-panel-border);
@@ -80,7 +80,7 @@ body.theme-dark {
 }
 
 .ui44-panel-glass {
-  border-radius: 24px;
+  border-radius: 22px;
   box-shadow: var(--44ui-elevation-flat);
 }
 
@@ -5724,8 +5724,9 @@ body:is(.theme-dark, .theme-light) .login-field .os-input-field:is(:focus, :focu
 }
 
 body:is(.theme-dark, .theme-light) .login-legal-link {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+  color: var(--44ui-text-accent);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 body:is(.theme-dark, .theme-light) .login-creator-request {
@@ -5742,10 +5743,14 @@ body:is(.theme-dark, .theme-light) .login-creator-request > span {
   min-width: 0;
 }
 
+body:is(.theme-dark, .theme-light) .login-signup-terms .login-creator-request > span {
+  display: block;
+}
+
 body:is(.theme-dark, .theme-light) .login-creator-request strong {
   color: var(--44ui-text-primary);
   font: inherit;
-  font-weight: 650;
+  font-weight: 400;
 }
 
 body:is(.theme-dark, .theme-light) .login-creator-request small {
@@ -7846,8 +7851,7 @@ body:is(.theme-dark, .theme-light)
   }
 
   body:is(.theme-dark, .theme-light) .ui44-player-overlay {
-    inset: var(--os-topbar-height) 0
-      var(--os-mobile-shell-bottom) 0;
+    inset: 0;
     padding-inline: 0;
   }
 
@@ -7933,6 +7937,182 @@ body:is(.theme-dark, .theme-light)
 
   body:is(.theme-dark, .theme-light) .ui44-player-queue .music-player-queue-list {
     padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Mobile Now Playing is a full-viewport surface. The queue keeps Paper while
+   the player uses the current artwork as its ambient background. */
+.music-player-artwork-background,
+.music-player-artwork-veil {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .ui44-player-overlay.music-player-overlay {
+    inset: 0;
+    z-index: 210;
+    place-items: stretch;
+    padding: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .ui44-player-sheet.music-player-sheet {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    padding: max(12px, env(safe-area-inset-top)) 18px
+      max(18px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  body.music-player-expanded:is(.theme-dark, .theme-light) .app-shell .os-topbar,
+  body.music-player-expanded:is(.theme-dark, .theme-light) .app-shell .app-sidebar {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork {
+    position: relative;
+    isolation: isolate;
+    background: var(--os-color-app-environment);
+  }
+
+  body:is(.theme-dark, .theme-light) .music-player-artwork-background {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    inset: -15%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    filter: saturate(1.18) blur(70px);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .music-player-artwork-veil {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    pointer-events: none;
+  }
+
+  body.theme-light .music-player-artwork-veil {
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    > :not(.music-player-artwork-background, .music-player-artwork-veil) {
+    position: relative;
+    z-index: 1;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-queue-open {
+    background: var(--44ui-material-paper);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button:not(.music-player-sheet-button-primary, .music-player-sheet-button-utility) {
+    border-color: transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button:not(.music-player-sheet-button-primary, .music-player-sheet-button-utility)
+    .music-player-icon {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button-primary {
+    border-color: #fff;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button-queue {
+    border-color: transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button-queue
+    .music-player-icon {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-button:disabled {
+    opacity: 0.85;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-shuffle {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    .music-player-sheet-shuffle
+    .music-player-icon {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-controls
+    :is(.music-player-sheet-shuffle, .music-player-sheet-button-queue).music-player-sheet-button-active {
+    border-color: transparent;
+    background: transparent;
+    color: var(--os-color-accent);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-art {
+    width: min(82vw, 320px, 40dvh);
+    border-radius: 22px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-copy h2 {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 700;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-player-sheet.music-player-sheet-artwork
+    .music-player-sheet-copy p {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
   }
 }
 
@@ -11578,57 +11758,88 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-sort-popover {
   }
 }
 
-/* 44OS text actions share the post surface. Legacy os-button and ui44-button
-   call sites consume the same contract while routes adopt OS44Button. */
-body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button),
-body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button):is(:link, :visited) {
-  box-sizing: border-box !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center !important;
-  height: 54px !important;
-  min-height: 54px !important;
-  padding: 15px 16px !important;
-  border: 1px solid var(--44ui-panel-border) !important;
-  border-radius: 999px !important;
-  background: var(--44ui-material-glass) !important;
-  box-shadow: var(--44ui-elevation-flat) !important;
-  color: var(--os-color-ink) !important;
-  font: 600 16px/22px var(--os-font-app) !important;
-  letter-spacing: 0;
-  text-align: center !important;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+/* One text-action recipe: OS44Button (including links/Ui44Button) and legacy
+   text controls share these tokens. Native reference: AuthWelcomeView's large
+   bordered-prominent control with OSRadius.control (14pt). Symbol controls keep
+   their own geometry; scoped calendar arrows remain circular. */
+:root {
+  --44ui-action-height: 50px;
+  --44ui-action-radius: 14px;
+  --44ui-action-padding-inline: 16px;
+  --44ui-action-font-size: 17px;
+  --44ui-action-line-height: 22px;
+}
+
+body.theme-dark {
+  --44ui-action-background: #fff;
+  --44ui-action-foreground: #07080d;
+}
+
+body.theme-light {
+  --44ui-action-background: #000;
+  --44ui-action-foreground: #eef0ea;
 }
 
 body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button):is(.os-button-danger, .os-button-destructive, .ui44-button-destructive) {
+  :is(.ui44-action-button, .ui44-button, .os-button, .os-button.os-button-compact, .os-button.os-button-large),
+body:is(.theme-dark, .theme-light)
+  :is(.ui44-action-button, .ui44-button, .os-button, .os-button.os-button-compact, .os-button.os-button-large):is(:link, :visited) {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  flex-shrink: 0;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0;
+  height: var(--44ui-action-height) !important;
+  min-height: var(--44ui-action-height) !important;
+  max-height: none !important;
+  padding: 0 var(--44ui-action-padding-inline) !important;
+  border: 0 !important;
+  border-radius: var(--44ui-action-radius) !important;
+  background: var(--44ui-action-background) !important;
+  box-shadow: none !important;
+  color: var(--44ui-action-foreground) !important;
+  font: 600 var(--44ui-action-font-size)/var(--44ui-action-line-height) var(--os-font-app) !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  white-space: normal;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+body:is(.theme-dark, .theme-light)
+  :is(.ui44-action-button, .ui44-button, .os-button):is(.os-button-danger, .os-button-destructive, .ui44-button-destructive) {
+  background: var(--44ui-material-glass) !important;
   color: var(--os-color-danger) !important;
 }
 
 body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button):is(.os-button-active, [aria-pressed="true"]) {
-  border-color: var(--os-color-accent) !important;
+  :is(.ui44-action-button, .ui44-button, .os-button):is(.os-button-active, [aria-pressed="true"]) {
+  outline: 2px solid var(--os-color-accent);
+  outline-offset: 2px;
 }
 
 body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button):is(:disabled, .os-button-disabled, .ui44-button-unavailable) {
+  :is(.ui44-action-button, .ui44-button, .os-button):is(:disabled, .os-button-disabled, .ui44-button-unavailable) {
   opacity: .55;
   cursor: not-allowed;
 }
 
 @media (hover: hover) and (pointer: fine) {
   body:is(.theme-dark, .theme-light)
-    :is(.ui44-button, .os-button):hover:not(:disabled) {
-    background: var(--44ui-interactive-hover) !important;
+    :is(.ui44-action-button, .ui44-button, .os-button):hover:not(:disabled) {
+    opacity: .9;
   }
 }
 
 body:is(.theme-dark, .theme-light)
-  :is(.ui44-button, .os-button):focus-visible {
+  :is(.ui44-action-button, .ui44-button, .os-button):active:not(:disabled) {
+  opacity: .78;
+}
+
+body:is(.theme-dark, .theme-light)
+  :is(.ui44-action-button, .ui44-button, .os-button):focus-visible {
   outline: 2px solid var(--os-color-accent);
   outline-offset: 2px;
 }
@@ -11637,14 +11848,7 @@ body:is(.theme-dark, .theme-light) .social-profile-action-button {
   min-width: 160px;
 }
 
-@media (max-width: 768px) {
-  body:is(.theme-dark, .theme-light)
-    :is(.ui44-button, .os-button) {
-    border-radius: 999px !important;
-  }
-}
-
-/* The compact calendar month arrows are symbol controls on mobile. */
+/* The compact calendar month arrows are symbol controls. */
 @media (max-width: 700px) {
   body:is(.theme-dark, .theme-light) .calendar-toolbar .os-button {
     width: 44px !important;
@@ -11655,99 +11859,6 @@ body:is(.theme-dark, .theme-light) .social-profile-action-button {
     border-radius: 50% !important;
     font-size: 0 !important;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:is(.theme-dark, .theme-light)
-    :is(.ui44-button, .os-button) {
-    transition: none;
-  }
-}
-
-/* One text-action component for buttons and links. It owns its full visual
-   contract, independent of the older os-button variant classes. */
-body:is(.theme-dark, .theme-light) .ui44-action-button,
-body:is(.theme-dark, .theme-light) .ui44-action-button:is(:link, :visited) {
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  flex-shrink: 0;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 0;
-  height: 54px !important;
-  min-height: 54px !important;
-  max-height: 54px !important;
-  padding: 0 16px !important;
-  border: 1px solid var(--44ui-panel-border) !important;
-  border-radius: 999px !important;
-  background: var(--44ui-material-glass) !important;
-  box-shadow: var(--44ui-elevation-flat) !important;
-  color: var(--os-color-ink) !important;
-  font: 600 16px/22px var(--os-font-app) !important;
-  text-align: center !important;
-  text-decoration: none !important;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body:is(.theme-dark, .theme-light) .ui44-action-button:hover:not(:disabled) {
-    background: var(--44ui-interactive-hover) !important;
-  }
-}
-
-body:is(.theme-dark, .theme-light) .ui44-action-button:focus-visible {
-  outline: 2px solid var(--os-color-accent);
-  outline-offset: 2px;
-}
-
-body:is(.theme-dark, .theme-light) .ui44-action-button:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-/* Dark-mode text actions use the same white pill treatment as the native
-   Studio controls. Icon-only controls and destructive actions keep their
-   owning visual contracts. */
-body.theme-dark
-  :is(
-    .ui44-button,
-    .os-button.os-button-primary,
-    .os-button.os-button-secondary,
-    .ui44-action-button
-  ):not(:disabled):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive),
-body.theme-dark
-  :is(
-    .ui44-button,
-    .os-button.os-button-primary,
-    .os-button.os-button-secondary,
-    .ui44-action-button
-  ):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive):is(:link, :visited) {
-  background: #fff !important;
-  color: #111 !important;
-  border-color: transparent !important;
-  box-shadow: var(--os-shadow-2) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body.theme-dark
-    :is(
-      .ui44-button,
-      .os-button.os-button-primary,
-      .os-button.os-button-secondary,
-      .ui44-action-button
-    ):not(:disabled):not(.os-button-danger):not(.os-button-destructive):not(.ui44-button-destructive):hover {
-    background: #fff !important;
-    color: #111 !important;
-    border-color: transparent !important;
-    box-shadow: var(--os-shadow-2) !important;
-  }
-}
-
-body:is(.theme-dark, .theme-light)
-  .ui44-action-button:is(.os-button-danger, .os-button-destructive, .ui44-button-destructive) {
-  color: var(--os-color-danger) !important;
 }
 
 body:is(.theme-dark, .theme-light) .view-album-actions > .ui44-action-button {
@@ -11763,10 +11874,6 @@ body:is(.theme-dark, .theme-light) .library-detail-page .view-album-actions {
 }
 
 @media (max-width: 768px) {
-  body:is(.theme-dark, .theme-light) .ui44-action-button {
-    border-radius: 999px !important;
-  }
-
   body:is(.theme-dark, .theme-light) .social-profile-actions .ui44-action-button {
     width: auto;
     min-width: 0;
@@ -11779,7 +11886,8 @@ body:is(.theme-dark, .theme-light) .library-detail-page .view-album-actions {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:is(.theme-dark, .theme-light) .ui44-action-button {
+  body:is(.theme-dark, .theme-light)
+    :is(.ui44-action-button, .ui44-button, .os-button) {
     transition: none;
   }
 }
@@ -12876,4 +12984,50 @@ body:is(.theme-dark, .theme-light)
     height: 40px;
     flex-basis: 40px;
   }
+}
+
+/* Plain-text recovery action in the existing-account login step. Reset the
+   browser's native button chrome explicitly, then match SwiftUI subheadline. */
+body:is(.theme-dark, .theme-light)
+  .login-page .login-shell-existing-account .login-forgot-password {
+  display: inline-flex !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  align-self: center !important;
+  justify-self: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--os-color-ink) !important;
+  font: 600 var(--44ui-type-subheadline-size)/var(--44ui-type-subheadline-line)
+    var(--44ui-font-app) !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+body:is(.theme-dark, .theme-light)
+  .login-page .login-shell-existing-account .login-forgot-password:hover {
+  opacity: 0.82;
+  background: transparent !important;
+}
+
+body:is(.theme-dark, .theme-light)
+  .login-page .login-shell-existing-account .login-forgot-password:focus-visible {
+  outline: 2px solid var(--os-color-accent) !important;
+  outline-offset: 4px;
+}
+
+body:is(.theme-dark, .theme-light)
+  .login-page .login-shell-existing-account .login-forgot-password:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }

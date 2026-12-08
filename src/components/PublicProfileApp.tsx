@@ -10,8 +10,7 @@ import { getProductExperience, productBrowseHref } from '@/lib/experience';
 import { PageShell, CenteredMessage } from '@/components/Ui';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
 import { SocialArtifactCard, SocialAvatar, SocialPostRow } from '@/components/Social';
-import { CreatorVideoTitle } from '@/components/CreatorVideoTitle';
-import { YouTubeInlinePlayer } from '@/components/YouTubeInlinePlayer';
+import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
 import { isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { useTopbarBack, useTopbarOverflow, useTopbarOverlay, useTopbarTitle } from '@/components/TopbarContext';
 import { authorHandle, countById, likersByPost, repliersByPost, type CountMap, type LikeRow, type LikersMap, type SocialPost } from '@/lib/social';
@@ -617,10 +616,7 @@ function PublicProfileContent({ username }: { username: string }) {
 
         {tab === 'videos' && (
           <ArtifactGrid empty="No videos published yet." ariaLabel="Videos">
-            {videos.map(video => <article className="video-inline-card" key={video.id}>
-              <YouTubeInlinePlayer videoId={video.youtube_video_id} />
-              <div className="video-inline-card-copy"><CreatorVideoTitle videoId={video.youtube_video_id} storedTitle={video.title} /></div>
-            </article>)}
+            {videos.map(video => <VideoThumbnailPreviewCard key={video.id} video={video} />)}
           </ArtifactGrid>
         )}
 
