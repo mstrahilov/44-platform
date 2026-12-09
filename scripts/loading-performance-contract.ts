@@ -69,6 +69,12 @@ try {
   assert.equal(latest.length, 13, 'New Releases represents more than eight creators');
   assert.ok(latest.every(release => release.title === 'Latest'));
   assert.ok(latest.some(release => release.author_id === 'creator-0'), 'the featured creator remains eligible');
+  const withoutFeatured = newestPublishedMusicPerCreator(releases, 'new-0');
+  assert.equal(withoutFeatured.length, 13);
+  assert.equal(withoutFeatured.find(release => release.author_id === 'creator-0')?.id, 'old-0',
+    'a creator with a featured release contributes their next newest release');
+  assert.equal(newestPublishedMusicPerCreator([releases[1]], 'new-0').length, 0,
+    'a single-release creator appears only in the feature');
   let pages = 0;
   supabase.from = (() => {
     let cursor = false;
@@ -81,6 +87,7 @@ try {
       },
       order() { return query; },
       or() { cursor = true; return query; },
+      neq(column: string, value: string) { assert.equal(column, 'id'); assert.equal(value, 'featured-release'); return query; },
       limit(size: number) { pageSize = size; return query; },
       then(resolve: (result: unknown) => void) {
         pages += 1;
@@ -89,7 +96,7 @@ try {
     };
     return query;
   }) as unknown as typeof supabase.from;
-  const paginated = await listLatestMusicReleasesByCreator();
+  const paginated = await listLatestMusicReleasesByCreator('featured-release');
   assert.equal(pages, 2);
   assert.equal(paginated.length, 2, 'creators outside the first catalog page are included');
   console.log('Loading performance contract passed: Radio recovery, coalescing, anchors, transitions, version revalidation, canonical durations, and complete creator coverage.');

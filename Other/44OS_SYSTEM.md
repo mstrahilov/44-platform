@@ -1,15 +1,30 @@
-# 44OS System
+# 44OS SYSTEM
 
 This is the shared source of truth for 44OS product behavior, architecture,
 UI language, repository ownership, and release rules. It is written for new
 developers and agents. It records how the system works now, not the history of
 how it was built.
 
-The active operating plan is [`44OS_PLAN.md`](44OS_PLAN.md). It holds the
+The active task and research document is [44OS MILESTONES](44OS_MILESTONES.md). It holds the
 current release stage, engineering workflow, milestones, and evidence. Do not
 create another foundation, UI, transition, audit, proposal, roadmap, or
 operating-plan document. Put durable shared product and architecture contracts
-here, and current work in the Plan.
+here, and current work in Milestones.
+
+## Documentation map
+
+- **System:** foundation, shared contracts, architecture, engineering rules.
+- **[Milestones](44OS_MILESTONES.md):** tasks at the top, research and dated
+  audits below. The carried-over checklist awaits owner review.
+- **[Change Log](44OS_CHANGE_LOG.md):** significant completed work, evidence,
+  and release status. A completed implementation is not automatically shipped.
+- **AGENTS.md:** short repository entry instructions pointing here and to
+  Milestones/Change Log, with repository-specific checks.
+
+Consolidated on 2026-12-07. Existing product descriptions and release rules below
+were carried over; this structural pass does not re-audit or resolve their
+agreement with recent implementation. Review differences in Milestones before
+using old descriptions to assign new work.
 
 ## Repository model
 
@@ -30,7 +45,7 @@ The platform repository is authoritative for Supabase schema, RLS,
 authorization, business rules, protected assets, email, payments, and public
 API contracts. The iOS repository is authoritative for SwiftUI implementation,
 native playback, device behavior, and Apple submission details. When behavior
-changes, update this document and the active Plan in the same paired work.
+changes, update this document and Milestones in the same paired work.
 
 ## Product model
 
@@ -72,18 +87,18 @@ native navigation, system accessibility, and platform materials such as Liquid
 Glass where appropriate. Preserve the same core task, data meaning, action
 result, and feedback while allowing each implementation to feel at home on its
 platform. Treat a visual or behavior difference as intentional only when it is
-recorded here or accepted in a dated decision in the active Plan.
+recorded here or accepted in a dated decision in Milestones.
 
 Document shared design language by semantic role rather than repeated raw
 values. Record token purpose and constraints for color, typography, spacing,
 shape, motion, and layering; link detailed inventories such as
-[`44OS iOS Typography.md`](44OS%20iOS%20Typography.md) rather than copying
+[typography research](44OS_MILESTONES.md#typography-research) rather than copying
 large source scans into this document. For a component contract, describe its
 anatomy, inputs/content, actions, states, accessibility requirements, and
 platform-specific presentation. Include loading, empty, signed-out, disabled,
 pending, success, failure, retry, and permission-denied states when relevant.
 
-Use these evidence labels in the active Plan and in dated audit notes:
+Use these evidence labels in Milestones and in dated audit notes:
 
 - **Source-confirmed** — a behavior or structure is present in a named local
   source revision. This does not prove it works at runtime.
@@ -100,7 +115,7 @@ not long copied excerpts or brittle line-number catalogs. Recheck references
 when the owning component moves. Keep source findings, product decisions,
 local runtime checks, and deployment evidence distinct. Update this document
 only when a shared contract or accepted platform difference changes; keep
-open work and dated parity evidence in `44OS_PLAN.md`.
+open work and dated parity evidence in `44OS_MILESTONES.md`.
 
 The public design guidance informing this approach is linked from the active
 Plan. Apple recommends consistency alongside platform-native experiences;
@@ -115,7 +130,7 @@ organizations.
 The **product version** is the human-facing release identity shared by the
 web release notes and native app releases. It is distinct from a Git commit,
 an uploaded build number, an internal package version, and a deployment ID.
-Use the active Plan to record which product version is live, which is being
+Use Milestones to record which product version is live, which is being
 prepared, and the evidence for each platform.
 
 For an aligned cross-platform release, the iOS/Xcode marketing version and
@@ -128,13 +143,13 @@ such and is not exposed as a separate customer-facing product version.
 Keep the public release history tied to customer-visible product releases.
 Do not label unreleased work as shipped, or silently change the product
 version represented by already-published notes. Current version state and
-release-specific evidence belong in the active Plan, not in this durable
+release-specific evidence belong in Milestones, not in this durable
 policy section.
 
 ### Cross-platform component map
 
 The following are source entry points for the shared concepts, not a claim that
-the implementations are already in parity. The active Plan records evidence
+the implementations are already in parity. The Milestones records evidence
 and open comparisons for each surface.
 
 | Product concept | Web implementation | Native iOS implementation | Contract focus and known difference |
@@ -147,7 +162,48 @@ and open comparisons for each surface.
 | Library | `src/components/LibraryApp.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift` | Same saved-item and playlist relationship and supported actions; responsive grid versus native layout can vary. |
 | Radio | `src/app/radio/page.tsx`, `src/components/Topbar.tsx` | `44OS/Features/Radio/RadioView.swift` | Same synchronized station and now-playing meaning. Both toolbars place Add to Playlist on the left and Share on the right; native button/share presentation may differ. |
 
+### Creator event visibility and deletion
+
+Public-profile queries include only visible, non-removed creator events and
+omit the Events tab when none remain. This is explicit even for the owner,
+whose row-level access can include private and removed events. Cancelling an
+event preserves it with cancelled status. After migration
+`20261208010000_physically_delete_creator_events.sql` is applied, deleting an
+event in Studio permanently deletes its `creator_events` row and cascades its
+optional related-release link.
+
+### Shared video cards
+
+Home previews, Videos browse, public-profile Videos, and release Visuals on
+Home and Library use the platform's shared thumbnail/play card. Web uses
+`VideoThumbnailPreviewCard`; native iOS uses `VideoThumbnailPreviewCard` for
+both `CreatorVideo` and release-video data. They share a 16:9 thumbnail, play
+control, on-demand YouTube player activation, and semibold title treatment.
+Standalone video detail pages retain their dedicated player.
+
 ## Web and desktop platform
+
+### Shared ambient background
+
+The web app's shared shell is transparent over a viewport-sized ambient field,
+matching native `OSAmbientBackground`. It uses the existing light/dark bases
+and three accent-family radial gradients. The gradients keep native positions,
+fade distances, and stacking order; light mode scales each orb's alpha to 60%.
+The global shell adds no tint, blur, extra saturation, enlarged gradient bounds,
+or grid/noise texture. This applies to both mobile and desktop web.
+
+Controls, cards, navigation, and sheets retain their own materials. Top safe-area
+fill is transparent; the bottom safe area continues the navigation material.
+Profile/playback artwork backgrounds retain their deliberate overrides. Source:
+`src/app/globals.css`, `src/styles/44-ui/canonical-system.css`, and native
+`44OS/DesignSystem/OSAppearance.swift`. Cross-theme visual acceptance remains
+in Milestones.
+
+Standard translucent panels share a plain white tint over the ambient field:
+26% in light appearance and 7% in dark appearance, with a 22px/pt panel radius.
+They do not add blur or a shadow. Theme-aware hairline borders remain owned by
+each platform. Controls, media surfaces, and components with explicit shape or
+material overrides keep their purpose-specific recipes.
 
 The web app is Next.js App Router with React, strict TypeScript, and Supabase.
 Vercel hosts the application at `https://app.44os.com`; `https://44os.com` is
@@ -207,7 +263,7 @@ rendered through the responsive Sidebar; desktop retains left navigation and
 available contextual rails. A shared action must remain reachable in both
 layouts: actions registered only through the mobile toolbar are not
 automatically desktop controls. The current source audit found examples
-tracked in the Plan. Do not infer deployed behavior from the local checkout;
+tracked in Milestones. Do not infer deployed behavior from the local checkout;
 record the deployed build identity when it can be matched.
 
 Home/Discover, Community, and Library category navigation use the shared
@@ -243,7 +299,7 @@ details, Library, Radio’s single foreground player, Community reads and
 user-scoped actions, read-only Search, Account, public/owner profiles,
 Messages, Notifications, and approved settings/support flows. Protected
 content, owner writes, commerce, Team, Studio, and advanced media behavior
-remain subject to the gates in `44OS_PLAN.md`.
+remain subject to the gates in `44OS_MILESTONES.md`.
 
 The current iPhone navigation has Home, Community, Radio, Library, and Account
 as its five primary destinations. Discover keeps Search on the left and opens
@@ -287,7 +343,7 @@ successful network behavior in every state.
 
 The following describes the current native source, not acceptance of every
 network operation. Paths are relative to `/Users/miro/Developer/44OS-iOS/44OS`.
-The Plan tracks incomplete actions and the pending browser comparisons.
+Milestones tracks incomplete actions and the pending browser comparisons.
 
 | Surface | Implemented behavior and boundary | Source |
 | --- | --- | --- |
@@ -295,7 +351,7 @@ The Plan tracks incomplete actions and the pending browser comparisons.
 | Item detail | Public music and sample previews use the shared player. Item and track sharing, Library relationship actions, creator/related-content navigation and Community mentions are distinct actions. Beat licenses have information and free-claim or paid-cart paths; free claims do not require the external-checkout storefront gate. | `Features/Item/ItemDetailView.swift:88`, `:455`, `:737` |
 | Library relationships | Removing a free saved relationship differs from hiding an acquired entry; hiding does not revoke purchase history or entitlement. Public preview playback and protected authorization are separate. Books resolve an authorized reading URL or an available preview before opening the native reader. | `Features/Library/LibraryItemDetailView.swift:187`, `:225`; `LibraryRepository.swift` |
 | Playlists | Owner-scoped create, rename, delete, track selection/removal/reorder and artwork upload are implemented. Create initially asks for a title; artwork belongs to later editing. Normal track rows play valid public audio. Editing is not a single transaction: artwork and track additions can persist before Done; Done saves ordered tracks and title separately. | `Features/Library/LibraryView.swift`; `PlaylistDetailView.swift`; `LibraryRepository.swift:563` |
-| Radio and player | Radio's displayed synchronized track supplies Add to Playlist even while playback is stopped. The toolbar has an icon-only Add to Playlist control at left and a standalone Share control at right. Disable Add to Playlist while signed out or when no synchronized track is available. Radio is one synchronized stream: seeking, queue navigation and shuffle are not its controls. On-demand tracks use the shared queue, seek, skip, shuffle and retry controls. Playback accepts public HTTPS sources in the current implementation. | `Features/Radio/RadioView.swift`; `src/app/radio/page.tsx`; `src/components/Topbar.tsx`; `Playback/PlayerStore.swift:534`; `Playback/PlaybackPresentationView.swift:255` |
+| Radio and player | Radio's displayed synchronized track supplies Add to Playlist even while playback is stopped. The toolbar has an icon-only Add to Playlist control at left and a standalone Share control at right. Disable Add to Playlist while signed out or when no synchronized track is available. Radio is one synchronized stream: seeking, queue navigation and shuffle are not its controls. On-demand tracks use the shared queue, seek, skip, shuffle and retry controls. On mobile web, expanded Now Playing and Queue fill the viewport and cover app navigation; Now Playing uses a blurred current-artwork backdrop, solid white Play, floating Previous/Next icons (triangle plus end bar), and iOS-matched artwork and title/artist sizing, while Queue retains Paper. Shuffle and Queue use matching inactive icon color and accent-only selected states. Playback accepts public HTTPS sources in the current implementation. | `Features/Radio/RadioView.swift`; `src/app/radio/page.tsx`; `src/components/Topbar.tsx`; `src/components/MusicPlayer.tsx`; `src/app/globals.css`; `Playback/PlayerStore.swift:534`; `Playback/PlaybackPresentationView.swift:255` |
 | Community | General is untagged; current tag choices are Update, Question, Showcase and Collaboration. The composer has one image attachment and one formal Item reference. Inline member mentions are separate from that Item reference. A composer opened for a particular release locks its reference, submits General and omits photo attachment. Update creation requires an Item. Owner edits/deletes, likes, threaded replies and post reports invoke repositories. The native thread reply menu exposes share/copy and owner edit/delete; it has no report-reply action. | `Features/Community/CommunityView.swift:823`, `:1067`, `:1117`, `:1150`, `:1715`, `:2157-2295`; `CommunityRepository.swift:324`, `:474`, `:625` |
 | Search | Debounced public search combines published Items, published profiles, visible Community posts and bundled help articles; scopes filter those results. Invalid/short, loading, failure, empty and scope-empty states differ. Account-scoped recent-result cache fallback is labelled in the UI. | `Features/Search/SearchRepository.swift:12`, `:187`; `SearchView.swift:81`, `:153` |
 | Messages | Inbox/thread pagination, recipient lookup, direct-conversation creation, text sending, read marking and per-member archive are implemented. Text is bounded to 4,000 characters. Drafts are scoped to account/conversation. Archiving updates membership, not the other member's messages. Opening a thread can write its read timestamp. | `Features/Messages/MessageRepository.swift`; `MessageStore.swift:395`; `MessageView.swift` |
@@ -345,6 +401,21 @@ structure and behavior.
 
 ### Music Library and saved-track contract
 
+Mobile web Library search filters the member's collection as they type, using
+the shared search overlay and catalog cards grouped by experience. Home search
+retains suggestions and orders submitted results as Creators, Music, Videos,
+Books, Assets, Games, Merch, Posts, and Help, omitting empty sections.
+
+Home New Releases represents each creator's most recently uploaded published
+music release. Creator identity uses author ID, then profile ID, then normalized
+creator name. The featured creator is included. Music catalog pagination must
+not impose an eight-card or first-page-only creator limit.
+
+Web Radio uses the same bounded station snapshot and versioned full-rotation
+RPCs as iOS. Snapshot playback remains usable while the full rotation loads.
+Stored positive durations determine eligibility. Browser audio metadata probes
+are outside the startup path.
+
 The web Library separates Music and Playlists into top-level categories while
 preserving existing Books, Games, and Assets behavior. On the hosted schema,
 Music artwork cards and release actions use the established whole-release
@@ -354,6 +425,12 @@ the existing save and remove operations; individual track saving is not exposed.
 Library search and legacy release links remain usable without the saved-track
 schema. Saving or streaming playable music does not itself grant paid download
 access.
+
+While both Library representations coexist, Music and Library search include
+visible whole-release entries alongside albums represented by saved tracks.
+Each album appears once. A visible whole-release entry supplies the full-release
+detail route when both representations exist. Availability of saved-track data
+must not hide whole-release relationships.
 
 An additive, locally verified saved-track contract is prepared in
 `supabase/migrations/20261116130000_saved_music_library.sql`. Once the schema
@@ -369,9 +446,75 @@ deployed as part of this slice.
 
 Source inspection does not establish delivery of APNs, successful writes,
 payment fulfillment, or accessibility usability on a physical device. Those
-require the acceptance evidence listed in the Plan.
+require the acceptance evidence listed in Milestones.
 
 ## Identity, roles, and access
+
+### Authentication welcome screen
+
+The email-entry welcome screen on mobile web and iOS uses a centered Brand44
+logo above the title. The web SVG is an exact copy of the native asset at
+`public/brand/brand-44.svg`; its template silhouette follows the current text
+color. Both implementations use a 92 × 68 frame with aspect-fit artwork and a
+12px/pt gap to the title. The pending iOS code retains this welcome logo; its
+simulator installation is deferred until the owner requests an update.
+
+The welcome title is
+`Welcome to 44OS`, the description `Enter your email to continue.`, an Email placeholder
+inside the email field, and the Continue action. There is no separate visible
+Email field title; the input retains an accessible name.
+The standard heading is bold 28 CSS px on mobile web and native SwiftUI title
+(28 pt at default text size), retaining native Dynamic Type. The description is
+17 CSS px on web and SwiftUI Body on iOS, using the app system font and secondary
+text color; web uses a 1.25 line-height to approximate native leading. Center the
+content within the available viewport, excluding safe areas and persistent navigation.
+Long content or keyboard presentation must remain scrollable. Login/signup
+steps have separate review checkpoints in Milestones.
+
+For a known account, the password step retains Brand44 above `Welcome back`,
+uses the native large-title/body scale, and presents the discovered email in an
+read-only Email field followed by a Password-placeholder input. A back arrow
+returns to email entry so a changed address goes through account discovery
+again. The primary action is `Sign in`; `Forgot password?` is a centered
+text-style action that requests a reset for the discovered email. Recovery
+feedback uses the same plain, centered body text on both platforms:
+`Check your inbox for a reset link.` Do not place the message in a panel.
+Its mobile web appearance follows
+SwiftUI's 15pt semibold subheadline with no button fill or border. Web does not
+offer the separate email login-link action. Changing an address requires
+returning to email entry, where account discovery routes registered addresses
+to sign-in and unregistered addresses to signup.
+
+The signup form is aligned between mobile web and iOS: `Create your account`,
+editable Email, Name, Username, Password, and Country fields; the country is
+chosen from the shared supported-country set; age confirmation is 18+; Terms of
+Service acceptance is required; and Creator profile setup is a switch directly
+below Country labeled `Set up a Creator profile`, without a description. Match
+the label to Studio section-heading typography (22 pt/px, bold) on each client.
+The age and Terms checkbox labels use regular text; style only `Terms of Service`
+bold in the user's accent color without an underline. Keep the visible gap
+between these rows consistent across mobile web and iOS. Preserve iOS's 44 pt
+checkbox touch targets and do not add extra vertical stack spacing between the
+two rows. Keep 24 pt/px between the Terms row and Create account.
+Keep persistent field labels visible on both clients, with native field
+surfaces on iOS and the web field components on mobile web. Clear password-reset
+feedback when leaving the sign-in step; it must
+not appear on signup or other auth steps. Enable Create account only when email,
+name, username, password, country, age confirmation, and Terms acceptance are
+valid.
+
+### Web text action buttons
+
+`OS44Button` is the shared text action for buttons and links; `Ui44Button`
+delegates to it. Legacy text-action selectors consume the same canonical CSS
+recipe while call sites migrate. Shared tokens set 50px height, 14px corner
+radius, 16px horizontal padding, 17px semibold text/22px line height, no visible
+normal border, and no broad drop shadow. This uses the iOS welcome button as
+the visual reference, not native Studio's separate capsule style. Dark theme
+uses white fill/dark text; light theme uses black fill/light text. Preserve
+disabled, pressed, focus, reduced-motion, and destructive semantics. Symbol
+controls retain their own geometry. The recipe lives in
+`src/styles/44-ui/canonical-system.css` and applies at all web widths.
 
 The authenticated owner profile opens the same public-profile content view
 with owner edit controls. Its Posts content can be empty while the view loads;
@@ -387,7 +530,7 @@ explicit unavailable state. External checkout and free beat-license claims are
 separate: native external checkout is storefront-gated, while a zero-price
 license can be claimed directly. Web and native use shared platform contracts
 but do not expose identical controls and state semantics in every area; current
-confirmed differences and acceptance needs are in the Plan.
+confirmed differences and acceptance needs are in Milestones.
 
 Supabase Auth owns sessions, confirmation, recovery, refresh, logout, and
 revoked-session behavior. Profiles own display identity and role state. Member,
@@ -415,7 +558,7 @@ In the audited builds, the web Account surface exposes the role-gated Admin
 workspace and its Team resources. The current iOS Account destination list does
 not expose Admin or Team; a small native Admin helper exists in source but does
 not provide the web administration workspace. This is an open scope/parity
-decision tracked in the Plan. Web and native Settings expose account deletion
+decision tracked in Milestones. Web and native Settings expose account deletion
 behind a confirmation. The web flow requires the member to type `DELETE` and
 calls `/api/native/v1/account/delete`. The server hard-deletes an account when
 no restrictive history remains; otherwise it anonymizes display identity,
@@ -465,18 +608,49 @@ focused UI tests, simulator acceptance, and the required physical-device pass.
 
 Keep web and iOS work paired by the same issue or milestone when a shared
 product contract changes. Review each repository’s change independently, then
-record the paired commits and evidence in the active Plan. A pull request or
+record the paired commits and evidence in Milestones. A pull request or
 green check is not an approval to ship. Do not deploy platform changes, submit
 to Apple, merge release branches, or change production data without an
 explicit owner release decision. Record the exact commit, build, environment,
-and acceptance evidence in the active Plan.
+and acceptance evidence in Milestones.
+
+## Engineering workflow
+
+1. Describe the user outcome and acceptance criteria; inspect both repositories
+   and preserve unrelated local changes.
+2. Record the task, platform, status, and next action in Milestones. Use paired
+   work such as `codex/<milestone>-platform` and
+   `codex/<milestone>-ios` for shared behavior.
+3. Implement in the owning repository, review the diff, and run relevant checks.
+   Keep server policy and schema in the platform repository, native presentation
+   and Apple artifacts in the iOS repository.
+4. Record verification against the actual revision/build and environment.
+   Check off tasks only when acceptance evidence supports completion.
+5. Update lasting accepted contracts in System and significant completed work
+   in Change Log. Keep open follow-ups and supporting research in Milestones.
+6. Record release approvals and exact deployed/submitted artifacts separately
+   from implementation and review. Existing release gates remain subject to
+   owner decisions and the upcoming milestone review.
+
+For iOS changes, use `bash scripts/swift_syntax_check.sh`, `44OS-Unit`,
+focused `44OS-UI`, and physical-device acceptance for the release candidate.
+For web changes, use relevant lint, strict typecheck, build, affected contracts,
+and browser/accessibility checks. Documentation-only work needs link/reference
+checks, affected documentation-reading checks, and `git diff --check`.
 
 ## Maintenance rules
 
 - Read this document before changing product architecture or cross-client
-  behavior, then read the active Plan for current work.
+  behavior, then read Milestones for current work.
 - Update stable behavior here only after it is accepted and verified.
 - Put unfinished work, priorities, owners, evidence, and gates in
-  `Other/44OS_PLAN.md`.
+  `Other/44OS_MILESTONES.md`.
 - Preserve unrelated working-tree changes and local configuration.
 - Do not create new plan, audit, transition, setup, or handoff documents.
+
+- Add a dated entry to `Other/44OS_CHANGE_LOG.md` whenever a significant
+  product/platform change is completed. Include affected platforms, source/build,
+  verification evidence, and known release status.
+- Keep tasks above research in Milestones. Preserve historical dates and
+  verification limits, and mark superseded findings after owner review.
+- Do not backfill completion or release evidence when consolidating documents.

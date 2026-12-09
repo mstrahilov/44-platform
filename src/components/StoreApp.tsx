@@ -136,6 +136,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [homeVideoPreviews, setHomeVideoPreviews] = useState<HomeVideoPreview[]>([]);
   const [featuredItemIds, setFeaturedItemIds] = useState<string[]>([]);
   const [latestReleases, setLatestReleases] = useState<Product[] | null>(null);
+  const [latestReleasesExclusion, setLatestReleasesExclusion] = useState<string | null>(null);
   const [latestReleasesError, setLatestReleasesError] = useState(false);
   const [latestReleasesAttempt, setLatestReleasesAttempt] = useState(0);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -159,17 +160,23 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [beatTier, setBeatTier] = useState('all');
   const products = catalog?.ownerId === viewerId ? catalog.products : EMPTY_PRODUCTS;
   const loading = catalogLoading || catalog?.ownerId !== viewerId;
+  const featuredProduct = useMemo(() => featuredItemIds
+    .map(itemId => products.find(product => product.id === itemId))
+    .find(Boolean) ?? products.filter(product => getProductExperience(product) === 'music' && !isBeatProduct(product))
+      .sort(comparePublicCatalogProducts)[0] ?? null, [featuredItemIds, products]);
+  const featuredProductId = featuredProduct?.id ?? null;
 
   useEffect(() => {
-    if (authLoading || category !== 'all') return;
+    if (authLoading || loading || category !== 'all') return;
     let active = true;
-    void listLatestMusicReleasesByCreator().then(releases => {
+    void listLatestMusicReleasesByCreator(featuredProductId).then(releases => {
       if (!active) return;
       setLatestReleases(releases);
+      setLatestReleasesExclusion(featuredProductId);
       setLatestReleasesError(false);
     }).catch(() => { if (active) setLatestReleasesError(true); });
     return () => { active = false; };
-  }, [authLoading, category, latestReleasesAttempt]);
+  }, [authLoading, category, featuredProductId, latestReleasesAttempt, loading]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -202,7 +209,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   useEffect(() => {
     if (authLoading || !frontDoor) return;
     let alive = true;
-    void listNewDiscoveryCreators(10)
+    void listNewDiscoveryCreators()
       .then(creators => { if (alive) setNewCreators(creators); })
       .catch(() => undefined);
     return () => { alive = false; };
@@ -534,7 +541,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
 
   if (category === 'all') {
     const musicProducts = products.filter(product => getProductExperience(product) === 'music' && !isBeatProduct(product));
-    const sortedMusicProducts = [...musicProducts].sort(comparePublicCatalogProducts);
     const shelfProducts = (filter: StoreFilter) => products
       .filter(product => getProductExperience(product) === filter)
       .sort(comparePublicCatalogProducts)
@@ -543,10 +549,8 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     const gameShelf = shelfProducts('interactive');
     const bookShelf = shelfProducts('book');
     const assetShelf = products.filter(product => matchesStoreExperience(product, 'asset')).sort(comparePublicCatalogProducts).slice(0, 8);
-    const featuredProduct = featuredItemIds
-      .map(itemId => products.find(product => product.id === itemId))
-      .find(Boolean) ?? sortedMusicProducts[0] ?? null;
-    const newReleaseProducts = latestReleases ?? newestPublishedMusicPerCreator(musicProducts);
+    const newReleaseProducts = latestReleasesExclusion === featuredProductId && latestReleases
+      ? latestReleases : newestPublishedMusicPerCreator(musicProducts, featuredProductId);
 
     return (
       <PageShell>

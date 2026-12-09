@@ -1,12 +1,844 @@
-# 44OS iOS Typography
+# 44OS MILESTONES
 
-## Purpose and audit boundary
+Updated: 2026-12-09. Owner: 44OS product owner.
+
+Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
+for completed significant work.
+
+## Current focus
+
+There are exactly two active milestones, in order:
+
+1. [44OS 1.1 Mobile](#44os-11-mobile) — finish mobile web and native iOS together.
+2. [44OS 1.1 Desktop](#44os-11-desktop) — review desktop after the mobile pass
+   and Apple submission. Desktop preparation may continue while Apple reviews.
+
+Start with Studio, then review the other mobile pages one by one with the owner.
+Fix confirmed differences, record acceptance, and prepare the iOS release.
+This reorganization does not certify old checklist claims or authorize submission.
+
+### Checklist and evidence rules
+
+- A checked item means the work named by that item is complete. Implementation,
+  owner review, runtime verification, and production release are separate checkpoints.
+- Use **Source-confirmed**, **User-accepted**, **Locally verified**, and
+  **Deployed and identity-matched** when recording evidence.
+- Record the platform, revision/build, scenario, result, and date beside an accepted
+  page. Preserve deliberate native differences and existing local changes.
+- Significant completed changes go in Change Log; lasting contracts go in System.
+- Older plans and checked audit rows below are historical evidence. Reconcile them
+  during the page review before marking the corresponding current checkpoint complete.
+
+## 44OS 1.1 Mobile
+
+**Status: In progress — current priority.** Covers responsive mobile web and the
+native iOS app. Goal: consistent UI, functionality, and user outcomes across both.
+
+### Implementation checkpoints already recorded
+
+#### 2026-12-08 — Accepted search and performance release
+
+- [x] Owner accepted Home and live Library search on mobile web. Shared ambient
+  background, right-side close, no inner clear button, categorized content cards,
+  creator-first Home results, and Community post presentation are implemented.
+- [x] Library wording is Search Library. Home goes from New Creators directly to
+  Browse Videos. New Releases includes the latest published upload of every music
+  creator, including the featured creator, across all catalog pages. Hosted count
+  was 10 creators, including spiiriit.
+- [x] Radio now opens from the iOS snapshot RPC and expands its versioned queue
+  in the background. Canonical duration eligibility replaces browser audio probes.
+  Release headers render before supplemental data. Local production build and
+  launch smoke checks passed.
+- [ ] Verify production source 896f3af4 after the owner-approved deployment.
+  Five pre-existing lint errors and stale Analytics/experience/Music Library
+  source expectations are recorded in Change Log. Live like-state testing still
+  requires approval after automatic review rejected the mutation.
+
+#### 2026-12-09 — Profile hero transition fix
+
+- [x] Locally verified the mobile web profile transition fallback for public
+  avatars that cannot use the hosted optimizer. Anonymous CORS is preserved for
+  direct Supabase images, and cached hero images are sampled after hydration.
+- [x] Deployed and identity-matched source
+  `f2e49f8d76b7bbf5069dc87de6a10bc09c881e63` on `https://app.44os.com`.
+
+#### 2026-12-08 — Library and navigation quality pass
+
+- [x] Source-confirmed and locally verified on web. Music combines visible
+  whole-release Library entries with saved-track albums, removes duplicates,
+  preserves each album's appropriate detail route, and includes whole releases
+  in Library search. The signed-in localhost collection showed 21 releases after
+  navigation and refresh. Opened 0001 with its ten tracks and found Feel Better?
+  through Library search.
+- [x] Locally verified Library search layout. The page uses the shared Library
+  toolbar, one shared search input, and the same artwork/title/creator cards used
+  by Discover. General search also omits the Items heading and opening divider.
+  Removed the duplicate Search Library heading and both extra back controls.
+- [x] Source-confirmed on iOS. Whole-release Library rows remain visible when
+  the saved-track query succeeds with an empty or partial result. Recency uses
+  the later whole-release acquisition or track save date. Swift syntax and the
+  Library saving/filtering unit tests passed within the 170-test native unit
+  suite. That run passed 169 tests and failed the existing Account destination
+  ordering expectation.
+- [x] Locally verified on web. Library opens its Music route directly, public
+  release taxonomy comes from one joined catalog read, paused commerce avoids
+  paid-sale enrichment on that read, and creator headers appear before content
+  hydration completes. Verified creator content and Radio-to-release links.
+- [x] Source-confirmed Radio optimization. Playlist, tracks, releases, and creator
+  metadata use one joined read. Successful audio duration probes are reused
+  while their audio URLs remain in the playlist. Playback uses the completion
+  time of the load for its initial synchronization.
+- [ ] Complete cold Radio acceptance. A read-only hosted check found 36 of 388
+  eligible tracks without a positive stored duration. First-load metadata probes
+  still delay station assembly. Resolve canonical duration data with an owner
+  decision before production writes and compare cold/warm playback timings.
+  The joined read returned all 431 active playlist entries in roughly 233ms in
+  one sample. The old multi-request timing failed during its large track-ID
+  request, so no end-to-end speedup percentage is established.
+- [ ] Complete a new-save/remove acceptance with a disposable account and verify
+  iOS on device. The focused existing iOS Library UI smoke reached Library but
+  failed its outdated library-options-menu assertion at line 129. Broader iOS
+  unit failures concern Studio component fixtures, shared navigation/cart
+  fixtures, and account destination ordering. Web Music Library and experience
+  scripts fail existing playlist-cancel and Home category-rail expectations.
+- [ ] Owner review and independent release decisions. This pass is local
+  worktree code based on web 66c3cd39. Web production build, strict typecheck,
+  Radio rotation, catalog query checks, and diff whitespace checks passed.
+  Targeted ESLint has two existing PublicProfileApp warnings.
+
+These checkmarks describe the recorded implementation work, not final cross-platform
+acceptance or a verified App Store release.
+
+- [x] **Web Studio baseline:** shared upload/replace controls, filename/empty-state
+  fields, separate Uploads sections, and related-release rows recorded in
+  `cda561e9`. Final page acceptance remains below.
+- [x] **Web authentication/navigation baseline:** December 5 policy/signup changes,
+  confirmation UI, login redirects, and four-column signed-out/five-column
+  signed-in mobile dock recorded in `6c72385f`, `918a0424`, and `beb0f073`.
+  Final production and iOS parity checks remain below.
+
+### 1. Studio — resume here
+
+Review New and Edit on mobile web and iOS using the same representative content.
+
+- [ ] Music.
+- [ ] Video, including embedded Add New Video.
+- [ ] Book.
+- [ ] Asset — Beat and Sample Pack.
+- [ ] Game.
+- [ ] Event.
+- [ ] Confirm shared buttons, spacing, artwork, Details, upload filename/empty
+  states, full-width Upload/Replace controls, and Related Release rows.
+- [ ] Verify save/checkmark, discard/cancel, upload replacement/cancellation,
+  loading/error states, and edit delete/archive behavior.
+- [ ] Confirm the agreed cart/paid-download/licensing restrictions and preserved
+  protected data/access on both clients; verify older live iOS cannot complete checkout.
+- [ ] Record owner acceptance for Studio on both platforms.
+
+### 2. Remaining pages — review one by one
+
+- [x] **Shared web ambient background implementation — 2026-12-07:** native-style
+  accent gradients without the global shell tint/blur, enlargement, or noise.
+  Local browser shell checks passed at phone and desktop widths.
+- [ ] Compare the updated background with iOS for all four accents in dark/light
+  themes, including safe areas, navigation, and intentional artwork overrides.
+- [x] **Welcome presentation implementation — 2026-12-07:** shared Welcome to 44OS heading,
+  email-to-continue copy, Email placeholder, and centered content. The owner
+  subsequently restored the welcome logo; implementation is recorded below.
+  Web computed-style/geometry check passed; iOS simulator acceptance and owner
+  review are recorded separately from implementation completion.
+- [x] **Welcome logo/shared web text buttons — 2026-12-07:** copied native
+  Brand44 SVG exactly, matched 92 × 68 frame/12px gap, and restored the pending
+  iOS welcome logo. Shared web buttons/links use the native welcome reference:
+  50px height, 14px radius, 17px semibold type, no broad shadow. Phone/desktop
+  computed-style checks passed; final owner acceptance and simulator update remain open.
+- [x] **Existing-account sign-in implementation — 2026-12-07:** native and web
+  show Brand44, an editable discovered email, Password placeholder, and Sign in;
+  web's extra login-link action is removed. Edited email is rechecked before
+  sign-in; unknown email transitions to signup. Source reviewed; simulator and
+  account-auth runtime verification remain open.
+- [ ] Welcome, login, signup, email confirmation, recovery, Terms/Privacy links,
+  required acceptance, and accepted-version recording.
+- [x] **Signup form implementation — 2026-12-08:** iOS now matches web's visible
+  field labels, editable email, country picker, Creator switch below Country,
+  and required 18+ and Terms checkboxes. The Creator switch has no description
+  and uses Studio section-heading typography. Age and agreement text use regular
+  weight; only the accent-colored Terms link is bold and the agreement remains
+  on one line. Required-row spacing matches between clients; iOS keeps the
+  native 44pt touch targets without extra space between those rows, and the
+  Terms copy aligns with its checkbox. Extra space remains before Create
+  account. Reset feedback clears after leaving sign-in. Web
+  typecheck/lint and the focused iOS signup UI test passed; owner review remains open.
+- [ ] Account and Settings, including optional Creator profile, role-specific
+  destinations, and hidden Achievements entry as agreed.
+- [ ] Navigation/toolbars and signed-in/signed-out transitions.
+- [ ] Home/Discover: category order, artwork ratios, Merch ordering and destinations.
+- [ ] Item/release details: metadata, artwork, playback, related content, and access.
+- [ ] Library, Saved Tracks, playlists, and Add to Playlist.
+- [ ] Community and public/owner profiles.
+  - **Panel material implementation — 2026-12-08:** shared web glass fill now
+    uses iOS opacity values (26% light, 7% dark); standard web and iOS panel
+    radii are 22. Web stylesheet was regenerated; localhost computed styles
+    confirmed the dark Community card at 7% fill and 22px radius. Owner accepted
+    the appearance as matching iOS. Swift syntax check passed; the iOS simulator
+    was left unchanged. Existing explicit surface overrides remain.
+  - **Event visibility/deletion fix — 2026-12-08:** web and iOS profile queries
+    now include only visible, non-removed events. The local migration makes
+    Studio removal physically delete the event and cascade its related-release
+    link. The two already-removed `olsten44` rows matching the screenshot were
+    deleted from Supabase. Production migration application remains a release
+    step; verification is in Change Log.
+  - **Profile video presentation — 2026-12-08:** web public-profile Videos now
+    uses the same shared thumbnail/play card as Home and Videos browse. Local
+    browser verification on `/profile/olsten44` and strict typecheck passed;
+    targeted lint had no errors. iOS remains to be reviewed.
+  - **Release video presentation — 2026-12-08:** shared release Visuals now use
+    that same card for Home and Library release details. Home `/store/item/0001`
+    and focused checks passed. The same section powers Library music and item
+    details; visual confirmation there remains pending because the sample release
+    is not in the current account's Music Library.
+  - **Mobile web music player — 2026-12-08:** Now Playing and Queue fill the
+    viewport and cover the app toolbar/navigation. Now Playing uses a blurred
+    current-artwork backdrop, a solid white Play control, and floating
+    Previous/Next controls with the iOS triangle-and-bar track icons. Artwork
+    uses the iOS 320px maximum and 22px corners; title and artist typography
+    match iOS sizing. Shuffle and Queue match when inactive and use accent color
+    alone when selected. Queue retains Paper.
+    Local phone-browser visual checks confirmed the full-screen states; iOS
+    source dimensions and typography were checked. iOS behavior was not changed;
+    web commit `66c3cd39c92562669aa77ec222a0bdbd204da0ff` is deployed to
+    production and identity-matched through `/api/health`. Native iOS review and
+    release remain open. The separate currency-default and physical-event-delete
+    database migrations were not applied; see Change Log for the approval gate.
+  - **iOS video presentation — 2026-12-08:** Home, profile Videos, and Home and
+    Library release Visuals now use the shared native `VideoThumbnailPreviewCard`.
+    Swift syntax passed for 200 files and Xcode compiled the targets. The unit
+    suite has unrelated existing failures. The focused iPhone 17 smoke stopped
+    before Visuals on the earlier missing `item-add-to-playlist` assertion;
+    manual visual review remains open.
+- [ ] Messages and Notifications.
+- [ ] Radio: playback, displayed-track targeting, Add to Playlist, and Share.
+- [ ] Calendar, Search, Support, and role-specific pages reachable on mobile.
+- [ ] Record accepted differences and close confirmed UI/functionality gaps as each
+  page is reviewed. Historical typography and Studio research below support this pass.
+
+### 3. Final mobile verification
+
+- [ ] Confirm the final 1.1 scope and record source/build identities for both clients.
+- [ ] Complete relevant web lint/type/build/contract checks and phone-browser smoke tests.
+- [ ] Resolve or explicitly disposition the existing playlist-cancel contract failure
+  recorded in the consolidation verification notes.
+- [ ] Complete iOS syntax, unit, focused UI/simulator checks, and physical-iPhone acceptance.
+- [ ] Exercise roles, saved/unsaved content, login/logout, publishing/uploads,
+  playback, permissions, loading/empty/error/retry states, and protected access.
+- [ ] Check Dynamic Type/browser zoom, VoiceOver/focus, contrast, and touch targets.
+- [ ] Verify policy/signup rollout configuration and compatibility with older live iOS;
+  do not backfill agreement receipts. Record remaining policy-review requirements.
+
+### 4. Prepare and submit iOS 1.1 to Apple
+
+- [ ] Confirm the Xcode marketing version/build matches the App Store Connect 1.1 draft.
+- [ ] Prepare release notes, rights-cleared screenshots, and required App Store metadata.
+- [ ] Obtain the owner's final submission decision after mobile acceptance.
+- [ ] Archive/upload the selected build and verify it is attached to the 1.1 draft.
+- [ ] **Submit iOS 1.1 to Apple** and record the submitted commit/build and submission date.
+
+### 5. Release and close Mobile
+
+- [ ] Address Apple review feedback and record the outcome.
+- [ ] Release the approved iOS build on the owner's decision.
+- [ ] Verify the released iOS app and production mobile web against the accepted scope;
+  record exact deployment/build identities and any separately approved web rollout.
+- [ ] Publish the assigned 1.1 release notes, log completion, and retain follow-up evidence.
+
+## 44OS 1.1 Desktop
+
+**Status: Queued — follows the mobile review and Apple submission.** Covers the
+desktop web layout and Mac/Windows Tauri shells. The detailed desktop gap list
+will be established during its review; this is not a promise of an uploaded desktop build.
+
+### 1. Desktop page review and UI alignment
+
+- [ ] Compare the accepted mobile product behavior with the wide desktop presentation.
+- [ ] Review sidebar/navigation, toolbars, content width, side panels, and contextual actions.
+- [ ] Review Home/Discover, item details, Library/playlists, Community/profiles,
+  Messages/Notifications, Radio, Account/Settings, and Studio.
+- [ ] Check desktop upload/attachment controls, shared buttons, dialogs, pickers,
+  artwork, typography, spacing, empty/loading/error states, and role access.
+- [ ] Verify keyboard navigation, focus, resizing, and actions previously exposed
+  only through mobile controls.
+
+### 2. Desktop application behavior
+
+- [ ] Review Mac/Windows window controls, navigation, deep links, and notification bridge.
+- [ ] Confirm each shell loads the intended live web origin and preserves authentication
+  and supported media behavior.
+- [ ] Identify and record platform-specific fixes and deliberate desktop differences.
+
+### 3. Desktop testing and release
+
+- [ ] Run relevant web checks, wide-viewport browser acceptance, and required shell checks.
+- [ ] Complete representative Mac/Windows acceptance and release packaging where applicable.
+- [ ] Record the owner's deployment/distribution decision and exact artifacts.
+- [ ] Verify the released desktop surfaces and log completion.
+
+## Work outside these two milestones
+
+Payments/creator payouts and paid Beat licensing remain future scope for separate
+approval. Android and later product releases are also outside this 1.1 checklist.
+Existing-user email/re-acceptance work is not automatically added by this restructuring.
+
+### Deferred iOS parity
+
+Use the current Mobile page checklist for unfinished parity. Historical source
+audits below are supporting research; their old pricing, upload, and completion
+claims do not create additional active milestones.
+
+## Research and supporting evidence
+
+The sections below preserve earlier source audits and planning evidence. They are **historical research**, not a second active task list. Their statements about current builds, pricing, deployment, and completed checks apply only to their original inspections. Resolve disagreements with the owner in the next plan review, using current source and runtime evidence; record any resulting decisions above.
+
+- [Earlier operating-plan snapshot](#earlier-operating-plan-snapshot)
+- [Studio research](#studio-research)
+- [Studio checklist snapshot](#studio-checklist-snapshot)
+- [Typography research](#typography-research)
+- [Earlier change-log research](#earlier-change-log-research)
+
+
+## Studio research
+
+Original source: `docs/studio-web-ios-audit.md`; no explicit audit date in the original. Preserved during consolidation on 2026-12-07. Paid-download/license requirements, inline uploads, and old attachment designs are superseded by the current checklist.
+
+<details>
+<summary>Detailed Studio web/iOS source audit</summary>
+
+### Studio Web–iOS Audit
+
+Status: completed source audit; implementation is intentionally not included.
+
+Canonical platform: completed web Studio experience. The iOS side is compared as it exists in the production live editor routes. DEBUG/preview-only editors are called out separately and are not treated as the production baseline.
+
+#### 1. Scope and methodology
+
+This audit covers New and Edit flows for Music, Video, Book, Asset (Beat and Sample Pack), Game, and Event.
+
+The audit was performed by tracing route entry points, render trees, shared components, state defaults, validation, upload handlers, picker data sources, and repository/domain calls in both repositories. Visible copy is recorded from source wherever possible. Behavior that cannot be established statically is marked **Needs verification**.
+
+No application code, CSS, database schema, Supabase data, deployment target, or backend contract is changed by this document.
+
+##### Route and source map
+
+| Platform | Entry points | Primary implementation |
+|---|---|---|
+| Web | `/studio/products/new?section=music|books|games`, `/studio/products/[id]` | `src/app/studio/products/new/page.tsx`, `src/app/studio/products/[id]/page.tsx` |
+| Web | `/studio/videos/new`, `/studio/videos/[id]` | `src/components/StudioVideoEditor.tsx` |
+| Web | `/studio/assets/new`, `/studio/assets/[id]`; beats routes redirect here | `src/components/AssetStudioForm.tsx` |
+| Web | `/studio/events/[id]` where `id=new` is the create case; `/studio/events` redirects to `/studio` | `src/app/studio/events/[id]/page.tsx` |
+| iOS | Studio `+` menu and catalog edit destinations | `44OS/Features/Studio/CreatorStudioView.swift`, `StudioLiveItemEditorView.swift` |
+| iOS | Dedicated video flow | `44OS/Features/Studio/StudioVideoEditorView.swift` |
+| iOS | Dedicated event flow | `44OS/Features/Studio/StudioEventEditorView.swift` |
+
+#### 2. Cross-platform conventions
+
+These are the web expectations used for every comparison:
+
+- Artwork is the first content control, with the shared artwork surface, consistent aspect ratio, padding, and upload behavior.
+- New pages use `New …`; edit pages use `Edit …`. The toolbar uses the shared close/back control and checkmark save action.
+- Editors should open at the top. Loading should not briefly show misleading zero-value cards or empty content. Exact iOS scroll restoration is **Needs verification**.
+- Digital Studio pricing exposes one visible `Price (USD)` field. Market/global/local selectors are hidden. Existing local pricing remains preserved in backend data and is not silently discarded on edits. Merch pricing remains a separate case.
+- Related Release uses the standardized section title and description, toggle defaults, paper picker, release artwork, single selection where defined, `Change` after selection, and truncation within available width.
+- Video previews use a landscape YouTube thumbnail. Long titles use ellipsis rather than overflowing.
+- Rights confirmation is explicit on creation flows where applicable. Existing rights, file paths, attachment relationships, and Supabase/RPC contracts remain unchanged.
+- Delete actions are contextual, full-width/floating where applicable, and do not retain obsolete management panels or duplicate bottom save/cancel controls.
+- Date-only and date-time pickers use the standardized visual treatment. Event date/time requires time; other content types use date only.
+
+#### 3. Music audit
+
+##### Web canonical behavior
+
+**New route:** `/studio/products/new?section=music` → `products/new/page.tsx`.
+
+Order and copy:
+
+1. Artwork upload.
+2. `Details` — `Add the item’s core details.`
+3. `Title` — `Enter release title`.
+4. `Item Type` — `Select item type`.
+5. `Release Date` — custom date-only picker, `Select release date`.
+6. `Track Count` — 1–30, default `1`.
+7. `Tracks` — `Add each track title and audio file.`
+8. Track cards: `Track 1`, `Enter title`, `Upload audio`; cards share the glass panel and divider treatment.
+9. `Links` toggle — `Link to this release on other platforms.`
+10. `Visuals` toggle — `Add YouTube videos to this release.`; select existing or add new video.
+11. `Achievements` toggle — `Enable achievements for this release.`.
+12. `Paid Download` toggle — `Set prices for downloadable files.`; visible `Price (USD)` when paid.
+13. Rights confirmation.
+
+Toolbar: `New Music`/`Edit Music`; close/back on the leading side and a checkmark save action on the trailing side. Artwork is square and uploaded through the shared image upload surface. Validation requires a non-empty title, supported item type, release date, track metadata/files, and rights confirmation as applicable. The date field is date-only. Track uploads use the public/audio pipeline and accept the configured audio formats. Music has no Related Release section; its related-content behavior is the `Visuals` section for attached YouTube videos. Loading uses the shared Studio loading state; exact initial scroll position is **Needs verification**.
+
+The New form starts with one track row; Edit hydrates the existing count and rows. Paid Download is optional/off by default for New and shows one `Price (USD)` input when enabled. Existing local price/currency values remain backend data but are not visible in the digital form.
+
+**Edit route:** `/studio/products/[id]` with music item. It keeps the same artwork/details/tracks/links/visuals/achievements/paid-download ordering, loads existing values, opens at the top, and uses the top checkmark to save. Delete/archive is a contextual floating action; obsolete bottom Cancel/Save controls and management panels are not part of the canonical web layout.
+
+##### iOS current behavior
+
+Production uses `StudioLiveItemEditorView` with `New Music`/`Edit Music`, artwork first, shared `StudioFormSection`, native graphical date sheet, track count/tracks, links, videos, achievements, pricing, rights, and edit archive action. iOS uses a checkmark toolbar in this live editor, but pricing still exposes `Market`, `Global Price`, and optional `Local Price`. Track rows currently use `Enter track title` and the shared iOS file picker. Edit uses an archive action rather than the canonical contextual delete treatment. Exact top-scroll behavior is **Needs verification**. DEBUG preview uses a separate legacy Form and bottom save controls.
+
+DEBUG preview editors in `CreatorStudioView.swift` use an older Form-based layout with separate download/market controls and bottom actions; they are legacy unless a DEBUG build is intentionally in scope.
+
+##### Music mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Pricing | One visible USD price; local values hidden/preserved | Market selector plus Global/Local fields | Hide market/local controls while preserving stored values | Shared digital pricing section | P0 |
+| Track copy | `Enter title`, `Upload audio` | `Enter track title` and native picker title | Match web copy and spacing | Shared track row | P1 |
+| Section styling | Standard web glass/divider panels | Native `StudioFormSection` styling differs | Align spacing, panel/divider, and labels | Shared Studio section/card | P1 |
+| Edit delete | Contextual floating delete/archive action | Music archive action is separate from other edit archive panels | Match contextual full-width action and copy | Shared edit destructive action | P1 |
+| Initial scroll | Starts at top | `ScrollView` has no explicit reset contract | Verify and add top reset if reproducible | Editor scroll coordinator | P2 |
+| DEBUG surface | Not applicable | Legacy Form editor remains in DEBUG | Confirm whether DEBUG preview is supported; otherwise label legacy | N/A | P2 |
+
+#### 4. Video audit
+
+##### Web canonical behavior
+
+**Standalone routes:** `/studio/videos/new` and `/studio/videos/[id]` → `StudioVideoEditor.tsx`.
+
+Order and copy:
+
+1. Landscape `Video thumbnail preview` surface. Empty URL shows the glass landscape placeholder; valid YouTube URL resolves `maxresdefault.jpg` with `hqdefault.jpg` fallback.
+2. `Details` — `Add the video’s core details.`.
+3. `YouTube link` — `Paste a YouTube video URL`; HTTPS YouTube validation.
+4. `Related Release` — `Attach this video to a related release.` with toggle, optional single selection, `Select Release`, selected artwork/title, and `Change`.
+5. Edit-only full-width `Delete Video`; no `Video Management` panel.
+
+The picker is the paper `StudioReleasePicker`, artwork-first with truncated title/type. Standalone video selection is restricted to creator Music and Game items. Embedded “Add New Video” from release Visuals locks the current release, hides the change affordance, and keeps the same Related Release visual section. Metadata enrichment is asynchronous and does not block save.
+
+Toolbar titles are `New Video` and `Edit Video`; standalone forms use close/back plus a checkmark. There is no user-editable date field; YouTube published metadata is enriched asynchronously. There is no file upload or rights checkbox. Loading shows a centered status before the editor; editor scroll should start at the top.
+
+##### iOS current behavior
+
+`StudioVideoEditorView` has `New Video`/`Edit Video`, Details, HTTPS-like YouTube URL validation, and edit-only `Attached Releases`. New standalone creation can select from `attachableItems`; the source does not establish the same Music/Game filter as web. No landscape thumbnail preview is rendered. New related release uses `Attach this video to a release (optional).`; embedded release context is locked, but copy and row styling differ. Edit uses a potentially multi-row attachment section with detach buttons and `Attach to a Release`. Delete is inside `Video Management`. Dedicated iOS toolbar uses text `Save`, and discard uses the native confirmation dialog. There are no file uploads or rights controls. Loading and initial scroll are **Needs verification**.
+
+##### Video mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Thumbnail | Landscape thumbnail/placeholder above Details | No thumbnail surface | Add URL-driven landscape preview with fallback | Shared YouTube thumbnail view | P0 |
+| Related Release edit | One toggle-controlled related release | `Attached Releases` list with attach/detach controls | Use one standardized toggle and single selected release | Shared Related Release section | P0 |
+| Picker filter | Music and Game items only | `attachableItems` source is broader/unclear | Filter to Music and Game | Shared attachable-release query | P0 |
+| Picker design | Paper picker, artwork-first, truncation | Native List sheet, square thumbnails | Match artwork, truncation, and selection presentation | Shared release picker | P1 |
+| Embedded context | Related Release section shown; release locked; no Change | Locked row exists but copy/layout differs | Match section title, description, and locked row | Locked Related Release variant | P1 |
+| Edit delete | Floating `Delete Video` | `Video Management` panel | Remove management panel; use contextual action | Shared edit destructive action | P1 |
+| Toolbar/discard | Checkmark toolbar and standardized discard | Text `Save`, native Keep Editing/Discard Changes dialog | Match toolbar and discard treatment | Shared editor chrome/dialog | P1 |
+
+#### 5. Book audit
+
+##### Web canonical behavior
+
+**Routes:** `/studio/products/new?section=books` and `/studio/products/[id]`.
+
+Order and copy:
+
+1. Artwork, book aspect ratio.
+2. `Details` — `Add the item’s core details.`.
+3. `Title` — `Enter book title`.
+4. `Item Type` — `Select item type`.
+5. `Release Date` — `Select release date`.
+6. `Description` — `Enter description`.
+7. `Book file (PDF)` with `Upload`.
+8. `Related Release` — `Attach this item to a related release.`; toggle, single music release, paper picker, `Select Release`/`Change`.
+9. `Paid Download` — `Set prices for downloadable files.`; one visible `Price (USD)` when enabled.
+10. Rights confirmation for New.
+
+No obsolete bottom Cancel/Save pair or management section appears on Edit. The legacy Native Reader fields in `StudioNativeContentFields.tsx` are not part of the canonical web Book form unless a route explicitly invokes them; status is **Needs verification**.
+
+Toolbar titles are `New Book` and `Edit Book`; artwork uses the book aspect ratio and the shared image upload surface. Title, item type, description, and PDF are required/validated according to the form; the date is date-only. Related Release is optional and single-select. Paid Download is optional/off by default and exposes only `Price (USD)` when enabled. Rights confirmation is New-only. Edit opens at the top and uses the contextual delete action.
+
+##### iOS current behavior
+
+Production uses `StudioLiveItemEditorView` with artwork, Details, item type/date/description, inline protected book file, optional related items, pricing, and creation rights. Existing books retain optional video editing because of the current `showsVideosSection` rule; this differs from the canonical scope and needs confirmation. Existing books use the shared non-music archive panel. iOS pricing exposes Market/local controls. The native date sheet is date-only; the protected PDF picker is private. Toolbar is checkmark-based in this live editor, while edit deletion remains an archive-panel action.
+
+##### Book mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Pricing | One visible USD price | Market plus local pricing | Hide selector/local field; preserve data | Shared digital pricing section | P0 |
+| Related Release | Standard single-release toggle/picker | Related item section with native sheet | Match copy, toggle, picker, artwork, truncation | Shared Related Release section | P1 |
+| Existing videos | Canonical Book flow does not add unrelated video controls | Existing books retain optional video section | Confirm whether legacy video editing is required; otherwise hide | Conditional media section | P1 |
+| Edit delete | Contextual delete action | Shared archive management panel for non-music edits | Replace panel with contextual full-width action | Shared edit destructive action | P1 |
+| Native Reader | Not visible in canonical web form | Native content state/model exists | Keep backend capability, hide UI unless explicitly required | Native content gate | P2 |
+
+#### 6. Asset audit (Beat and Sample Pack)
+
+##### Web canonical behavior
+
+**Routes:** `/studio/assets/new`, `/studio/assets/[id]`; `/studio/beats/*` redirects to the asset routes. Implementation: `AssetStudioForm.tsx`.
+
+Common order:
+
+1. Artwork.
+2. `Details` — `Add the item’s core details.`.
+3. `Title` — `Enter asset title`.
+4. `Item Type` — `Select item type`.
+
+###### Beat variant
+
+- `BPM`, numeric and validated 40–240.
+- `Beat Pricing` with `Select beat pricing`, `Free`, and `Paid license`.
+- Free: `Audio File` and `Upload file`; no license tier section.
+- Paid: `Audio Preview` and `Upload file`.
+- `Licenses` — `Choose the license tiers and prices to offer.`.
+- Tiers are Basic License — `Non-exclusive license (MP3)`, Premium License — `Non-exclusive license (WAV)`, and Exclusive License — `Exclusive license (WAV + stems)`.
+- Each enabled tier has `Price (USD)` and one upload: `MP3 file`, `WAV file`, or `WAV + Stems (ZIP)` with `Upload file`.
+- Trackout remains backend-compatible but is not a visible tier.
+- Key, Mode, and Time Signature are not visible in the canonical web UI.
+
+###### Sample Pack variant
+
+- `Sample Pack Pricing` with `Select sample pack pricing`, `Free`, and `Paid`.
+- `Price (USD)` appears only for Paid.
+- `Sample Preview Count` appears only for Sample Pack item type.
+- `Sample Pack File (ZIP)` with `Upload file` appears after pricing is chosen.
+- `Sample Previews` cards use the shared track-card panel/divider treatment: `Sample Preview 1`, `Enter title`, `Upload audio`.
+- Beat-only fields and Beat Pricing do not render for Sample Pack.
+- Sample Pack-only fields do not render for Beat.
+- Rights confirmation closes the form.
+
+Toolbar titles are `New Asset` and `Edit Asset`; artwork is the first upload. The current web Asset Details form has no visible date picker. Beat BPM is numeric and constrained to 40–240. Sample Pack pricing/count/file controls render only for Sample Pack. Beat and Sample Pack uploads are private where specified. There is no Related Release or Paid Download toggle section separate from the asset pricing model. Loading uses `Loading Asset Studio…`; initial scroll is **Needs verification**.
+
+##### iOS current behavior
+
+Production `CreatorStudioView` routes Add Asset to `StudioAssetPlaceholderView`, so the live Asset form is unavailable from the production `+` menu. `StudioLiveItemEditorView` contains partial Beat/Sample Pack support when reached through `.beats`/`.samplePacks`: Beat has a separate Sound section with BPM, Key, Mode, Time Signature, Samples, and disclosure; Preview and Private Files are separate sections; `StudioBeatTier` still includes Free and Trackout. Sample Pack has an item subtype/date flow, protected archive, and `Sample Previews` with `Enter sample title`, `Public Audio`, reorder/remove controls, and an `Add Preview` action. This also means iOS currently exposes a Release Date in the asset editor that the current web Asset Details form does not. iOS pricing and old DEBUG asset forms expose market selectors. Toolbar is checkmark-based in the live editor; loading and scroll behavior are **Needs verification**.
+
+##### Asset mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Add Asset route | Functional New Asset form | Production route is placeholder | Route Add Asset to functional Beat/Sample Pack editor | Shared asset editor entry | P0 |
+| Beat fields | BPM only from sound metadata; no Key/Mode/Time Signature UI | Sound exposes BPM, Key, Mode, Time Signature, Samples | Remove Key, Mode, Time Signature from UI while retaining backend fields | Beat details section | P0 |
+| Beat pricing | `Beat Pricing`: Free/Paid license | License section includes Free and Trackout tiers | Move Free/Paid choice above uploads; hide Free tier and Trackout tier | Beat pricing state machine | P0 |
+| Beat preview | Free uses Audio File; Paid uses Audio Preview | Tagged Preview section | Match contextual labels and upload controls | Contextual audio upload | P1 |
+| License tiers | Basic/Premium/Exclusive only | Basic/Premium/Trackout/Exclusive/Free | Show only canonical three paid tiers; preserve old data server-side | License tier cards | P0 |
+| License files | MP3, WAV, WAV + stems ZIP, one upload each | Premium requires MP3+WAV; Exclusive/Trackout require all files | Match visible labels and per-tier upload model | License upload row | P1 |
+| Sample Pack pricing | Conditional `Sample Pack Pricing`, Free/Paid | Pricing model is not aligned with web | Add conditional pricing dropdown and USD field | Asset pricing section | P0 |
+| Preview count | Only Sample Pack; count drives cards | Preview list with Add Preview and no canonical count control | Add Sample Preview Count and synchronize card count | Shared track/sample list | P1 |
+| Preview cards | Glass panel/dividers, `Enter title`, `Upload audio` | `Enter sample title`, `Public Audio`, reorder/remove actions | Match labels, panel, divider, spacing, and upload button | Shared preview card list | P1 |
+| Conditional visibility | Beat fields and Sample Pack fields never overlap | Subtype logic exists but entry route is unavailable | Verify all conditional transitions in live editor | Asset subtype renderer | P0 |
+| Pricing visibility | One USD field; local hidden | Market/local fields remain in live/legacy forms | Hide selectors and preserve local backend values | Shared digital pricing section | P0 |
+
+#### 7. Game audit
+
+##### Web canonical behavior
+
+**Routes:** `/studio/products/new?section=games`, `/studio/products/[id]`.
+
+Order and copy:
+
+1. Artwork.
+2. `Details` — `Add the item’s core details.`.
+3. `Title` — `Enter game title`.
+4. `Release Date` — `Select release date`.
+5. `Description` — `Enter description`.
+6. `Unity WebGL export (ZIP)` with `Upload file`.
+7. `Related Release` — `Attach this item to a related release.`; single music release picker.
+8. Paid Download remains visibly disabled/off because games are not sold through the item-level digital pricing control.
+9. Rights confirmation on New.
+
+Edit uses the same fields, top checkmark save, related-release component, and contextual `Delete Game`; no Item Tags, game-state preview text, bottom Cancel/Save pair, or management panel.
+
+Game title/date/description are validated as text/date inputs; the date picker is date-only. The WebGL ZIP is a private upload. Games have no rights section on Edit and no Related Release picker change affordance after selection beyond the standardized component. Loading and initial scroll should match the shared editor contract.
+
+##### iOS current behavior
+
+Production uses `StudioLiveItemEditorView` with game title/date/description, Unity WebGL ZIP, Related Release, disabled Paid Download, creation rights, and a non-music archive management panel on edit. The source also contains legacy DEBUG Game UI with Item Tags and the “desktop-only and free during this private submission phase” text. The live editor uses a checkmark toolbar and native date sheet; the private file picker currently uses shared iOS button copy that needs comparison with web.
+
+##### Game mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Edit delete | Floating `Delete Game` | `Release Management` archive panel | Replace panel with contextual delete action | Shared edit destructive action | P1 |
+| Related Release | Standard single-release picker | Similar data model, native picker styling | Match web toggle, picker, artwork, truncation | Shared Related Release section | P1 |
+| Legacy fields | No Item Tags or game-state preview text | DEBUG editor still exposes both | Remove from supported production surface; document DEBUG status | N/A | P1 |
+| File control | Inline `Unity WebGL export (ZIP)` / `Upload file` | Protected download field exists but button copy uses `Add` in shared picker | Match title and button copy | Shared protected-file field | P1 |
+| Pricing | Disabled/off paid download | Disabled/off section exists | Confirm exact copy and disabled state | Shared game pricing state | P2 |
+
+#### 8. Event audit
+
+##### Web canonical behavior
+
+**Route:** `src/app/studio/events/[id]/page.tsx`, with `id=new` for creation.
+
+Order and copy:
+
+1. Event artwork upload.
+2. `Details` — `Add the event’s core details.`.
+3. `Title` — `Enter event title`, max 120.
+4. `Description` — `Enter description`, max 280.
+5. `Start date and time` — custom paper date/time picker.
+6. `End date and time` — same component; end must be after start.
+7. `Event location` — `Select event location`, Venue or Online; legacy Hybrid is retained only when already stored.
+8. Venue address or Online URL appears conditionally.
+9. `Related Release` — `Attach this item to a related release.`; optional toggle, single music release, standardized picker.
+10. Edit-only contextual full-width `Delete Event`; no Event Management heading.
+
+Event persistence uses the existing creator-event domain/RPC functions. The web route does not add a rights confirmation section.
+
+Toolbar titles are `New Event` and `Edit Event`; close/back and checkmark save are shared. Artwork is an event-cover upload. Title and description are text inputs with 120/280-character limits. Start/end use date-time pickers, unlike every other content type. There are no event file uploads and no rights checkbox. Loading is route-level and must not expose empty event cards; initial scroll is **Needs verification**.
+
+##### iOS current behavior
+
+`StudioEventEditorView` has New/Edit titles, artwork, Details, title/description limits, start/end `StudioDateTimeSelector`, location choice, conditional venue/online fields, Related Release, and edit-only `Event Management`. Date/time uses a native graphical SwiftUI sheet with `.date` and `.hourAndMinute`. Dedicated toolbar uses text `Save`; discard/delete use native confirmation dialogs. There are no event uploads or rights controls. Loading related releases and initial scroll are **Needs verification**.
+
+##### Event mismatches
+
+| Area | Web canonical behavior | iOS current behavior | Required iOS change | Reusable component candidate | Priority |
+|---|---|---|---|---|---|
+| Date/time picker | Standardized paper calendar with vertically integrated time controls | Native graphical DatePicker sheet | Match shared visual treatment while retaining date+time semantics; confirm platform feasibility | Shared date-time picker | P1 |
+| Related Release | Standard toggle/picker and copy | Similar toggle, native picker | Match picker artwork, truncation, spacing, and defaults | Shared Related Release section | P1 |
+| Delete | Floating `Delete Event` | `Event Management` panel | Remove management heading/panel | Shared edit destructive action | P1 |
+| Toolbar/discard | Checkmark toolbar and standardized discard | Text `Save` and native confirmation | Match editor chrome/dialog behavior | Shared editor chrome/dialog | P1 |
+| Location conditionals | Venue address or Online URL with current web labels | Same broad branches; Hybrid legacy retained | Verify exact copy and legacy Hybrid handling | Shared conditional location fields | P2 |
+
+#### 9. Shared component and data-model inventory
+
+##### Web components
+
+- `UploadField`, artwork surfaces, and private-item storage controls.
+- `StudioDateInput` and `StudioDateTimeInput` for paper date/time pickers.
+- `StudioReleasePicker` and `StudioRelatedItemsField` for single-release selection, artwork, truncation, and `Change`.
+- `StudioVideoEditor` and `StudioVisualsEditor` for YouTube URL validation, thumbnail preview, and embedded locked-release creation.
+- `StudioNativeContentFields` for tracks/sample previews.
+- `StudioPricingFields` for USD-only digital pricing presentation.
+- `StudioRightsPanel` for rights confirmation.
+- Domain functions in `studioPublishing`, `nativeContent`, `releaseFeatures`, `creatorCommerce`, and `events`.
+
+##### iOS components
+
+- `StudioLiveItemEditorView` for Music/Book/Asset/Game live forms.
+- `StudioVideoEditorView`, `StudioEventEditorView` for dedicated flows.
+- `StudioFormSection`, `StudioField`, `StudioDropdown`, `StudioDateSelector`, and `StudioDateTimeSelector`.
+- `StudioArtworkPicker`, `StudioFilePicker`, and resumable/private upload types.
+- `SelectReleaseForVideoSheet`, `StudioReleaseArtworkThumbnail`, and related-item picker code.
+- `StudioMarketPricing`, `StudioBeat`, `StudioNativeContent`, `StudioTracks`, and `StudioRepository`.
+
+##### Backend invariants to preserve
+
+- Existing Supabase tables, RPCs, storage buckets, private file paths, release/video/event attachment relationships, track/sample preview persistence, and local pricing columns.
+- iOS repository calls and web domain functions remain contract-compatible.
+- Existing local prices may remain in storage even when their UI is hidden.
+- Legacy Trackout/local/native-reader records must not be destructively migrated as part of UI alignment.
+
+#### 10. Prioritized implementation sequence
+
+1. Shared editor chrome, USD-only pricing presentation, Related Release component, artwork/title truncation, and loading/top-scroll primitives.
+2. Music New/Edit.
+3. Video New/Edit and embedded Add New Video.
+4. Book New/Edit.
+5. Asset New/Edit, Beat first and Sample Pack second.
+6. Game New/Edit.
+7. Event New/Edit and date-time picker styling.
+8. Full cross-content regression and backend-preservation verification.
+
+#### 11. Acceptance criteria
+
+##### Music
+
+- New/Edit iOS matches web order, copy, artwork, tracks, links, visuals, achievements, paid download, rights, toolbar, and delete behavior.
+- Only USD is visible for digital pricing; local values survive edits.
+- Track rows use `Enter title` and `Upload audio`.
+
+##### Video
+
+- New/Edit shows the landscape YouTube preview and validates HTTPS YouTube URLs.
+- Related Release is optional, single-select, Music/Game-filtered, truncated, and uses the same picker for standalone and embedded flows.
+- Embedded release is locked; edit without a release shows `Select Release` instead of opening a picker automatically.
+- Delete and discard match the shared editor behavior.
+
+##### Book
+
+- Artwork/details/date/description/PDF/Related Release/paid download/rights match web.
+- No obsolete market selector, management panel, duplicate bottom actions, or unsupported legacy fields appear.
+
+##### Asset
+
+- Add Asset is functional in production.
+- Beat and Sample Pack controls are mutually conditional.
+- Beat shows BPM, Beat Pricing, Audio File/Audio Preview, and only Basic/Premium/Exclusive paid tiers.
+- Sample Pack shows Sample Pack Pricing, Sample Preview Count, ZIP upload, and panelized preview cards.
+- Key, Mode, Time Signature, Free License tier, and Trackout tier are not visible.
+
+##### Game
+
+- WebGL ZIP is inline with the Details fields; Related Release is standardized and single-select.
+- Paid Download remains disabled/off as canonical.
+- Item Tags, preview-state prose, management panels, and duplicate bottom actions are absent.
+
+##### Event
+
+- Artwork, details, date/time, location conditionals, Related Release, save, discard, and delete match web.
+- Date-only forms remain date-only; Event alone supports time.
+- End time must follow start time.
+
+#### 12. Risks, dependencies, and confirmation items
+
+- The iOS repository contains substantial pre-existing uncommitted work. Implementation must avoid resetting, cleaning, or attributing unrelated edits to this audit.
+- Confirm whether DEBUG preview editors must remain supported. They are materially behind the production web canonical forms.
+- Confirm whether iOS should use a custom paper date/time surface or a carefully styled native sheet where platform conventions constrain parity.
+- Verify local-price preservation after hiding the iOS selector; do not clear stored local values merely because the field is no longer shown.
+- Verify whether any existing Book video attachments require edit-only preservation despite being absent from the canonical New Book flow.
+- Verify initial scroll position on every iOS editor after navigation and after returning from a picker.
+
+#### 13. Proposed GOAL breakdown
+
+Each GOAL should implement one content type, run focused tests, and wait for user verification before moving on:
+
+1. **Music parity:** New/Edit Music, shared pricing/toolbar/scroll foundations, tracks, links, visuals, achievements, rights, delete.
+2. **Video parity:** thumbnail preview, URL validation, Related Release single-selection/filtering, embedded locked context, edit/delete/discard.
+3. **Book parity:** artwork/details/PDF, Related Release, paid download, rights, edit actions.
+4. **Asset parity:** production Add Asset route; Beat state machine and license tiers; Sample Pack pricing/count/previews; conditional rendering.
+5. **Game parity:** WebGL upload, Related Release, disabled paid download, rights, edit/delete cleanup.
+6. **Event parity:** date/time picker, location conditionals, Related Release, toolbar/discard/delete.
+7. **Regression goal:** cross-platform smoke verification, local-price preservation, attachment/file persistence, truncation, loading, and top-scroll checks.
+
+Recommended verification after each GOAL: Swift syntax check, focused unit/UI tests for the touched flow, `git diff --check`, and manual New/Edit verification in the iOS simulator. No schema, Supabase-data, or deployment changes are included.
+
+</details>
+
+## Studio checklist snapshot
+
+Original checklist had no explicit date and marked all categories complete. Those checks are historical implementation claims and do not close the current acceptance tasks. Route mappings and data-preservation notes remain useful.
+
+<details>
+<summary>Earlier Studio add/edit checklist</summary>
+
+### 44OS Studio add/edit parity checklist
+
+Working reference: the completed web create flows in `/studio/products/new`,
+`/studio/videos/new`, and `/studio/events/new`.
+
+#### Route map
+
+| Category | Web add | Web edit | iOS add/edit surface |
+| --- | --- | --- | --- |
+| Music | `studio/products/new?section=music` | `studio/products/[id]?section=music` | `StudioLiveItemEditorView` (`.music`) |
+| Video | `studio/videos/new` | `studio/videos/[id]` | `StudioVideoEditorView` |
+| Book | `studio/products/new?section=books` | `studio/products/[id]?section=books` | `StudioLiveItemEditorView` (`.books`) |
+| Game | `studio/products/new?section=games` | `studio/products/[id]?section=games` | `StudioLiveItemEditorView` (`.games`) |
+| Event | `studio/events/new` | `studio/events/[id]` | `StudioEventEditorView` |
+
+#### Shared parity requirements
+
+- Artwork is the first content block, with the category artwork ratio and the
+  same horizontal inset on add and edit.
+- Details follows artwork and uses the same title, item type, date, and
+  description labels/placeholders on both platforms.
+- Optional sections are ordered consistently and start disabled on add; edit
+  restores the persisted enabled state.
+- Related-release fields use the single-select picker and selected-release row.
+- Date/date-time controls use the shared picker components and empty-state
+  placeholders.
+- Add uses cancel/discard plus save/publish; edit keeps back/delete actions but
+  uses the same content layout and save control.
+- Rights confirmation appears on every applicable create flow and is retained
+  as an edit-only acknowledgement where required by the existing contract.
+
+#### Category audit (implementation pass)
+
+##### Music
+
+- Web add: artwork, Details, tracks, Links, Visuals, Achievements, Paid
+  Download, rights confirmation.
+- Web edit: artwork, Details, Track Count/Tracks, Links, Visuals, Achievements,
+  and Paid Download now use the same add-form structure. Edit-only lifecycle
+  controls remain below the shared content.
+- iOS: artwork, Details, Tracks, Links, Visuals, Achievements, and Paid
+  Download share `StudioLiveItemEditorView`; the Music title placeholder is
+  standardized to “Enter release title”.
+
+##### Video
+
+- Web add/edit share `StudioVideoEditor`; edit additionally exposes attachment
+  management and delete controls by design.
+- iOS uses `StudioVideoEditorView`; its single-release picker uses square
+  artwork, a primary title, and a secondary item type, with edit-only
+  attachment management retained.
+
+##### Book
+
+- Web add uses artwork, Details, inline Book file (PDF), Related Release, Paid
+  Download, and rights confirmation.
+- Web edit now places artwork, Details, and the inline Book file (PDF) upload
+  in the same order as add; Paid Download uses the same toggle/pricing layout.
+- iOS uses the shared live editor; Book file (PDF) is inline in Details and
+  Related Release uses the same single-select picker as Video/Game.
+
+##### Game
+
+- Web add uses artwork, Details, inline Unity WebGL export (ZIP), Visuals,
+  Related Release, locked Paid Download, and rights confirmation.
+- Web edit now matches add for artwork, Details, and inline Unity WebGL export
+  (ZIP); the edit-only delete action remains without a management panel.
+- iOS uses the shared live editor; the Game build file is inline in Details,
+  Related Release uses the single-select picker, and Paid Download remains
+  intentionally locked off.
+
+##### Event
+
+- Web add/edit share `studio/events/[id]` with artwork, Details, date/time,
+  conditional location fields, Related Release, and edit-only management.
+- iOS uses `StudioEventEditorView`; artwork, Details sizing, date/time,
+  conditional location fields, and the single music-release Related Release
+  picker now mirror web. Event relation persistence uses the dedicated
+  `creator_event_related_items` RPC/table contract.
+
+#### Verification checklist
+
+- [x] Web Music add/edit
+- [x] Web Video add/edit
+- [x] Web Book add/edit
+- [x] Web Game add/edit
+- [x] Web Event add/edit
+- [x] iOS Music add/edit
+- [x] iOS Video add/edit
+- [x] iOS Book add/edit
+- [x] iOS Game add/edit
+- [x] iOS Event add/edit
+- [x] Typecheck and production build
+- [x] Confirm no data or permission contract regressions (only existing
+  owner-checked RPCs and the already-migrated event relation RPC are used)
+
+#### Intentional differences
+
+- Edit pages retain delete/archive, review-state, and attachment-management
+  controls that do not belong on a clean add form.
+- Video edit retains multi-release attachment management because an existing
+  video can already be attached to more than one release; add remains a
+  single-release flow.
+- Game paid download is displayed but locked off by the existing product rule.
+- Event edit retains only the standalone Delete Event action; create retains
+  the cancel/discard guard. The former `/studio/events` management page now
+  redirects to `/studio`.
+
+</details>
+
+## Typography research
+
+Original inspection: **2026-11-18**. Its source counts, full font/CSS index,
+platform references, and runtime limitations are preserved. These are historical
+observations; review them before treating them as current design guidance.
+
+<details>
+<summary>Detailed iOS/mobile-web typography audit and source inventory</summary>
+
+### 44OS iOS Typography
+
+#### Purpose and audit boundary
 
 This is a source audit of the current native iOS and mobile-web typography. It records current behavior for later parity work; it does not propose or implement a new scale.
 
 **Snapshot:** 2026-11-18. The iOS checkout is `/Users/miro/Developer/44OS-iOS`; the web checkout is `/Users/miro/Developer/44OS`. Both working trees had unrelated uncommitted changes during this audit. Findings therefore describe those checkouts as inspected, not a released binary or the deployed website.
 
-### Verification limits
+##### Verification limits
 
 - The iOS source scan covered all 175 `44OS/**/*.swift` files. It found 485 `.font(...)` modifiers in 52 Swift files.
 - The web source scan covered both authored application stylesheets, `src/app/globals.css` and `src/styles/44-ui/canonical-system.css`, plus the page/component source using those classes. The stylesheets contain 652 `font` or `font-size` declarations, including repeated component rules and scoped overrides.
@@ -14,7 +846,7 @@ This is a source audit of the current native iOS and mobile-web typography. It r
 - No browser runtime/DevTools session was available for computed-style sampling. The web comparison is based on source declarations at the mobile rules (`max-width: 768px` and narrower), not a measured browser viewport. A specific viewport/device width is **unverified**.
 - Colors expressed through system semantic colors or CSS variables are recorded semantically unless the source defines an exact value. Platform rendering, user theme/accent preferences, font fallback, and font rasterization can change the final pixels.
 
-## Findings at a glance
+#### Findings at a glance
 
 | Topic | Native iOS | Web mobile |
 | --- | --- | --- |
@@ -27,9 +859,9 @@ This is a source audit of the current native iOS and mobile-web typography. It r
 
 **Overall:** iOS primarily composes semantic system text styles and selectively overrides them. The web has a semantic role set, but its role values are compact and many production areas still use screen/component-specific font declarations. They are not currently one shared, one-to-one scale.
 
-## Native iOS typography
+#### Native iOS typography
 
-### Font family and semantic styles
+##### Font family and semantic styles
 
 The app uses the platform system font through SwiftUI. No `Font.custom(...)` usage was found in the 175 Swift files. These are the standard iOS Dynamic Type `.large` reference values for SwiftUI text styles; semantic styles scale with the user’s Dynamic Type preference. The weights shown are the default style weight unless the code adds `.weight(...)`, `.bold()`, or an attributed emphasis.
 
@@ -49,7 +881,7 @@ The app uses the platform system font through SwiftUI. No `Font.custom(...)` usa
 
 Values above are a baseline reference, not a guarantee that a label renders at that point size in every setting. SwiftUI style metrics are system-defined and can vary with Dynamic Type, platform release, and accessibility settings.
 
-### Explicit point-size overrides
+##### Explicit point-size overrides
 
 Raw `.font(.system(size: ...))` modifiers occur throughout view code. They are not a single semantic family and should be read with their call-site context. Observed literal sizes include **11, 12, 13, 16, 17, 20, 21, 22, 24, 28, 32, 34, 42, 44, 54, and 56 pt**. Some are icons/placeholders or large feature values, not ordinary paragraph styles. Unless a relative text-style API is supplied, raw system-size fonts do not automatically behave like `.body`/`.headline` Dynamic Type styles.
 
@@ -63,7 +895,7 @@ The most intentional shared raw-size contract is `StudioForm`:
 
 These are explicit fixed sizes in `Features/Studio/StudioFormComponents.swift` (`StudioForm`). The comments state they were measured from production web computed styles; that comment is source evidence of intent, not an independent runtime comparison in this audit.
 
-### Dynamic Type and layout adaptation
+##### Dynamic Type and layout adaptation
 
 - `AppShellView` passes the environment’s Dynamic Type size through unchanged in normal use. It only forces `.accessibility3` or `.accessibility5` for UI-test launch arguments.
 - Semantic text styles scale with the system text-size setting. A smaller set of views checks `dynamicTypeSize.isAccessibilitySize` to change wrapping, row layout, or spacing. Examples are Home, Community, Item detail, Library, Messages, Notifications, Profile, and Radio.
@@ -72,7 +904,7 @@ These are explicit fixed sizes in `Features/Studio/StudioFormComponents.swift` (
 - No production `lineSpacing(...)`, `.tracking(...)`, `.kerning(...)`, or `Font.custom(...)` usage was found by source search. Most multiline leading is therefore SwiftUI’s font/layout default. This does not assert that UIKit/SwiftUI controls have zero internal padding or that every composed `Text` has identical paragraph geometry.
 - `.textCase(...)` was not found as a shared typography rule. Uppercase labels are generally literal or are set by a particular component.
 
-### Native color and emphasis
+##### Native color and emphasis
 
 | Treatment | Source behavior |
 | --- | --- |
@@ -85,15 +917,15 @@ These are explicit fixed sizes in `Features/Studio/StudioFormComponents.swift` (
 
 Exact color definitions and semantic resolution are in `DesignSystem/OSDesignSystem.swift` (`OSColor`); mention rendering is in `Features/Community/CommunityView.swift` (`styled(_:)`).
 
-### Native layout spacing relevant to text
+##### Native layout spacing relevant to text
 
 `OSSpacing` defines 4, 8, 12, 16, 20, 24, 32, 40, and 48 pt increments. `OSMetric.sectionSpacing` is 28 pt, and shared screen margins are 16 pt. These are layout constants, not line-height values. Components choose among them, and many use their own `VStack`/`HStack` spacing. `StudioForm` defines the specific label/control/field/section gaps above. Text line height otherwise follows the selected SwiftUI font style unless a view supplies a custom layout modifier.
 
 Primary references: [`OSDesignSystem.swift`](../../44OS-iOS/44OS/DesignSystem/OSDesignSystem.swift#L1), [`OSAppHeader.swift`](../../44OS-iOS/44OS/DesignSystem/OSAppHeader.swift), [`StudioFormComponents.swift`](../../44OS-iOS/44OS/Features/Studio/StudioFormComponents.swift#L10), [`AppShellView.swift`](../../44OS-iOS/44OS/App/AppShellView.swift#L152).
 
-## Web mobile typography
+#### Web mobile typography
 
-### Font family and semantic role values
+##### Font family and semantic role values
 
 The production stylesheet declares `--44ui-font-app: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; `--os-font-app` aliases it. On iOS Safari this resolves to the browser’s available system face, but it is not a literal guarantee of the same SwiftUI font metrics or glyph rasterization.
 
@@ -114,7 +946,7 @@ Selectors such as `.os-type-page-title`, `.os-type-panel-title`, `.os-type-body`
 
 There is also a `ui44-type-*` API and `--44ui-type-*` token family. Its production base roles are similar (page 26/32; section 22/26; subsection 17/22; headline/body 13/16 or 13/18; callout 12/15; subheadline 11/14; metadata/caption 10/13; field 12/15; control 13/16). The `.ui-audit-page-mobile` example deliberately changes these roles to larger sample values (e.g. page 34/41, section 28/34, body 17/24). Those demo-only values are **not** the production mobile scale.
 
-### Direct component rules and overrides
+##### Direct component rules and overrides
 
 The semantic roles do not cover all production text. The two application stylesheets contain 651 `font`/`font-size` declarations. Many components directly set `font-size`, `font-weight`, `line-height`, or the `font` shorthand. Some also set local margins/gaps and responsive overrides. Therefore the effective font on a real page must be traced through its component class, later canonical rules, theme, and viewport media query; the token table alone does not describe every label.
 
@@ -131,7 +963,7 @@ Examples of source-confirmed local behavior:
 
 Most canonical role rules explicitly use `letter-spacing: 0`. Exceptions exist: compact eyebrow/record labels use positive tracking, and some numeric/stat titles use negative tracking. They are local treatments, not a shared body-text rule. CSS leading is explicit where `line-height` is declared; otherwise the browser’s normal line-height applies. CSS sizes are fixed CSS pixels and do not automatically follow iOS Dynamic Type.
 
-### Web color roles
+##### Web color roles
 
 | Role | Current tokens |
 | --- | --- |
@@ -142,7 +974,7 @@ Most canonical role rules explicitly use `letter-spacing: 0`. Exceptions exist: 
 
 Production text classes generally use `var(--os-color-ink)`, `--os-color-ink-secondary`, `--os-color-ink-muted`, and `--os-color-accent`; specific controls may use additional state colors. These token values are from `src/app/globals.css` and accent declarations. Theme and accent selection can change the rendered values.
 
-### Web responsive behavior
+##### Web responsive behavior
 
 - The main canonical mobile rules begin at `max-width: 768px`; most semantic type values are restated unchanged there. Some mobile-only selectors begin at 767, 720, 700, 520, or 420 px.
 - Viewport-specific rules often change width, layout, truncation, wrapping, or visibility without changing shared font tokens. Some then override type locally.
@@ -151,7 +983,7 @@ Production text classes generally use `var(--os-color-ink)`, `--os-color-ink-sec
 
 Primary references: [`canonical-system.css`](../src/styles/44-ui/canonical-system.css#L1399), [`globals.css`](../src/app/globals.css#L2304), [`PublicProfileApp.tsx`](../src/components/PublicProfileApp.tsx), [`Typography.tsx`](../src/components/ui44/Typography.tsx).
 
-## Side-by-side role comparison
+#### Side-by-side role comparison
 
 The “difference” column is a source-level comparison, not a claim that every screen uses that role.
 
@@ -166,7 +998,7 @@ The “difference” column is a source-level comparison, not a claim that every
 | Mentions | Accent + strongly emphasized | Accent + bold/link-specific rules where selector applies | Semantics align when the correct web component scope applies; CSS specificity/order and class coverage must be verified per surface. |
 | Leading | System font leading unless a custom layout is introduced | Role line-height is tokenized; many other selectors declare their own or use `normal` | No universal conversion; compare computed line boxes for each shared component. |
 
-## Screen and component coverage checklist
+#### Screen and component coverage checklist
 
 The following is the feature-level source coverage completed. Data-only models/repositories with no rendered text were scanned but have no independent typography entry. “Checked” means source declarations and relevant shared component styles were inspected; it does not mean visual simulator/browser validation.
 
@@ -189,7 +1021,7 @@ The following is the feature-level source coverage completed. Data-only models/r
 | Support and legal | `Features/Utilities/MemberUtilityViews.swift` | `/support`, support articles, `/legal/*`, `LegalPage.tsx` | Checked |
 | Shared error and transient states | `OSExperienceComponents.swift`, auth/community feedback views | `src/app/error.tsx`, dialogs, status/empty/loading components | Checked |
 
-### Complete Swift explicit-font modifier index
+##### Complete Swift explicit-font modifier index
 
 This is a grouped index of every explicit `.font(...)` call found in the 175 Swift files. Each entry gives the source-relative file, modifier expression, count, and source line(s). Semantic modifiers appear alongside raw sizes; preview fixture calls are included so they are not mistaken for live production UI. Line references correspond to the inspected checkout and can shift with later edits.
 
@@ -246,7 +1078,7 @@ This is a grouped index of every explicit `.font(...)` call found in the 175 Swi
 - `44OS/Features/Utilities/MemberUtilityViews.swift`: 1× `.font(.subheadline)` at L83; 1× `.font(.body.weight(.semibold))` at L102; 1× `.font(.footnote)` at L105; 1× `.font(.footnote.bold())` at L111; 1× `.font(.largeTitle.bold())` at L142; 1× `.font(.title3)` at L145; 1× `.font(.title3.bold())` at L151
 - `44OS/Playback/PlaybackPresentationView.swift`: 1× `.font(.subheadline.weight(.semibold))` at L64; 2× `.font(.caption)` at L67, L410; 1× `.font(.caption2)` at L123; 2× `.font(.title2.bold())` at L188, L289; 1× `.font(.headline)` at L192; 1× `.font(.subheadline)` at L196; 1× `.font(.footnote)` at L207; 2× `.font(.body.weight(.semibold))` at L257, L313; 2× `.font(.title2)` at L270, L302; 1× `.font(.caption.monospacedDigit())` at L368; 1× `.font(.system(size: 34, weight: .semibold))` at L473
 
-### Web stylesheet typography-rule index
+##### Web stylesheet typography-rule index
 
 The following selector-level inventory expands the compact role summary above. It records every stylesheet rule with an explicit font declaration, plus its line-height, tracking, text treatment, color, and local text spacing declarations where present. Nested media conditions are shown so breakpoint overrides remain distinguishable. Rules without a font-related declaration are outside this index even if they only set layout spacing.
 
@@ -1087,9 +1919,9 @@ The following selector-level inventory expands the compact role summary above. I
 
 </details>
 
-## Source index
+#### Source index
 
-### iOS
+##### iOS
 
 - Shared type conventions and spacing: `44OS/DesignSystem/OSDesignSystem.swift`, `OSAppHeader.swift`, `OSExperienceComponents.swift`.
 - Dynamic Type environment and accessibility-test overrides: `44OS/App/AppShellView.swift`.
@@ -1097,17 +1929,431 @@ The following selector-level inventory expands the compact role summary above. I
 - Community text segments, mentions, and URL emphasis: `44OS/Features/Community/CommunityBodyReferences.swift` and `CommunityView.swift`.
 - Screen-level overrides are catalogued in the “Files with explicit Swift `.font(...)` modifiers” table above.
 
-### Web
+##### Web
 
 - Authored CSS sources: `src/app/globals.css` and `src/styles/44-ui/canonical-system.css`.
 - CSS assembly: `scripts/application-css.mjs` and `scripts/prepare-surface-css.mjs`; the generated public sheet is a build artifact and is not the source of truth.
 - Shared typography component API: `src/components/ui44/Typography.tsx`.
 - Rendered text components: `src/components/Social.tsx`, `PublicProfileApp.tsx`, `SectionTabs.tsx`, and feature-specific route/components listed in the screen coverage table.
 
-## Items to verify in a later parity pass
+#### Items to verify in a later parity pass
 
 1. Re-run the iOS audit on a booted simulator with the normal **Large** text setting, recording the exact device/runtime and any accessibility-size comparison.
 2. Capture computed styles on a matching iPhone-width browser viewport after the CSS is loaded. Record both viewport CSS pixels and device pixel ratio.
 3. Compare page titles, body copy, form labels/inputs, list rows, metadata, buttons, profile text, and Community mentions as matched component pairs. Do not assume an equal point/pixel number means equal rendered size.
 4. Keep semantic text scaling/accessibility behavior as a separate acceptance dimension from default-size visual matching.
 5. Prefer consolidating local overrides only after each screen’s source values and visual role have been verified against the iOS baseline.
+
+</details>
+
+## Earlier change-log research
+
+Open follow-ups, audit observations, editorial suggestions, and documentation gaps moved from the earlier log. These are historical candidates; current assigned work is above. The suggested public summary is not approved release copy.
+
+<details>
+<summary>Earlier change-log follow-ups and research</summary>
+
+#### Web/platform follow-up after the 1.1 native pass
+
+These changes support the current web experience and should be considered for
+the first synchronized post-1.1 release rather than silently folded into the
+Apple build:
+
+- Web playlist picker and saved-track parity with iOS.
+- Web video embeds, YouTube metadata lookup, lazy loading, and release/page
+  attachment parity.
+- Public and admin exclusion of accounts marked for deletion.
+- Supabase RLS/RPC guard that makes deleted profiles behave as not-found to
+  anon/authenticated clients and blocks new direct conversations.
+
+
+#### Audit findings
+
+##### Likely missing from the earlier summary
+
+The repository audit found these user-visible changes that deserve explicit
+entries in the internal record:
+
+- Mentioned people and Items can resolve into tappable profile/Item cards
+  instead of remaining plain `@` text, with the same destination behavior from
+  Community and Search.
+- Public profile navigation was simplified to lead with Posts, remove the
+  Games tab where it was not part of the profile contract, and keep creator
+  content tabs in a deliberate order.
+- The Home/Library category model was clarified: Beats and Sample Packs can be
+  presented as Assets, while Studio preserves the publishing categories needed
+  by creators.
+- Games were intentionally hidden from selected iOS Home/Library surfaces while
+  desktop-open behavior and Library access remained supported.
+- Sign-up now includes age confirmation, region selection is constrained to
+  real countries, and the app privacy/disclosure work was recorded for the
+  Apple submission path.
+- The app icon was replaced with a layered Icon Composer treatment, and
+  orientation was locked to portrait except for the book reader.
+- Checkout was moved to the browser flow, external checkout was gated to the
+  supported storefront, and the 1.1 native scope was made digital-only.
+- Native account deletion was wired with a protected-history fallback: the
+  login is disabled and the public identity is anonymized when a hard delete
+  would damage order, payout, or moderation history.
+- Home, Library, and detail surfaces received image-cache and artwork-sizing
+  hardening, including smaller decoded images for grid/row contexts.
+- Push-token registration, durable notification history, and achievement push
+  notifications were added as separate pieces of the notification experience.
+- Universal-link routing and Xcode 27 concurrency compatibility are present in
+  the current iOS working branch, but their release assignment is not yet
+  confirmed.
+
+##### Uncertain or unverified release-history items
+
+- The public web release archive still contains only 1.0. No 1.1 public entry
+  should be added until the owner confirms that the Apple 1.1 build shipped.
+- Local Xcode source says marketing version 1.1/build 7, while history also
+  contains a build-2 resubmission change. The actual App Store Connect build,
+  submission date, review result, and release date are not present in the
+  repositories.
+- The iOS working checkout is on `codex/universal-links-health-ios` with many
+  uncommitted files. Those changes must not be presented as the submitted 1.1
+  artifact without a clean commit/build identity.
+- Web commits after the native 1.1 pass (including video embeds, playlist
+  parity, and deleted-account filtering) are source-confirmed but their exact
+  production deployment identity is not recorded here.
+- User-accepted simulator screenshots establish visual acceptance for several
+  surfaces, but they do not establish that the same revision shipped through
+  Apple review.
+- The editorial site could not be fetched from the current environment, so its
+  live page structure was not independently verified. The repository’s
+  `src/lib/releases.ts` remains the authoritative local source for public-note
+  formatting.
+
+
+#### Suggested public-facing 1.1 summary
+
+**44OS 1.1 brings the iPhone experience into closer alignment with the web:**
+new Studio and Library workflows, playlists and Saved Tracks, richer profiles
+and Community interactions, video embeds with YouTube metadata, Calendar and
+Events, improved notifications and achievements, a refreshed Account and
+navigation system, and a more reliable digital checkout and deletion flow.
+
+
+#### Documentation gaps to resolve
+
+1. Record the exact App Store Connect version/build, submitted commit, review
+   result, and release date for 1.1.
+2. Record the web deployment commit/URL identity used for each paired release.
+3. Add simulator/device evidence to the 1.1 acceptance checklist for each
+   major surface and state (loading, empty, signed-out, error/retry, and role
+   permissions where applicable).
+4. Confirm whether the current universal-link and Xcode-compatibility commits
+   belong to 1.1 or a later maintenance release.
+5. Re-fetch the live 44 West editorial page when network access is available
+   and compare its actual section/tone conventions with this internal log.
+6. Add screenshots or short clips for the most editorially useful changes:
+   playlist picker, video embed/lazy loading, mention cards, Assets category,
+   Account/Studio rows, and Calendar.
+
+
+#### Next review order
+
+1. Apply and verify the deleted-account Supabase guard.
+2. Start the page-by-page iOS simulator review with Profile/Search and
+   Messages, then Account, Studio, Admin, Library, and Home.
+3. Record each accepted simulator result here with the build, device, role,
+   and data state.
+4. Close the 1.1 checklist only after the Apple-submitted build and the web
+   deployment identity are known.
+
+</details>
+
+
+## Consolidation verification notes — 2026-12-07
+
+This documentation pass does not certify current product/task status. The
+existing `test:music-library-contract` fails on its playlist-cancel destination
+assertion before reaching its document assertion; that failure predates this
+consolidation. The Printful contract check passes. Review the playlist mismatch
+as a separate product/test task when revisiting the checklist.
+
+## Completed milestones and historical records
+
+### Documentation consolidation — completed 2026-12-07
+
+- [x] Consolidate the primary references into System, Milestones, and Change Log.
+- [x] Preserve the complete typography, Studio audit/checklist, and earlier planning evidence.
+- [x] Update document references and repository instructions.
+- [x] Organize active work into Mobile and Desktop, with Apple submission under Mobile.
+
+### Earlier M0 — operating model — recorded complete 2026-11-19
+
+The earlier Plan marked its documentation/operating-model work complete. Its
+original checkmarks and evidence remain in the snapshot below. This is historical
+completion, not sign-off for either current 1.1 milestone.
+
+### Previous M1–M5 — superseded structure
+
+Previous baseline/alignment/testing/release work is now grouped under Mobile;
+desktop browser and Tauri work is grouped under Desktop. Future Android/later
+release work remains outside these two milestones. The old statuses below are
+preserved historical observations and do not define additional active milestones.
+
+## Earlier operating-plan snapshot
+
+Original operating snapshot: 2026-11-19, with later entries including December 5 signup evidence. Its release sequencing and status claims are retained for the upcoming owner review. Kept intact as historical evidence.
+
+<details>
+<summary>Earlier operating plan, research sources, and acceptance method</summary>
+
+### 44OS Product & Engineering Operating Plan
+
+**Status:** Active
+**Documentation snapshot:** 2026-11-19
+**Owner:** 44OS product owner
+**Scope:** Product and engineering operations for the web/platform and native iOS products, with a structure that can later include additional software platforms.
+
+This is the single active operating plan for 44OS. It defines how we plan, document, review, verify, and release software. It is not a general business plan. Marketing, legal operations, and customer support operations are outside its scope.
+
+The durable product and architecture reference is [44OS_SYSTEM.md](44OS_SYSTEM.md). Keep the detailed source audit in [44OS_MILESTONES.md#typography-research](44OS_MILESTONES.md#typography-research). This Plan owns active release stages, milestones, decisions, evidence, and deferred engineering work. Do not create parallel System, UI, audit, roadmap, or operating-plan documents.
+
+#### 1. Operating principles
+
+1. **One product, native implementations.** Keep one shared product contract for meaning, access, actions, and user-visible outcomes. Let each platform use its native navigation, controls, accessibility APIs, and visual materials when those differences are intentional and recorded.
+2. **One durable reference and one active plan.** Put stable behavior and architecture in the System. Put current work and evidence in this Plan. Code remains the authoritative implementation; document disagreements instead of quietly assuming the document or source is correct.
+3. **Pair cross-platform work.** Give a shared product change one issue or milestone and linked work in each affected repository. A platform-only implementation detail can stay in its own repository when it does not change the shared contract.
+4. **Preserve evidence and history.** Separate source presence, owner acceptance, local runtime checks, and deployed artifacts. Keep completed decisions and previous plans in Git history or the archive; do not repeat settled reviews without a meaningful change in code or contract.
+5. **Release deliberately.** A merged change, GitHub check, deployment, or App Store draft is not by itself owner approval to release. Web deployment and Apple submission/release are separate gates.
+6. **Protect existing work.** Before editing, review Git status in both repositories. Do not reset, clean, overwrite, or commit unrelated work. Preserve untracked files and local configuration.
+7. **Keep scope small enough to verify.** Plan work by user journey or component contract, not by an unbounded rewrite. Accessibility, permissions, loading/error states, and data ownership are part of the contract, not later polish.
+
+#### 2. Product versions and current release state
+
+##### Version language
+
+- **Product version** is the release name communicated to customers in the App Store and the 44OS public release notes. It is not a Git commit, build number, internal package version, or deployment ID.
+- **1.0** is the released product baseline for this operating plan.
+- **1.1** is the next planned product release. Its purpose is to bring the iOS experience up to the accepted 1.0 web/product state and ship the agreed iOS refinements. The precise 1.1 delta must be reviewed and approved before implementation is called complete.
+- After 1.1 ships, later product work should be proposed as 1.2 or later. Do not silently move unreleased features into a release after its scope is accepted.
+- The public 1.0 release notes should remain 1.0. Add public 1.1 notes after the 1.1 App Store release, using only customer-visible changes selected for that release.
+- Xcode's marketing version and App Store Connect's app-version entry must identify the same iOS product release. The Apple build string distinguishes a particular uploaded artifact and is not the public product version.
+- The web package manifest currently says 0.1.0 and is marked private. Do not present it as a customer release version. In a later implementation decision, determine whether it is internal package metadata or should be synchronized; do not change it as part of this documentation pass.
+- For any release, record the exact source commit(s), platform build identifiers, public product version, environment, and release decision. If a repository uses a separate deployment ID, record it rather than treating it as a product version.
+
+Apple distinguishes its user-visible version from the build string and says the version should match App Store Connect. App Store Connect presents its version as the customer-facing App Store version. Follow Apple's current constraints when preparing an archive; this Plan does not change any Xcode, package, App Store Connect, or release value.
+
+##### Snapshot observed on 2026-11-19
+
+These facts are intentionally separated by source and evidence. They do not all describe a shipped artifact.
+
+| Surface | Observed value | Evidence and limit |
+| --- | --- | --- |
+| Public 44OS Release Notes at https://44os.com/releases | One visible entry: 44OS 1.0, dated July 23, 2026 | The page was fetched after the release-note update and showed the 1.0 heading/date. The platform source is src/lib/releases.ts; the update is in commit 5cd0352. The page content was checked, but the deployed artifact’s full commit identity was not independently matched. |
+| App Store current version | 1.0 Ready for Distribution | Owner-provided App Store Connect version-list screenshot, 2026-11-19. |
+| App Store Connect next version | 1.1 Prepare for Submission; Build section showed no build attached | Owner-provided App Store Connect screenshot, 2026-11-19. This proves the visible draft state at that time, not a later upload. |
+| Xcode app target in local iOS checkout | Marketing version 1.1, build 7 | Source-confirmed in 44OS.xcodeproj/project.pbxproj in the local iOS worktree. That file is modified and the repository has many pre-existing uncommitted changes; this is not evidence that build 7 was uploaded or that 1.1 shipped. |
+| Web package manifest | 0.1.0, private package | Source-confirmed in platform package.json; it is internal package metadata, not the public 1.0 release label. |
+| Platform repository | main at 2106293 at inspection | Web working tree was clean before this documentation change. |
+| iOS repository | Branch codex/universal-links-health-ios, with many modified/untracked files | Inspection found pre-existing work, including source, tests, project settings, and deleted local documentation. Preserve it. The repository was not changed for this Plan. |
+
+Treat this table as a dated snapshot. Update it when a version, draft, build, branch, or deployed identity changes; do not turn the snapshot into a permanent claim.
+
+##### Web deployment evidence — 2026-11-24
+
+- Owner-approved web deployment source: platform commit `460d5f3b` (`main`), pushed to `origin/main`.
+- Environment: production Vercel project serving `https://app.44os.com`; the domain returned HTTP 200 after the push.
+- Supabase: migration `20261124030000_content_aware_studio_sections.sql` applied to the linked production database and confirmed in the remote migration list.
+- Verification: strict TypeScript check and `next build` passed. Repository-wide lint still reports pre-existing React Compiler errors in unrelated files; no new lint error was introduced by the loading-state changes.
+- Scope: Studio asset/section work, route-level loading states, and the accepted web Studio parity changes. iOS remains intentionally undeployed.
+
+#### 3. Public research basis
+
+The recommendations below adapt public guidance to a small, multi-platform product. They describe what the cited material publicly says; they do not claim access to any company's private operating process.
+
+- **Apple Human Interface Guidelines:** Apple's public guidance emphasizes designing for the strengths and conventions of each supported platform, familiar components, accessibility, and consistent user expectations. 44OS should align core actions and outcomes while allowing iOS and web to use native presentation. [HIG design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles) · [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+- **Apple app versioning:** Apple's documentation distinguishes the user-visible version from the build string and says the bundle version should match the version entered in App Store Connect. [Version-number glossary](https://developer.apple.com/help/glossary/version-number/) · [Prepare an app for distribution](https://developer.apple.com/documentation/Xcode/preparing-your-app-for-distribution) · [App Store Connect version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+- **Google platform translation:** Google's design guidance recommends translating user flows into the destination platform's conventions, considering the platform and its users before final styling. This supports documenting task outcomes separately from native presentation. [Translate iOS designs to Android](https://developer.android.com/design/ui/mobile/guides/foundations/translate-designs)
+- **Spotify Encore public material:** Spotify describes a shared design-system foundation with local systems that can serve different product areas. This supports a 44OS contract plus documented platform-specific implementations, not an assumption that Spotify's internal process should be copied. [Spotify Engineering: Applying the Facade Pattern](https://engineering.atspotify.com/2024/02/applying-the-facade-pattern-on-spotify-for-artists)
+- **USWDS public guidance:** the U.S. Web Design System documents token roles and accessibility guidance as parts of a design system. This supports documenting purpose and accessible use with tokens/components rather than recording isolated values only. [USWDS design tokens](https://designsystem.digital.gov/design-tokens/) · [USWDS accessibility](https://designsystem.digital.gov/documentation/accessibility/)
+- **GitHub collaboration guidance:** GitHub documents branches and pull requests as a way to isolate, discuss, review, and validate changes before they enter a base branch. Use a lightweight paired-branch/PR practice for shared 44OS changes. [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow) · [About pull requests](https://docs.github.com/en/pull-requests/get-started/about-pull-requests)
+
+#### 4. Documentation and repository ownership
+
+##### Canonical documentation
+
+| Artifact | Location | Owns |
+| --- | --- | --- |
+| Stable product and architecture reference | Platform repo: Other/44OS_SYSTEM.md | Product terms, shared behavior contracts, security/data authority, repository boundaries, stable design/accessibility rules, and intentional platform differences. |
+| Active Product & Engineering Operating Plan | Platform repo: Other/44OS_MILESTONES.md | Current product version stage, engineering workflow, milestone status, parity records, decisions, evidence, release gates, and deferred work. |
+| Detailed typography audit | Platform repo: Other/44OS_MILESTONES.md#typography-research | The prior source-level iOS/web typography inventory. Keep it as a linked specialist reference and refresh it only when a typography parity task calls for it. |
+| Contributor instructions | AGENTS.md in each repository | Repository-specific safety, editing, test, branch, and release instructions. Keep each file pointed to the canonical System and Plan; do not copy the full product reference into each repository. |
+| Implementation truth | Source files in the owning repository | What currently builds and runs. If source behavior differs from the accepted product contract, record a parity issue and resolve it; do not conceal the mismatch by editing only documentation. |
+| Historical plans | Platform repo: Other/archive/ | Superseded planning context retained for reference. Archived material is not the current instruction. |
+
+The stable System and active Plan remain in the platform repository because its contributor guidance names them as the canonical shared documents. The iOS AGENTS.md points contributors there. Update that ownership model only through a deliberate documentation change, not by creating a second iOS plan.
+
+##### Repository responsibilities
+
+| Repository | Owns | Does not own |
+| --- | --- | --- |
+| 44-platform at /Users/miro/Developer/44OS | Next.js web and mobile web, the Tauri web shell, Supabase schema/RLS/RPC, server/API contracts, email, payments, and production web behavior | SwiftUI implementation or Apple signing/submission settings |
+| 44ios at /Users/miro/Developer/44OS-iOS | Native SwiftUI iPhone implementation, native playback/device behavior, iOS tests, signing, and App Store artifacts | Supabase production policy/schema or web application implementation |
+| Future Android repository | Native Android presentation and device behavior, using shared 44OS product contracts and backend APIs | A separate product meaning or independent business rules |
+| Future desktop browser/Tauri work | Desktop responsive web and shell-specific window/integration behavior | A second web product or a divergent source of business rules |
+
+The platform repository remains authoritative for server data, authorization, business rules, protected assets, payments, and public API contracts. Each client owns its presentation and device-specific behavior. Desktop browser, Tauri, and Android remain deferred in the current 1.1 mobile/iOS effort.
+
+#### 5. Shared product contract and platform expression
+
+For each shared concept, document:
+
+- User goal and entry points.
+- Content/data meaning and authoritative source.
+- Actions and expected outcomes.
+- Access, role, entitlement, and permission rules.
+- Loading, empty, signed-out, disabled, pending, success, failure, and retry states that apply.
+- Accessibility: names, focus/VoiceOver behavior, Dynamic Type or browser zoom, contrast, target size, keyboard/switch access, and reduced-motion behavior as relevant.
+- Shared design-token roles and constraints for color, typography, spacing, shape, motion, and layering.
+- Web and Swift implementation entry points.
+- Intentional platform differences and their rationale.
+- Evidence and the specific revision/environment it applies to.
+
+Describe component contracts by role, anatomy, inputs, actions, and states. Keep exact implementation details and code in source. Avoid duplicated screen-specific rules where a shared contract or component can express the same behavior, but do not force visually identical controls when the platform convention differs. A difference is intentional only when the task still works, the user-visible outcome remains coherent, and the rationale is documented.
+
+##### Current cross-platform source map
+
+Paths below were checked to exist in the current checkouts on 2026-11-19. They identify likely entry points, not complete implementation inventories or proof of parity.
+
+| Product concept | Web entry points | Swift entry points | Contract and known comparison |
+| --- | --- | --- | --- |
+| Toolbar and primary navigation | src/components/Topbar.tsx, src/components/MobileToolbar.tsx | 44OS/DesignSystem/OSAppHeader.swift, 44OS/DesignSystem/OSDesignSystem.swift, 44OS/Features/Home/HomeView.swift | Same destinations and action intent; responsive web controls versus native navigation/materials. |
+| Artwork cards and item detail | src/components/PublicArtwork.tsx, src/app/store/item/[identifier]/page.tsx, src/components/LibraryItemDetail.tsx | 44OS/Features/Home/HomeContent.swift, 44OS/Features/Item/ItemDetailView.swift, 44OS/Features/Library/LibraryItemDetailView.swift | Same item identity, artwork intent, content hierarchy, and actions; compare actual crop, ambient treatment, metadata, states, and spacing. |
+| Track lists and playlists | src/components/PlaylistTrackList.tsx, src/components/PlaylistApp.tsx, src/components/SavedTracksLibrary.tsx, item route above | 44OS/Features/Library/LibraryExperienceViews.swift, 44OS/Features/Library/LibraryView.swift, 44OS/Features/Item/ItemDetailView.swift | Same track identity, artist destination, playback, row-menu outcome, and playlist editing; native menus and web hover/focus affordances may differ. |
+| Community | src/app/community/page.tsx, src/app/community/thread/[id]/page.tsx | 44OS/Features/Community/CommunityView.swift, 44OS/Features/Community/ItemCommunitySection.swift | Same feed meaning, tags, mentions, post/reply actions, permissions, and error outcomes. |
+| Profiles | src/app/profile/[username]/page.tsx | 44OS/Features/Profile/PublicProfileView.swift | Same public identity and relationship intent; verify owner/visitor, loading, empty, and error states. |
+| Notifications | src/app/notifications/page.tsx, src/lib/achievementNotifications.ts | 44OS/Features/Notifications/NotificationView.swift, 44OS/Features/Notifications/NotificationStore.swift | Same event meaning, deduplication, read state, artwork/avatar, and destination; push permission/delivery is device-specific. |
+| Library | src/components/LibraryApp.tsx, src/components/PlaylistApp.tsx, src/components/SavedTracksLibrary.tsx | 44OS/Features/Library/LibraryView.swift, 44OS/Features/Library/LibraryExperienceViews.swift, 44OS/Features/Library/LibraryItemDetailView.swift | Same save/ownership/history meaning and supported actions; grid/list layout can follow platform conventions. |
+| Radio | src/app/radio/page.tsx | 44OS/Features/Radio/RadioView.swift | Same station/now-playing meaning and playback intent; system media controls, toolbar presentation, and materials may be native. |
+
+Recheck paths when a component moves. Add a new row only when it represents a durable shared concept worth tracking; do not expand this into a file-by-file inventory.
+
+#### 6. Evidence and parity review method
+
+Use exactly these evidence labels in milestone records:
+
+- **Source-confirmed:** named behavior or structure exists in a named repository revision. Does not prove runtime success.
+- **User-accepted:** the product owner explicitly accepted the observed behavior or appearance. Record scenario/date if known. Does not prove parity or deployment.
+- **Locally verified:** exercised on a named source revision/build, device or simulator, viewport, account role, data/entitlement state, and relevant success/failure path.
+- **Deployed and identity-matched:** deployed behavior was checked and the live artifact was matched to a commit/build identifier. A URL, successful push, or screenshot alone is insufficient to prove that identity.
+
+A parity record includes concept and journey, expected contract, account/role/data prerequisites, web revision and result, iOS revision and result, states exercised, evidence links/captures, intentional differences, reviewer/date, and outcome or follow-up. If proof is missing or incomplete, label it unverified rather than treating the lack of a reported bug as success.
+
+##### Page-by-page review loop
+
+1. Choose one journey/surface and define the user outcome before comparing pixels.
+2. Confirm both repository states, revisions, app/build identity, account role, entitlement, content, and network assumptions. Preserve dirty work; never treat another branch's uncommitted source as a release.
+3. Read the shared contract and relevant web/Swift entry points.
+4. Exercise corresponding local builds through loading, success, empty, signed-out, permission-denied, failure/retry, and mutation states that apply. Include accessibility and text-size checks for the control being reviewed.
+5. Record matches, differences, evidence, and accepted native exceptions. If the shared contract changes, update the System and linked work items in this Plan.
+6. Create linked implementation tasks for each affected repo. Verify each platform separately and rerun only the relevant checks.
+7. Close the parity item only when evidence supports the contract on both clients or the owner approves a documented exception. Link prior evidence so unchanged surfaces do not need to be re-audited without cause.
+
+#### 7. Change, review, and release workflow
+
+##### From proposal to merged implementation
+
+1. **Describe the change:** user problem, desired outcome, affected surfaces, permissions/data implications, and acceptance criteria.
+2. **Classify it:** shared contract change, platform-specific presentation, or server/data change. Identify repository owners from the System.
+3. **Review state:** inspect both repositories' branches, diffs, and untracked files before editing. Ask the owner when existing local work creates a conflict; do not reset or overwrite it.
+4. **Plan it:** add one milestone/issue in this Plan and linked implementation issues for affected repositories. Record dependencies and out-of-scope work.
+5. **Implement by repository:** use paired milestone branches such as codex/<milestone>-platform and codex/<milestone>-ios when both clients change. Keep commits focused. Do not put SwiftUI in the platform repo or server policy in the iOS repo.
+6. **Review before merge:** open a pull request for each repository with summary, contract change, screenshots/runtime evidence where relevant, checks, and paired PR/issue link. GitHub review/checks inform the decision but do not themselves authorize production release.
+7. **Verify:** run the repository-required checks that fit the change, then the focused local scenario and accessibility pass. Record results against the exact revision.
+8. **Update docs:** update the System if a durable product contract changed; update this Plan with current status/evidence. Update release notes only for customer-visible changes assigned to the upcoming product release.
+9. **Merge separately from release:** merge approval does not mean deploy, submit to Apple, or announce the release. Obtain the owner's explicit release decision for each production action.
+
+##### Quality gates
+
+- **Web/platform:** relevant lint, strict typecheck, production build, contract/security checks, and a focused browser smoke/viewport review. Follow platform AGENTS.md and select checks appropriate to changed areas.
+- **iOS:** bash scripts/swift_syntax_check.sh, the 44OS-Unit scheme, focused 44OS-UI smoke test on a representative iPhone, and physical-device acceptance for a release candidate. Follow iOS AGENTS.md.
+- **Cross-platform behavior:** test matching account/content/network states on both implementations; record intentional platform differences.
+- **Security/data:** server-side authorization and RLS/RPC contracts remain authoritative; never rely on hidden UI for access control. Run relevant database/security checks for backend changes.
+- **Documentation-only work:** check links/references and git diff --check; do not edit application code or version settings as a side effect.
+- **Release approval:** owner decides whether/when to deploy web or submit/release Apple artifacts. Record commit/build/version and outcome. For the current iOS sequence, respect the iOS repository gate: complete the device acceptance pass, record the submitted commit/build and App Store outcome, and do not deploy platform catch-up changes before the agreed Apple/device release gate.
+
+#### 8. Milestones
+
+Statuses refer to this operating snapshot and are not claims that code work has shipped.
+
+##### M0 — Establish the operating model and reconcile documentation
+**Status: Complete — 2026-11-19**
+
+- [x] Update the canonical System to define stable ownership, version vocabulary, platform differences, and relationship to this Plan.
+- [x] Replace the old parity-only Plan with this Product & Engineering Operating Plan at the canonical path.
+- [x] Preserve the replaced Plan in Other/archive/ only after the replacement is complete and checked.
+- [x] Record public research, repo ownership, current release/version evidence, source map, workflow, milestones, and deferred work.
+- [x] Check all local document/source references, review the complete diff, and run git diff --check in the platform repo.
+- [x] Confirm only documentation files changed; leave the dirty iOS checkout, app/package settings, database, code, and deployments untouched.
+
+##### M1 — Lock the 1.0 baseline and agree the 1.1 delta
+**Status: Open**
+
+- [ ] Confirm the customer-visible 1.0 baseline across the public release notes and current App Store release, and capture the source/build/deployment identities where available.
+- [ ] Reconcile the 1.1 draft in App Store Connect with the Xcode marketing version and the build string intended for the first upload; do not infer upload status from local build settings.
+- [ ] Decide whether web package.json 0.1.0 is purely private package metadata or should be updated in a later implementation task. It is not the customer-facing product version today.
+- [ ] Build the 1.1 surface-by-surface scope from accepted web changes and confirmed iOS gaps. Mark every candidate with evidence and an owner decision. Do not label incomplete or speculative work as “already in 1.0” or “done in 1.1.”
+- [ ] Record a 1.1 acceptance checklist with shared journeys, deliberate native differences, data/role states, and accessibility checks.
+
+##### M2 — Implement the approved iOS 1.1 alignment
+**Status: Open; no code synchronization is part of M0**
+
+- [ ] **Signup Terms, web and iOS 1.1.** December 5 policy revision and archived prior Terms, shared signup configuration, versioned opt-in, and atomic receipt are in the working copies. Locally verified on 2026-12-05: web build and legal routes, 20 rollback-only database assertions, 10 native auth unit tests, and the signup checkbox UI smoke on iPhone 17 simulator (iOS 26.5). Ship web signup with legacy Auth compatibility until 1.1 is available. Before production, confirm legal review, verify the release configuration and dated Terms URL in staging, and record the deployment and migration. The web Support article includes the signup route for older iOS. Leave existing-user email and re-acceptance out of this release.
+- [ ] Implement only the accepted 1.1 delta in the iOS repository, preserving existing uncommitted work and following its contributor instructions.
+- [ ] Work through navigation/toolbars, artwork/item details, shared track lists and playlists, Community, profiles, notifications, Library, and Radio using the source map as a starting point.
+- [ ] Review the web Add to Playlist full-screen paper picker on mobile and desktop: verify the shared Studio-style rows, Library plus artwork for Create New Playlist, Your Playlists section, playlist artwork and single-line titles with track counts, selection, and create-name-then-add flow across shared entry points. Source: `src/components/PlaylistPicker.tsx`, `src/components/ui44/Spacing.tsx`, `src/lib/domain/playlists.ts`, and `src/styles/44-ui/canonical-system.css`. Type-check passed on 2026-11-19; visual and interaction acceptance remains pending.
+- [ ] Verify the Radio toolbar on web and iOS: icon-only Add to Playlist at left opens the existing picker for the synchronized station track, and standalone Share is at right. Check signed-out/no-track disabled states and that the target remains the displayed Radio track if another on-demand track is active. Source references: `src/app/radio/page.tsx`, `src/components/Topbar.tsx`, `44OS/Features/Radio/RadioView.swift`. Local iOS build/install passed on 2026-11-19; visual and interaction acceptance remains pending.
+- [ ] Verify Discover’s shared Books/Merch 3:4 portrait cards (with square cards for other categories) and deterministic Merch ordering on both web and iOS using the same representative catalog items.
+- [ ] Verify the seven Discover tabs appear in the shared order and Browse Merch opens the complete Merch list on both clients.
+- [ ] Keep iOS-specific navigation, Liquid Glass/materials, native controls, Dynamic Type, system menus, and permission prompts native when behavior and outcomes still match the shared contract.
+- [ ] For each mismatch, create linked web/iOS work where both platforms change. Do not introduce new product scope during catch-up without recording and approving it separately.
+- [ ] Update the System and this Plan when accepted contracts or evidence change.
+
+##### M3 — Verify and prepare the iOS 1.1 release candidate
+**Status: Open**
+
+- [ ] Complete the iOS syntax/unit/UI checks required by the iOS repo and a focused manual test on a representative iPhone plus a physical-device acceptance pass.
+- [ ] Test key roles, saved/unsaved states, loading/empty/error paths, playback/permissions, and accessibility behavior affected by the 1.1 delta.
+- [ ] Select the intended archive version/build in Xcode, confirm it matches the 1.1 App Store Connect draft, upload the build, and verify the build that ASC associates with the draft. This is an implementation/release task, not a documentation action.
+- [ ] Confirm public release notes, version strings, commit/build identities, and App Store metadata describe the same approved release.
+- [ ] Hold submission and release for the product owner's explicit decision.
+
+##### M4 — Release and close 1.1
+**Status: Open**
+
+- [ ] Record the exact iOS submitted commit/build, submission date, App Store review result, release date, and device-acceptance evidence.
+- [ ] Deploy any paired web changes only at the agreed release gate; record platform commit and deployed artifact identity.
+- [ ] Add 1.1 to the public editorial release page when it is actually released, with only customer-visible changes included.
+- [ ] Mark the shared release complete only after web and iOS release identities and behavior have been checked; record accepted exceptions and any follow-up.
+- [ ] Archive or resolve 1.1 parity records without deleting their evidence.
+
+##### M5 — Operate later releases and add platforms
+**Status: Future**
+
+- [ ] Start 1.2 work after 1.1 is released and its closeout is recorded.
+- [ ] Use the same change, review, evidence, and release workflow for each new product release.
+- [ ] When Android begins, create its implementation repository and contributor instructions that point to the shared System and Plan; add Android source references and platform differences to the same contract records.
+- [ ] Revisit documentation layout only when the existing System and Plan no longer serve their stated roles. Keep the number of canonical references small.
+
+##### Deferred from the current mobile 1.1 effort
+
+- **Desktop browser parity** — review wider responsive layout, keyboard/focus behavior, desktop-only actions, and side rails after mobile web/iOS 1.1 alignment.
+- **Mac/Windows Tauri behavior** — assess shell-specific window controls, notification bridge, deep links, and release packaging separately. Tauri loads the web application; it is not a separate implementation of the entire product.
+- **Android implementation** — begin only after the shared contracts and release workflow are in place.
+- **Business operations outside software** — marketing, legal operations, and customer support operations remain out of this Plan.
+
+#### 9. Maintenance and completion rules
+
+- Review this Plan at the start of a milestone and update status/evidence as work changes; do not rewrite a completed item into a new claim.
+- A milestone closes only when its listed acceptance evidence is present and its owner decision is recorded. Keep unresolved actions open.
+- Keep stable product semantics in the System, active milestones and evidence here, and detailed inventories in narrowly scoped reference documents.
+- Archive a superseded Plan after its replacement has been reviewed and checked. Never delete useful project history.
+- Before a commit or pull request, inspect Git status in both repositories. Do not include pre-existing unrelated changes.
+- This operating model is specific to 44OS and can evolve as the product gains platforms, contributors, and delivery automation.
+
+</details>

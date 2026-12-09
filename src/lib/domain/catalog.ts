@@ -16,21 +16,31 @@ export type DiscoveryCreator = Pick<
   'id' | 'slug' | 'username' | 'display_name' | 'avatar_url' | 'bio' | 'created_at'
 >;
 
-export async function listNewDiscoveryCreators(limit = 10): Promise<DiscoveryCreator[]> {
-  const result = await supabase
-    .from('profiles')
-    .select('id,slug,username,display_name,avatar_url,bio,created_at')
-    .in('role', ['creator', 'admin'])
-    .eq('is_published', true)
-    .not('avatar_url', 'is', null)
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  if (result.error) throw result.error;
-  return (result.data ?? []).filter(profile => Boolean(profile.avatar_url)) as DiscoveryCreator[];
+export async function listNewDiscoveryCreators(): Promise<DiscoveryCreator[]> {
+  const creators = new Map<string, DiscoveryCreator>();
+  const pageSize = 200;
+  let cursor: { created_at: string; id: string } | null = null;
+  while (true) {
+    let query = supabase.from('profiles')
+      .select('id,slug,username,display_name,avatar_url,bio,created_at')
+      .in('role', ['creator', 'admin']).eq('is_published', true)
+      .is('deletion_requested_at', null).not('avatar_url', 'is', null)
+      .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(pageSize);
+    if (cursor) query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id})`);
+    const result = await query;
+    if (result.error) throw result.error;
+    const rows = (result.data ?? []) as DiscoveryCreator[];
+    for (const profile of rows) {
+      if (profile.avatar_url?.trim()) creators.set(profile.id, profile);
+    }
+    if (rows.length < pageSize) break;
+    const last = rows[rows.length - 1];
+    cursor = { created_at: last.created_at, id: last.id };
+  }
+  return [...creators.values()];
 }
 
-export async function listLatestMusicReleasesByCreator() {
+export async function listLatestMusicReleasesByCreator(excludedItemId?: string | null) {
   const pageSize = 200;
   const latestByCreator = new Map<string, Product>();
   let cursor: { created_at: string; id: string } | null = null;
@@ -39,6 +49,7 @@ export async function listLatestMusicReleasesByCreator() {
       .select('id,author_id,slug,title,creator,item_type,cover_url,hero_url,experience_type,fulfillment_type,status,price_cents,is_free,download_purchase_enabled,year,release_date,created_at,creators:profiles!author_id(id,username,slug,display_name,avatar_url)')
       .eq('status', 'published').eq('experience_type', 'music')
       .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(pageSize);
+    if (excludedItemId) query = query.neq('id', excludedItemId);
     if (cursor) query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id})`);
     const result = await query;
     if (result.error) throw result.error;
@@ -51,7 +62,7 @@ export async function listLatestMusicReleasesByCreator() {
     const last = rows[rows.length - 1];
     cursor = { created_at: last.created_at, id: last.id };
   }
-  return newestPublishedMusicPerCreator([...latestByCreator.values()]);
+  return newestPublishedMusicPerCreator([...latestByCreator.values()], excludedItemId);
 }
 
 export async function listHomeFeaturedItemIds(): Promise<string[]> {

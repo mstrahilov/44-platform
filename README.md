@@ -4,10 +4,11 @@
 
 ## Start here
 
-Read these two documents before changing product behavior:
+Read these three documents before changing product behavior:
 
 - [`Other/44OS_SYSTEM.md`](Other/44OS_SYSTEM.md) — shared product, architecture, data, authorization, UI, client-boundary, and release rules.
-- [`Other/44OS_PLAN.md`](Other/44OS_PLAN.md) — the single active cross-client work list and acceptance gates.
+- [`Other/44OS_MILESTONES.md`](Other/44OS_MILESTONES.md) — active tasks first, release gates, and supporting research below.
+- [`Other/44OS_CHANGE_LOG.md`](Other/44OS_CHANGE_LOG.md) — completed significant changes with verification and release evidence.
 
 The native iOS repository is maintained separately at `/Users/miro/Developer/44OS-iOS` and [`github.com/mstrahilov/44ios`](https://github.com/mstrahilov/44ios). Its workflow instructions point back to these canonical documents. Do not create another Foundation, UI, transition, audit, proposal, or roadmap file.
 

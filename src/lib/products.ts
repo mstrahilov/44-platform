@@ -120,8 +120,8 @@ export interface Item {
 export type Product = Item;
 
 /** New Releases represents each creator's most recently uploaded published music. */
-export function newestPublishedMusicPerCreator(products: Product[]) {
-  const releases = products.filter(product => product.status === 'published' && product.experience_type === 'music')
+export function newestPublishedMusicPerCreator(products: Product[], excludedItemId?: string | null) {
+  const releases = products.filter(product => product.id !== excludedItemId && product.status === 'published' && product.experience_type === 'music')
     .sort((left, right) => (Date.parse(right.created_at) || 0) - (Date.parse(left.created_at) || 0) || left.id.localeCompare(right.id));
   const byCreator = new Map<string, Product>();
   for (const release of releases) {

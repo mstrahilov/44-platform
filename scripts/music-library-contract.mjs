@@ -10,9 +10,9 @@ const [migration, library, libraryApp, albumDetail, storeDetail, player, topbar,
   read('src/app/store/item/[identifier]/page.tsx'),
   read('src/components/MusicPlayer.tsx'),
   read('src/components/Topbar.tsx'),
-  read('src/app/library/search/page.tsx'),
+  Promise.all([read('src/app/library/search/page.tsx'), read('src/components/LibrarySearchResults.tsx'), read('src/lib/librarySearch.ts')]).then(parts => parts.join('\n')),
   read('src/components/StoreApp.tsx'),
-  read('Other/44OS_PLAN.md'),
+  read('Other/44OS_MILESTONES.md'),
 ]);
 
 for (const name of ['set_saved_music_track', 'set_saved_music_release', 'add_release_to_playlist']) {
