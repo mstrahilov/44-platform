@@ -148,6 +148,34 @@ function PublicProfileContent({ username }: { username: string }) {
     }
   }
 
+  // Mobile Safari can restore a cached image without dispatching a new load
+  // event during hydration. Sample the mounted hero as well so the profile
+  // transition is deterministic for cached and optimizer-fallback images.
+  useEffect(() => {
+    const src = profile?.avatar_url;
+    const hero = profileHeroRef.current;
+    if (!src || sampledProfileBackground?.src === src || !hero) return;
+
+    const image = hero.querySelector<HTMLImageElement>('.social-profile-hero-image');
+    if (!image) return;
+
+    const sample = () => {
+      if (!image.complete || image.naturalWidth === 0) return;
+      const color = sampleProfileArtworkColor(image);
+      if (!color) return;
+      document.body.style.setProperty('--os-profile-page-background', color);
+      setSampledProfileBackground({
+        src,
+        color,
+        imageSrc: image.currentSrc || image.src,
+      });
+    };
+
+    image.addEventListener('load', sample);
+    sample();
+    return () => image.removeEventListener('load', sample);
+  }, [profile?.avatar_url, sampledProfileBackground?.src]);
+
   const profileHeroImageSource = profile?.avatar_url && sampledProfileBackground?.src === profile.avatar_url
     ? sampledProfileBackground.imageSrc
     : null;

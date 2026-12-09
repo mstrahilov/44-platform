@@ -22,7 +22,8 @@ type ArtworkProps = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'alt' | 'sizes
 
 export const PublicArtwork = memo(function PublicArtwork({ src, alt, sizes, loading = 'lazy', decoding = 'async', ...props }: ArtworkProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
-  const optimize = failedSrc !== src && isOptimizablePublicArtwork(src);
+  const optimizable = isOptimizablePublicArtwork(src);
+  const optimize = failedSrc !== src && optimizable;
   const responsive = optimize
     ? getImageProps({ src, alt, sizes, width: 640, height: 640 }).props
     : null;
@@ -37,6 +38,10 @@ export const PublicArtwork = memo(function PublicArtwork({ src, alt, sizes, load
       sizes={responsive?.sizes}
       srcSet={responsive?.srcSet}
       src={responsive?.src ?? src}
+      // Supabase serves ACAO:* for public artwork. Keep the direct fallback
+      // readable by canvas when the hosted Next image optimizer is unavailable
+      // (for example, after an image-optimization quota response).
+      crossOrigin={optimizable ? 'anonymous' : undefined}
       onError={optimize ? () => setFailedSrc(src) : undefined}
     />
   );
