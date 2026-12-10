@@ -26,6 +26,15 @@ remain a separately approved summary of shipped work.
   Production health reported source `63307ad3e0fef80a3ca91c20869ac9804644b891`
   and launch smoke checks passed.
 
+## 2026-12-10 — Social Media artist filtering
+
+- Removed the picker helper copy and added the shared Admin Releases filter
+  control to Social Media. Its menu lists creators with releases; selecting one
+  filters the release list and preserves the artist/search parameters when
+  opening a capture and returning.
+- Verification: strict TypeScript, production build, stylesheet regeneration,
+  whitespace checks, and local mobile browser verification passed.
+
 ## 2026-12-09 — Mobile profile artwork transition fallback
 
 - Fixed public artist-profile hero transitions when the hosted image optimizer

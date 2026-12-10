@@ -80,6 +80,10 @@ native iOS app. Goal: consistent UI, functionality, and user outcomes across bot
 - [x] Deployed and identity-matched source `63307ad3e0fef80a3ca91c20869ac9804644b891`
   on `https://app.44os.com`; production health and launch smoke checks passed.
 
+- [x] Added the artist filter to the Social Media picker. The selected creator
+  is stored in the URL and carried through capture-view navigation, preserving
+  the filtered release list on return. Local mobile verification passed.
+
 #### 2026-12-08 — Library and navigation quality pass
 
 - [x] Source-confirmed and locally verified on web. Music combines visible
