@@ -71,6 +71,14 @@ native iOS app. Goal: consistent UI, functionality, and user outcomes across bot
   `402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for the same valid image.
 - [ ] Owner-approved production deployment and phone verification remain open.
 
+#### 2026-12-10 — Admin social-media capture view
+
+- [x] Source-confirmed and locally verified on mobile web. Admin Resources now
+  includes Social Media, which lists catalog releases and opens an admin-gated
+  full-viewport capture view with the shared artwork atmosphere, centered cover,
+  Home-item typography, metadata, and the standard toolbar back control.
+- [ ] Verify the production deployment identity after owner-approved release.
+
 #### 2026-12-08 — Library and navigation quality pass
 
 - [x] Source-confirmed and locally verified on web. Music combines visible

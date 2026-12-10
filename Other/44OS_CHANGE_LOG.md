@@ -1,6 +1,6 @@
 # 44OS CHANGE LOG
 
-Updated: 2026-12-09. Completed significant changes and their supporting evidence.
+Updated: 2026-12-10. Completed significant changes and their supporting evidence.
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
@@ -9,6 +9,21 @@ Use **Source-confirmed**, **User-accepted**, **Locally verified**, and
 **Deployed and identity-matched** precisely. Significant completed work gets an
 entry here; unresolved verification stays in Milestones. Public release notes
 remain a separately approved summary of shipped work.
+
+## 2026-12-10 — Admin social-media capture view
+
+- Added an admin-only Social Media resource and release picker. Selecting a
+  release opens a clean, screenshot-ready mobile view based on the shared Radio
+  artwork atmosphere, with no playback, queue, sharing, or consumer navigation
+  controls. The cover is centered in the viewport and the title, creator, and
+  type/year metadata use the Home item typography. The back control reuses the
+  standard toolbar icon and placement.
+- Verification: strict TypeScript, production build, stylesheet regeneration,
+  whitespace checks, and local mobile browser verification passed. The local
+  admin session opened the release picker, loaded real artwork, entered a full
+  viewport capture, and returned through the back control.
+- Release status: owner-approved production deployment is being completed from
+  the source revision recorded in this entry.
 
 ## 2026-12-09 — Mobile profile artwork transition fallback
 

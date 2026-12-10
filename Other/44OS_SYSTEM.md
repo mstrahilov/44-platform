@@ -205,6 +205,16 @@ Vercel image optimizer: a valid public image can receive the hosted optimizer's
 quota/payment response, and CSS backgrounds cannot recover from that failure.
 The public storage response supplies anonymous CORS for profile color sampling.
 
+### Admin social-media capture
+
+Admin users can open `/admin/social-media` from the Admin Resources list to
+select any catalog release and open a screenshot-ready capture view. The view
+is read-only and admin-gated, uses the shared direct-artwork atmosphere, and
+shows only the centered artwork, release title, creator, and type/year metadata
+with the standard toolbar back control. It intentionally omits playback,
+sharing, queue, and consumer navigation controls; the existing Radio, Library,
+and release-detail routes are unchanged.
+
 Standard translucent panels share a plain white tint over the ambient field:
 26% in light appearance and 7% in dark appearance, with a 22px/pt panel radius.
 They do not add blur or a shadow. Theme-aware hairline borders remain owned by

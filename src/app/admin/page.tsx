@@ -61,6 +61,7 @@ function AdminDashboard() {
       <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
         <AdminNavRow href="/team/brand" title="Handbook" meta="" />
         <AdminNavRow href="/team/brand?download=1" title="Brand Kit" meta="" />
+        <AdminNavRow href="/admin/social-media" title="Social Media" meta="" />
       </div>
     </section>
   </main></PageShell>;
