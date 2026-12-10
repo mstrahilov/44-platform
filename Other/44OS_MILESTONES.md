@@ -77,7 +77,8 @@ native iOS app. Goal: consistent UI, functionality, and user outcomes across bot
   includes Social Media, which lists catalog releases and opens an admin-gated
   full-viewport capture view with the shared artwork atmosphere, centered cover,
   Home-item typography, metadata, and the standard toolbar back control.
-- [ ] Verify the production deployment identity after owner-approved release.
+- [x] Deployed and identity-matched source `63307ad3e0fef80a3ca91c20869ac9804644b891`
+  on `https://app.44os.com`; production health and launch smoke checks passed.
 
 #### 2026-12-08 — Library and navigation quality pass
 

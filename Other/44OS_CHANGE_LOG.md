@@ -22,8 +22,9 @@ remain a separately approved summary of shipped work.
   whitespace checks, and local mobile browser verification passed. The local
   admin session opened the release picker, loaded real artwork, entered a full
   viewport capture, and returned through the back control.
-- Release status: owner-approved production deployment is being completed from
-  the source revision recorded in this entry.
+- Release status: deployed and identity-matched on `https://app.44os.com`.
+  Production health reported source `63307ad3e0fef80a3ca91c20869ac9804644b891`
+  and launch smoke checks passed.
 
 ## 2026-12-09 — Mobile profile artwork transition fallback
 
