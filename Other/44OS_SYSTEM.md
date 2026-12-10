@@ -199,6 +199,12 @@ Profile/playback artwork backgrounds retain their deliberate overrides. Source:
 `44OS/DesignSystem/OSAppearance.swift`. Cross-theme visual acceptance remains
 in Milestones.
 
+Public Supabase artwork uses its direct public URL in `PublicArtwork`, release
+atmospheres, Radio, and the music player. Do not route these assets through the
+Vercel image optimizer: a valid public image can receive the hosted optimizer's
+quota/payment response, and CSS backgrounds cannot recover from that failure.
+The public storage response supplies anonymous CORS for profile color sampling.
+
 Standard translucent panels share a plain white tint over the ambient field:
 26% in light appearance and 7% in dark appearance, with a 22px/pt panel radius.
 They do not add blur or a shadow. Theme-aware hairline borders remain owned by

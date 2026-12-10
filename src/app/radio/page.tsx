@@ -99,7 +99,7 @@ export default function RadioPage() {
 
   const syncedTrack = playback.index >= 0 ? bundle?.tracks[playback.index] ?? null : null;
   const heroImage = syncedTrack?.coverUrl ?? null;
-  const ambientStyle = heroImage ? { backgroundImage: artworkBackdrop(heroImage, 400) } : undefined;
+  const ambientStyle = heroImage ? { backgroundImage: artworkBackdrop(heroImage) } : undefined;
   const isCurrentSyncedTrack = currentTrack?.id === syncedTrack?.trackId;
   const isSyncedTrackLive = isCurrentSyncedTrack && isPlaying;
 

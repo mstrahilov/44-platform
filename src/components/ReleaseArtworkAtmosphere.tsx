@@ -1,6 +1,5 @@
 'use client';
 
-import { getImageProps } from 'next/image';
 import { isOptimizablePublicArtwork } from '@/lib/publicArtwork';
 
 /**
@@ -11,15 +10,18 @@ import { isOptimizablePublicArtwork } from '@/lib/publicArtwork';
 export function ReleaseArtworkAtmosphere({ artworkUrl }: { artworkUrl: string | null | undefined }) {
   if (!artworkUrl) return null;
 
-  const image = isOptimizablePublicArtwork(artworkUrl)
-    ? getImageProps({ src: artworkUrl, alt: '', width: 320, height: 320, sizes: '320px' }).props
-    : { src: artworkUrl };
-
   return (
     <div className="release-artwork-atmosphere" aria-hidden="true">
       <div className="release-artwork-atmosphere-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...image} alt="" loading="eager" decoding="async" fetchPriority="low" />
+        <img
+          src={artworkUrl}
+          alt=""
+          loading="eager"
+          decoding="async"
+          fetchPriority="low"
+          crossOrigin={isOptimizablePublicArtwork(artworkUrl) ? 'anonymous' : undefined}
+        />
       </div>
       <div className="release-artwork-status-veil" />
     </div>

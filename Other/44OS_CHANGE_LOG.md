@@ -21,6 +21,16 @@ remain a separately approved summary of shipped work.
   identity-matched at `https://app.44os.com`. Strict typecheck, production build,
   and production smoke tests passed.
 
+## 2026-12-10 — Bypass hosted artwork optimizer quota
+
+- Public Supabase artwork now loads directly for catalog cards, release
+  atmospheres, Radio, and the music player. This prevents valid artwork from
+  disappearing when Vercel returns `402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED`.
+  Direct artwork retains anonymous CORS for artwork-derived color sampling.
+- Local mobile verification of the ADDICTION release showed the artwork-derived
+  background and cover rendering correctly. Strict typecheck, targeted ESLint,
+  and production build passed; deployment remains pending owner approval.
+
 ## 2026-12-08 — Search, loading performance, and complete creator coverage
 
 - Web source 896f3af4 was pushed to the production branch with the owner's

@@ -1,6 +1,6 @@
 # 44OS MILESTONES
 
-Updated: 2026-12-09. Owner: 44OS product owner.
+Updated: 2026-12-10. Owner: 44OS product owner.
 
 Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
 for completed significant work.
@@ -61,6 +61,15 @@ native iOS app. Goal: consistent UI, functionality, and user outcomes across bot
   direct Supabase images, and cached hero images are sampled after hydration.
 - [x] Deployed and identity-matched source
   `f2e49f8d76b7bbf5069dc87de6a10bc09c881e63` on `https://app.44os.com`.
+
+#### 2026-12-10 — Artwork optimizer fallback
+
+- [x] Source-confirmed and locally verified on mobile web. Public Supabase
+  artwork bypasses Vercel's quota-limited optimizer for cards, release
+  atmospheres, Radio, and the music player. The affected ADDICTION release
+  rendered its artwork-derived background locally; the hosted optimizer returned
+  `402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for the same valid image.
+- [ ] Owner-approved production deployment and phone verification remain open.
 
 #### 2026-12-08 — Library and navigation quality pass
 

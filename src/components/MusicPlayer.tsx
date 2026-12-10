@@ -1228,7 +1228,7 @@ export function MusicPlayerBar() {
               <>
                 <div
                   className="music-player-artwork-background"
-                  style={{ backgroundImage: artworkBackdrop(currentTrack.artworkUrl, 400) }}
+                  style={{ backgroundImage: artworkBackdrop(currentTrack.artworkUrl) }}
                   aria-hidden="true"
                 />
                 <div className="music-player-artwork-veil" aria-hidden="true" />
