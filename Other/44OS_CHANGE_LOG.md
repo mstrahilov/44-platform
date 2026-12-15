@@ -20,8 +20,11 @@ remain a separately approved summary of shipped work.
   migration without native source changes.
 - Supabase's project-wide Storage limit is still authoritative and must be at
   least 500 MiB for the migration to take effect.
-- Release status: local checks passed; owner-approved production migration and
-  GitHub/Vercel deployment are in progress.
+- Release status: local checks passed; commit `85a964c8` is pushed to GitHub for
+  the connected Vercel deployment, and the linked Supabase project has applied
+  `20261205220000_signup_profile_currency.sql`,
+  `20261208010000_physically_delete_creator_events.sql`, and
+  `20261215010000_raise_uploads_audio_limit.sql`.
 
 ## 2026-12-10 — Admin social-media capture view
 

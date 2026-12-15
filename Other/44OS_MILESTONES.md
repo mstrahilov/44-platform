@@ -141,8 +141,11 @@ acceptance or a verified App Store release.
   private audio-pipeline and API validation limit. Authenticated creator access
   and supported audio extension/MIME validation remain unchanged.
 - [x] Local diff, typecheck, lint, hardening contract, and production build
-  checks passed; owner approved the production migration/deployment. iOS source
-  is unchanged because it already uses the shared resumable `uploads` bucket.
+  checks passed; owner approved the production migration/deployment. Commit
+  `85a964c8` is pushed to GitHub and migrations through
+  `20261215010000_raise_uploads_audio_limit.sql` are applied to the linked
+  Supabase project. iOS source is unchanged because it already uses the shared
+  resumable `uploads` bucket.
 
 - [x] **Web Studio baseline:** shared upload/replace controls, filename/empty-state
   fields, separate Uploads sections, and related-release rows recorded in
