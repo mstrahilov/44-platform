@@ -131,6 +131,19 @@ native iOS app. Goal: consistent UI, functionality, and user outcomes across bot
 These checkmarks describe the recorded implementation work, not final cross-platform
 acceptance or a verified App Store release.
 
+#### 2026-12-15 — Remove app-specific audio upload ceilings
+
+- [x] Source-confirmed: the public Studio path used the `uploads` bucket's 50 MiB
+  bucket limit, while the optional private audio pipeline separately rejected
+  sources above 500 MiB. Both web and native clients already use resumable
+  transfers for larger files.
+- [x] Raised the public `uploads` bucket to 500 MiB, matching the existing
+  private audio-pipeline and API validation limit. Authenticated creator access
+  and supported audio extension/MIME validation remain unchanged.
+- [x] Local diff, typecheck, lint, hardening contract, and production build
+  checks passed; owner approved the production migration/deployment. iOS source
+  is unchanged because it already uses the shared resumable `uploads` bucket.
+
 - [x] **Web Studio baseline:** shared upload/replace controls, filename/empty-state
   fields, separate Uploads sections, and related-release rows recorded in
   `cda561e9`. Final page acceptance remains below.

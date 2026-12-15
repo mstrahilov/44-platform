@@ -10,6 +10,19 @@ Use **Source-confirmed**, **User-accepted**, **Locally verified**, and
 entry here; unresolved verification stays in Milestones. Public release notes
 remain a separately approved summary of shipped work.
 
+## 2026-12-15 — Remove application-specific audio upload ceilings
+
+- Raised the normal web/iOS `uploads` bucket from 50 MiB to 500 MiB, matching
+  the existing API/private-pipeline limit that blocks tracks above 500 MiB.
+  Supported
+  audio extensions/MIME types and authenticated creator authorization remain
+  unchanged. The shared iOS resumable uploader benefits from the same Storage
+  migration without native source changes.
+- Supabase's project-wide Storage limit is still authoritative and must be at
+  least 500 MiB for the migration to take effect.
+- Release status: local checks passed; owner-approved production migration and
+  GitHub/Vercel deployment are in progress.
+
 ## 2026-12-10 — Admin social-media capture view
 
 - Added an admin-only Social Media resource and release picker. Selecting a
