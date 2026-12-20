@@ -45,6 +45,9 @@ iOS change or accepted difference, owner decision, and verification evidence.
   destinations). The native feature tree contains 126 Swift files. This is an
   inventory baseline only; route-by-route behavior and parity remain to be
   audited below.
+- [x] Native syntax baseline: `bash scripts/swift_syntax_check.sh` passed with
+  200 Swift files checked. This is build-health evidence only; it does not
+  substitute for unit, UI, or device acceptance.
 - [ ] **Phase 0 — Inventory:** enumerate every web route, iOS destination, shared
   journey, toolbar/menu, modal/sheet, and role-gated surface; identify missing
   or unreachable counterparts.
