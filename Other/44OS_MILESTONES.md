@@ -1,6 +1,6 @@
 # 44OS MILESTONES
 
-Updated: 2026-12-19. Owner: 44OS product owner.
+Updated: 2026-12-20. Owner: 44OS product owner.
 
 Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
 for completed significant work.
@@ -184,6 +184,67 @@ workspace.
   60pt toolbar contract. Application CSS was regenerated and strict typecheck
   plus whitespace checks passed; no simulator refresh or production deployment
   was performed.
+- [x] **Phase 2 implementation — equalize mobile toolbar vertical rails — 2026-12-20:**
+  increased the responsive mobile toolbar content band from 60px to 76px so
+  its 44px controls have a symmetric 16px top and bottom rail, while retaining
+  the 16px left and right page inset. Mobile `.app-main` now owns the page
+  scroll, so the toolbar remains in normal flow and scrolls away with the
+  content; users return to the top to see it again. Store and Library item
+  pages use the same behavior while retaining transparent toolbar surfaces.
+  CSS regeneration, strict web typecheck, whitespace checks, and localhost
+  mobile geometry verification passed. No production deployment was performed.
+- [x] **Phase 2 implementation — remove Community opening gap — 2026-12-20:**
+  removed the responsive Community page's additional 24px grid gap after the
+  in-flow mobile toolbar. The first post surface now begins immediately after
+  the toolbar's 16px bottom rail; the toolbar controls and post-card insets are
+  unchanged. CSS regeneration, strict web typecheck, whitespace checks, and
+  localhost mobile geometry verification passed. No production deployment was
+  performed.
+- [x] **Phase 2 implementation — align item artwork side inset — 2026-12-20:**
+  expanded responsive Store/Library item artwork to use a 16px viewport inset
+  on both sides, including book and physical-item artwork, while preserving the
+  existing vertical gaps. CSS regeneration, strict web typecheck, whitespace
+  checks, and localhost geometry verification passed. No production deployment
+  was performed.
+- [x] **Phase 2 implementation — normalize no-link tracklist spacing — 2026-12-20:**
+  removed the duplicate mobile tracklist section inset when Store/Library item
+  pages have no external platform links, leaving a 32px metadata-to-first-track
+  rhythm while preserving the action-aware spacing for linked items. CSS
+  regeneration, strict web typecheck, whitespace checks, and localhost geometry
+  verification passed. No production deployment was performed.
+- [x] **Phase 2 implementation — refine item artwork inset — 2026-12-20:**
+  set responsive Store/Library artwork to 32px horizontal insets and restored a
+  16px toolbar-to-artwork top rail while preserving the artwork-to-title and
+  lower content spacing. CSS regeneration, strict web typecheck, whitespace
+  checks, and localhost geometry verification passed. No production deployment
+  was performed.
+- [x] **Phase 2 implementation — flatten playing track rows — 2026-12-20:**
+  removed the paper-like background from active/playing rows in the shared
+  release and playlist track-list component while preserving active title and
+  control feedback. CSS regeneration, strict web typecheck, whitespace checks,
+  and localhost geometry verification passed. No production deployment was
+  performed.
+- [x] **Phase 2 implementation — add playing-track equalizer — 2026-12-20:**
+  replaced the playing track number with the shared animated equalizer inside
+  the existing leading number column; paused rows retain their number and
+  reduced-motion users receive a static state. CSS regeneration, strict web
+  typecheck, whitespace checks, and localhost geometry verification passed. No
+  production deployment was performed.
+- [x] **Phase 2 implementation — align playing-track equalizer — 2026-12-20:**
+  right-aligned the equalizer within the existing track-number column so it
+  shares the numeric column's visual edge. CSS regeneration, strict web
+  typecheck, whitespace checks, and localhost geometry verification passed. No
+  production deployment was performed.
+- [x] **Phase 2 implementation — center track-number column anchors — 2026-12-20:**
+  centered single- and double-digit track numbers and the playing equalizer in
+  the shared leading column. CSS regeneration, strict web typecheck, whitespace
+  checks, and localhost geometry verification passed. No production deployment
+  was performed.
+- [x] **Phase 2 implementation — keep mobile track numbers centered — 2026-12-20:**
+  removed the later mobile right-alignment override so the shared `2ch` track
+  column remains centered for both single- and double-digit labels. CSS
+  regeneration, strict web typecheck, whitespace checks, and localhost geometry
+  verification passed. No production deployment was performed.
 - [x] **Phase 2 implementation — remove Community category rail and new-post tags — 2026-12-19:**
   removed the Updates/Questions/Showcase/Collaboration category rail from
   responsive web and native iOS Community, and removed the Post Tag picker
@@ -347,8 +408,11 @@ workspace.
   Studio-style artwork list showing release title and creator; tapping the
   composer field opens a full-screen picker with the same search affordance,
   locks page scrolling, and keeps its list as the only scrollable region.
-  Source checks pass; owner visual acceptance remains
-  open. No deployment is implied by this source update.
+  The shared panel-material audit is now recorded in System: web composer
+  editor and controls use the Community hairline token, and the web attached
+  image preview is borderless; native source already uses the matching hairline
+  recipe. Source checks pass; owner visual acceptance remains open. No
+  deployment is implied by this source update.
 - [ ] **Phase 4 source findings — Release/item detail:** both mobile surfaces
   render artwork atmosphere, title/creator (creator link), type/year metadata,
   track playback, release videos, related releases, community posts, share,
@@ -2619,6 +2683,29 @@ The following selector-level inventory expands the compact role summary above. I
 
 </details>
 
+#### 2026-12-20 — Mobile web UI material audit
+
+**Source-confirmed:** completed the source-only A–Z inventory requested for
+mobile web borders, corner radii, panel/input/button materials, shadows, and
+responsive overrides across the consumer shell, Home, Community, thread/item/
+profile, Library, Store, Account, notifications, inbox, settings, and Studio.
+The detailed evidence, selector references, token values, census, exclusions,
+and deferred standardization proposal are in
+[44OS_MOBILE_WEB_UI_AUDIT.md](44OS_MOBILE_WEB_UI_AUDIT.md). No product code or
+generated CSS changed; no runtime acceptance, merge, or deployment was claimed.
+
+#### 2026-12-20 — Apply approved mobile-web neutral border pass
+
+**Source-confirmed:** applied the owner-approved border normalization to the
+web styles: neutral panel, hairline, glass, paper, legacy input, canonical
+input, button-hover, desktop control-surface, and desktop divider tokens now
+use the 14% resting value in both themes; neutral focus borders use 18%. The
+ordinary input focus ring was removed so focus is communicated by one border
+and the existing background-opacity change. Semantic accent/danger/success/
+disabled borders and intentionally borderless wrappers remain unchanged. The
+rollback values are preserved in the audit document. Runtime review is still
+pending; no merge or deployment was performed.
+
 ## Earlier change-log research
 
 Open follow-ups, audit observations, editorial suggestions, and documentation gaps moved from the earlier log. These are historical candidates; current assigned work is above. The suggested public summary is not approved release copy.
@@ -2979,6 +3066,7 @@ Statuses refer to this operating snapshot and are not claims that code work has 
 
 - [ ] **Signup Terms, web and iOS 1.1.** December 5 policy revision and archived prior Terms, shared signup configuration, versioned opt-in, and atomic receipt are in the working copies. Locally verified on 2026-12-05: web build and legal routes, 20 rollback-only database assertions, 10 native auth unit tests, and the signup checkbox UI smoke on iPhone 17 simulator (iOS 26.5). Ship web signup with legacy Auth compatibility until 1.1 is available. Before production, confirm legal review, verify the release configuration and dated Terms URL in staging, and record the deployment and migration. The web Support article includes the signup route for older iOS. Leave existing-user email and re-acceptance out of this release.
 - [ ] Implement only the accepted 1.1 delta in the iOS repository, preserving existing uncommitted work and following its contributor instructions.
+- [ ] **Community New Post composer image parity.** Web and iOS now use the same embedded-image composer geometry: ambient shell surface, 22px outer radius, 11px image radius/inset, 12px image-to-caption gap, natural image aspect ratio, and compact 120px caption when an image is attached. Source-confirmed and locally verified on 2026-12-20; authenticated Xcode acceptance remains with the owner.
 - [ ] Work through navigation/toolbars, artwork/item details, shared track lists and playlists, Community, profiles, notifications, Library, and Radio using the source map as a starting point.
 - [ ] Review the web Add to Playlist full-screen paper picker on mobile and desktop: verify the shared Studio-style rows, Library plus artwork for Create New Playlist, Your Playlists section, playlist artwork and single-line titles with track counts, selection, and create-name-then-add flow across shared entry points. Source: `src/components/PlaylistPicker.tsx`, `src/components/ui44/Spacing.tsx`, `src/lib/domain/playlists.ts`, and `src/styles/44-ui/canonical-system.css`. Type-check passed on 2026-11-19; visual and interaction acceptance remains pending.
 - [ ] Verify the Radio toolbar on web and iOS: icon-only Add to Playlist at left opens the existing picker for the synchronized station track, and standalone Share is at right. Check signed-out/no-track disabled states and that the target remains the displayed Radio track if another on-demand track is active. Source references: `src/app/radio/page.tsx`, `src/components/Topbar.tsx`, `44OS/Features/Radio/RadioView.swift`. Local iOS build/install passed on 2026-11-19; visual and interaction acceptance remains pending.
@@ -2987,6 +3075,34 @@ Statuses refer to this operating snapshot and are not claims that code work has 
 - [ ] Keep iOS-specific navigation, Liquid Glass/materials, native controls, Dynamic Type, system menus, and permission prompts native when behavior and outcomes still match the shared contract.
 - [ ] For each mismatch, create linked web/iOS work where both platforms change. Do not introduce new product scope during catch-up without recording and approving it separately.
 - [ ] Update the System and this Plan when accepted contracts or evidence change.
+
+##### Radius test preview — 2026-12-20
+
+- [x] Added the preview-only `/ui-test` route to compare the observed mobile-web radius families with the proposed consolidated ladder.
+- [x] The page renders current and proposed specimens with the active 14% neutral border and Glass material, lists known usages, and shows the explicit consolidation decisions.
+- [x] Route-level typecheck, targeted ESLint, `git diff --check`, and browser verification passed; no production behavior or token values are changed by the preview page.
+- [x] Applied the owner-approved mobile-web radius hierarchy to the CSS bridge: 11px artwork/media, 12px nested fields, 14px compact surfaces, 16px system surfaces, 22px content/social surfaces, 999px pills, and 50px circles.
+- [x] Matched the New Post toolbar-to-editor opening gap to the Community toolbar-to-first-post gap at 24px; CSS regeneration, strict typecheck, targeted lint, whitespace checks, and live mobile measurements passed.
+- [x] Normalized the New Post composer’s unfocused and focused textarea states to the same 22px content radius; image-attached caption text remains transparent inside the 22px outer surface.
+- [x] Extended the 11px artwork family to Admin Featured Release preview/history, Admin release detail, and Social Media capture; Admin user rows now use 16px outer padding while avatars remain circular. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Applied the mobile 16px inset cohesion pass to profile posts, Item Community empty states, detail-section rails, Admin editor/metadata interiors, Social Media capture sides, New Post image-preview spacing, Inbox conversation wrappers, and the playlist picker shell. The conversation route keeps its 16px fixed page rail without a duplicate inner horizontal inset. Full-bleed routes and compact control internals remain deliberate exceptions. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Increased mobile Item Community empty-state vertical padding to 32px while retaining the 16px side rail, and aligned shared track-row numbers to the leading edge with a 16px number-to-copy gap. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Sized the mobile track-number column to the active font’s `2ch` two-digit width, right-aligned the numeral, and kept the title/artist copy 16px afterward. The narrow-screen page rail is consistently 16px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Unified Store/Library item-page cover and Radio hero artwork to the shared 11px artwork radius across responsive surfaces. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Split the artwork radius bridge into panel-direct, nested-panel, and floating-artwork families. All three remain 11px initially so the change is structural and visually non-breaking; each family can now be tuned independently. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Split published Community post image attachments into a fourth, independently tunable artwork family while keeping the current 11px value. The New Post composer preview remains panel-direct. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Applied the first independent artwork-family tuning pass: floating artwork and published Community post image attachments use 16px, nested-panel artwork uses 8px, and panel-direct artwork remains 11px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Applied the second artwork-family tuning pass for review: floating artwork and Community post image attachments use 18px, nested-panel artwork uses 4px, and panel-direct artwork uses 8px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Adjusted nested-panel artwork to 6px for review; floating artwork and Community post attachments remain 18px, and panel-direct artwork remains 8px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Settled nested-panel artwork at 8px, matching panel-direct artwork; floating artwork and Community post attachments remain 18px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Aligned the mobile Radio hero to item-page geometry: removed the visible Now Playing eyebrow, added the 16px toolbar-to-artwork rail and 32px side inset, restored 32px artwork-to-title, 4px title-to-artist, and 16px artist-to-play spacing, and reduced the play control to 56px. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Increased the Radio artist-to-play control spacing to 32px to match the major breathing rhythm. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Reduced the mobile Radio play control to 48px while retaining its 24px play glyph. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Enlarged the Radio triangle glyph to 32px inside the 48px play control. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Restored the Radio triangle glyph to 24px inside the 48px play control after review. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
+- [x] Applied the item-page vertical rhythm pass across Store and Library detail sections: 32px between major sections, 16px from section headings to content, 16px media-to-caption spacing, and 4px title-to-artist spacing. Regenerated application CSS, strict typecheck, playlist/mobile-safe-area contracts, and live localhost measurements passed; owner visual acceptance remains open.
+- [x] Added one-track-ahead buffering to the shared web `MusicPlayerProvider` for standard queues used by Store/Library item pages, Home/Discover, and playlists. A second hidden audio element warms only the immediate next track and is adopted on automatic advance; Radio remains unchanged. Source-confirmed and contract/type checks passed on 2026-12-20; owner playback acceptance remains open.
+- [ ] Owner visual acceptance remains open after reviewing the updated Community, New Post, Studio, Home/Store artwork, and form surfaces.
 
 ##### M3 — Verify and prepare the iOS 1.1 release candidate
 **Status: Open**

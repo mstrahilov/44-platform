@@ -160,7 +160,7 @@ export function PlaylistPickerPage() {
     <main className={`dashboard-page playlist-picker-page${creating ? ' playlist-picker-page-creating' : ''}`}>
       {creating ? (
         <form className="playlist-create-page playlist-picker-create-page" onSubmit={create}>
-          <label className="playlist-create-art" htmlFor={inputId} style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
+          <label className={`playlist-create-art${coverUrl ? ' playlist-create-art-filled' : ''}`} htmlFor={inputId} style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
             {!coverUrl ? <ArtworkIcon className="playlist-create-art-icon" /> : null}
             <span className="sr-only">Choose playlist artwork</span>
           </label>

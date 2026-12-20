@@ -94,7 +94,9 @@ export function PlaylistTrackList({ rows, label, className = '' }: { rows: Playl
         onContextMenu={row.onContextMenu}
         onKeyDown={event => handleRowKeyDown(event, row)}
       >
-        <span className="view-track-number ui44-track-index">{row.number}</span>
+        <span className="view-track-number ui44-track-index">
+          {row.playing ? <span className="view-track-icon view-track-icon-equalizer view-track-icon-equalizer-playing" aria-hidden="true" /> : row.number}
+        </span>
         <span className="playlist-track-copy ui44-track-copy">
           <Ui44OverflowTrackTitle title={row.title} active={Boolean(row.active && row.playing)} className="ui44-track-title" />
           {row.artist ? <small className="ui44-track-subtitle">{row.artistHref ? <Link href={row.artistHref} onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{row.artist}</Link> : row.artist}</small> : null}

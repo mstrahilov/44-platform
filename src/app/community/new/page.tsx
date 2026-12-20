@@ -183,37 +183,44 @@ function NewCommunityThreadContent() {
 
           <input id={imageInputId} className="ui44-file-input-hidden" type="file" accept="image/*" onChange={handleImageChange} disabled={imageUploading || saving} />
           {imageError ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{imageError}</div> : null}
-          <textarea
-            id="community-new-body"
-            className="ui44-input ui44-textarea ui44-input-bare"
-            value={body}
-            onChange={event => setBody(event.target.value)}
-            placeholder="What&apos;s on your mind?"
-            rows={6}
-            autoFocus
-            disabled={saving}
-          />
+          <div className={`community-new-composer-editor${imageUrl ? ' has-image' : ''}`}>
+            {imageUrl ? (
+              <div className="community-v11-composer-image-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imageUrl} alt={imageName ? `Attached image: ${imageName}` : 'Attached image'} />
+                <button
+                  type="button"
+                  aria-label="Remove attached image"
+                  onClick={() => { setImageUrl(''); setImageName(''); }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
+            ) : null}
+            <textarea
+              id="community-new-body"
+              className="ui44-input ui44-textarea ui44-input-bare"
+              value={body}
+              onChange={event => setBody(event.target.value)}
+              placeholder="What&apos;s on your mind?"
+              rows={6}
+              autoFocus
+              disabled={saving}
+            />
+          </div>
 
-          <div className={`community-attach-image-field${imageUrl ? ' is-attached' : ''}`}>
-            <label className="community-attach-image-control" htmlFor={imageInputId}>
-              {imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="" />
-              ) : (
+          {!imageUrl ? (
+            <div className="community-attach-image-field">
+              <label className="community-attach-image-control" htmlFor={imageInputId}>
                 <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <circle cx="8" cy="10" r="1.4" />
                   <path d="m5.5 17 4.2-4.2 3.2 3.1 2.2-2.2 3.4 3.3" />
                 </svg>
-              )}
-              <span>{imageUploading ? 'Uploading Image...' : imageName || 'Attach Image'}</span>
-            </label>
-            {imageUrl ? (
-              <button type="button" className="community-attach-image-clear" aria-label="Remove attached image" onClick={() => { setImageUrl(''); setImageName(''); }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-              </button>
-            ) : null}
-          </div>
+                <span>{imageUploading ? 'Uploading Image...' : 'Attach Image'}</span>
+              </label>
+            </div>
+          ) : null}
 
           <CommunityMentionSelect
             items={items ?? []}

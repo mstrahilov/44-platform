@@ -18,9 +18,7 @@ body.theme-light {
   --44ui-menu-inset: 6px;
   --44ui-material-paper: #ffffff;
   --44ui-material-glass: rgba(255, 255, 255, 0.26);
-  /* Light surfaces need a deliberate hairline: 10% disappears against the
-     warm canvas once a glass surface is involved. */
-  --44ui-panel-border: rgba(0, 0, 0, 0.16);
+  --44ui-panel-border: rgba(0, 0, 0, 0.14);
   --44ui-interactive-hover: rgba(21, 21, 21, 0.08);
 }
 
@@ -39,9 +37,10 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-comp
 body:is(.theme-dark, .theme-light)
   .community-new-page-layer
   .community-new-composer
-  > textarea.ui44-input.ui44-input-bare:is(:focus, :focus-visible) {
-  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent) !important;
-  border-radius: 16px !important;
+  .community-new-composer-editor:not(.has-image)
+  > textarea.ui44-input.ui44-input-bare {
+  border: 1px solid var(--44ui-panel-border) !important;
+  border-radius: var(--44ui-radius-content) !important;
   outline: 0 !important;
   background: var(--44ui-input-background) !important;
   box-shadow: none !important;
@@ -793,8 +792,8 @@ body:is(.theme-dark, .theme-light) .playlist-picker .playlist-picker-row.ui44-li
 }
 
 @media (max-width: 768px) {
-  .playlist-picker-heading { padding-right: 20px; padding-left: 20px; }
-  .playlist-picker-content { padding: 32px 24px calc(24px + env(safe-area-inset-bottom)); }
+  .playlist-picker-heading { padding-right: 16px; padding-left: 16px; }
+  .playlist-picker-content { padding: 32px 16px calc(24px + env(safe-area-inset-bottom)); }
   .playlist-create-dialog-backdrop { padding: 18px; }
   .playlist-create-dialog { padding: 26px 20px 20px; }
 }
@@ -824,8 +823,8 @@ body.theme-light {
   --44ui-input-background: rgba(21, 21, 21, 0.04);
   --44ui-input-background-hover: var(--44ui-interactive-hover);
   --44ui-input-background-focus: rgba(21, 21, 21, 0.12);
-  --44ui-input-border: rgba(0, 0, 0, 0.16);
-  --44ui-input-border-focus: rgba(0, 0, 0, 0.24);
+  --44ui-input-border: rgba(0, 0, 0, 0.14);
+  --44ui-input-border-focus: rgba(0, 0, 0, 0.18);
   --44ui-input-text: #151515;
   --44ui-input-placeholder: rgba(0, 0, 0, 0.42);
 }
@@ -835,7 +834,7 @@ body.theme-dark {
   --44ui-input-background-hover: var(--44ui-interactive-hover);
   --44ui-input-background-focus: rgba(255, 255, 255, 0.16);
   --44ui-input-border: rgba(255, 255, 255, 0.14);
-  --44ui-input-border-focus: rgba(255, 255, 255, 0.24);
+  --44ui-input-border-focus: rgba(255, 255, 255, 0.18);
   --44ui-input-text: #f4f3ee;
   --44ui-input-placeholder: rgba(255, 255, 255, 0.38);
 }
@@ -849,15 +848,14 @@ body.theme-dark {
   padding: 0 16px;
   border: 1px solid var(--44ui-input-border);
   border-radius: 16px;
-  outline: 1px solid transparent;
-  outline-offset: 2px;
+  outline: 0;
   background-color: var(--44ui-input-background);
   box-shadow: none;
   color: var(--44ui-input-text);
   font-family: var(--os-font-app);
   font-size: 16px;
   line-height: 1.2;
-  transition: background-color 140ms ease, border-color 140ms ease, outline-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .ui44-input::placeholder {
@@ -873,8 +871,7 @@ body.theme-dark {
 
 .ui44-input:focus,
 .ui44-input:focus-visible {
-  border-color: var(--44ui-input-border);
-  outline-color: var(--44ui-input-border-focus);
+  border-color: var(--44ui-input-border-focus);
   background-color: var(--44ui-input-background-focus);
 }
 
@@ -2001,10 +1998,22 @@ body.theme-light {
   --44ui-row-y: 20px;
   --44ui-target: 44px;
   --44ui-avatar-inline: 34px;
+  /* Artwork is split by layout context so each family can be tuned without
+     changing unrelated media. They intentionally share 11px for now. */
+  --44ui-radius-artwork-panel: 8px;
+  --44ui-radius-artwork-nested: 8px;
+  --44ui-radius-artwork-community: 18px;
+  --44ui-radius-artwork-floating: 18px;
+  --44ui-radius-artwork: var(--44ui-radius-artwork-floating);
+  --44ui-radius-compact: 14px;
+  --44ui-radius-system: 16px;
+  --44ui-radius-content: 22px;
+  --44ui-radius-circle: 50px;
+  --44ui-radius-field: 16px;
   --44ui-radius-paper: 24px;
   --44ui-menu-item-radius: 17px;
   --44ui-radius-glass: 24px;
-  --44ui-radius-input: 16px;
+  --44ui-radius-input: var(--44ui-radius-field);
   /* Two-state elevation system: Glass is always flat. Paper, transient menus,
      and catalog/media cards share the former Floating shadow. */
   --44ui-elevation-flat: none;
@@ -3183,7 +3192,7 @@ body:is(.theme-dark, .theme-light) .community-mention-picker-trigger {
   grid-template-columns: 20px minmax(0, 1fr) 20px;
   gap: 10px;
   padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent);
+  border: 1px solid var(--44ui-panel-border);
   border-radius: 14px;
   background: color-mix(in srgb, var(--os-color-ink) 9%, transparent);
   color: var(--os-color-ink-secondary);
@@ -3588,7 +3597,7 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-comp
   max-height: none;
   margin: 0 auto;
   padding: 16px 16px calc(32px + var(--os-safe-area-bottom));
-  padding-top: 16px !important;
+  padding-top: 24px !important;
   overflow: visible;
   border: 0 !important;
   border-radius: 0;
@@ -3599,7 +3608,20 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-comp
   -webkit-backdrop-filter: none;
 }
 
-body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer > textarea {
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer-editor {
+  display: grid;
+  min-width: 0;
+  border-radius: var(--44ui-radius-content) !important;
+}
+
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer-editor.has-image {
+  overflow: hidden;
+  border: 1px solid var(--44ui-panel-border);
+  border-radius: 22px;
+  background: var(--44ui-input-background);
+}
+
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer-editor > textarea {
   display: block;
   width: 100%;
   min-height: 240px;
@@ -3608,15 +3630,23 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-comp
   box-sizing: border-box;
   padding: 16px;
   resize: none;
-  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent);
-  border-radius: 16px;
+  border: 1px solid var(--44ui-panel-border);
+  border-radius: 22px;
   background: var(--44ui-input-background);
   color: var(--os-color-ink);
   box-shadow: none;
   font: 400 17px/24px var(--44ui-font-app);
 }
 
-body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer > textarea::placeholder {
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer-editor.has-image > textarea {
+  min-height: 120px;
+  height: 120px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-new-composer-editor > textarea::placeholder {
   color: var(--os-color-ink-secondary);
   opacity: 1;
 }
@@ -3632,7 +3662,7 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-attach-i
   grid-template-columns: minmax(0, 1fr) 20px;
   margin-top: 0;
   padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent);
+  border: 1px solid var(--44ui-panel-border);
   border-radius: 14px;
   background: color-mix(in srgb, var(--os-color-ink) 9%, transparent);
   color: var(--os-color-ink-secondary);
@@ -3737,7 +3767,8 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-comp
 body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-composer-image-preview {
   position: relative;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent);
+  margin: 16px 16px 12px;
+  border: 0 !important;
   border-radius: 16px;
   background: var(--44ui-input-background);
 }
@@ -3745,7 +3776,8 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-comp
 body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-composer-image-preview img {
   display: block;
   width: 100%;
-  max-height: 280px;
+  height: auto;
+  max-height: none;
   object-fit: contain;
 }
 
@@ -3753,14 +3785,28 @@ body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-comp
   position: absolute;
   top: 10px;
   right: 10px;
+  display: grid;
   width: 32px;
   height: 32px;
+  place-items: center;
   border: 0;
   border-radius: 50%;
   background: color-mix(in srgb, #000 58%, transparent);
   color: #fff;
-  font: 400 24px/28px var(--44ui-font-app);
   cursor: pointer;
+}
+
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-composer-image-preview button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-composer-image-preview button:hover {
+  background: color-mix(in srgb, #000 72%, transparent);
 }
 
 body:is(.theme-dark, .theme-light) .community-new-page-layer .community-v11-composer-upload-status {
@@ -3849,7 +3895,7 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
     column-gap: 10px;
     row-gap: 10px;
     min-height: 0 !important;
-    padding: 18px 16px 16px !important;
+    padding: 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -3989,7 +4035,7 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
     column-gap: 10px;
     row-gap: 10px;
     min-height: 0 !important;
-    padding: 18px 16px 16px !important;
+    padding: 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -4046,7 +4092,7 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-feed-panel.ui44-panel > .social-feed-post > .social-row.community-post-card {
     min-height: 0 !important;
-    padding: 18px 16px 16px !important;
+    padding: 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -4137,7 +4183,7 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
 
   body:is(.theme-dark, .theme-light) .community-app-page .social-feed-panel.ui44-panel > .social-feed-post > .social-row.community-post-card {
     min-height: 0;
-    padding: 18px 16px 16px !important;
+    padding: 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -4214,7 +4260,7 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
 
   body:is(.theme-dark, .theme-light) .community-app-page .social-feed-panel .social-feed-post > .social-row.community-post-card {
     min-height: 0;
-    padding: 18px 16px 16px;
+    padding: 16px;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -5417,8 +5463,7 @@ body:is(.theme-dark, .theme-light) .ui44-input {
   padding: 0 16px;
   border: 1px solid var(--44ui-input-border);
   border-radius: var(--44ui-radius-input);
-  outline: 1px solid transparent;
-  outline-offset: 2px;
+  outline: 0;
   background: var(--44ui-input-background);
   box-shadow: none;
   color: var(--44ui-input-text);
@@ -5426,8 +5471,7 @@ body:is(.theme-dark, .theme-light) .ui44-input {
   letter-spacing: 0;
   transition:
     background-color 140ms ease,
-    border-color 140ms ease,
-    outline-color 140ms ease;
+    border-color 140ms ease;
 }
 
 body:is(.theme-dark, .theme-light) .ui44-input::placeholder {
@@ -5443,8 +5487,8 @@ body:is(.theme-dark, .theme-light) .ui44-input::placeholder {
 
 body:is(.theme-dark, .theme-light)
   .ui44-input:not(.ui44-input-bare):is(:focus, :focus-visible) {
-  border-color: var(--44ui-input-border);
-  outline-color: var(--44ui-input-border-focus);
+  border-color: var(--44ui-input-border-focus);
+  outline: 0;
   background: var(--44ui-input-background-focus);
   box-shadow: none !important;
 }
@@ -6143,10 +6187,33 @@ body:is(.theme-dark, .theme-light)
     .social-reply-drawer-form input,
     .social-reply-drawer-form textarea
   ):is(:focus, :focus-visible) {
-  border-color: var(--44ui-input-border);
-  outline-color: var(--44ui-input-border-focus);
+  border-color: var(--44ui-input-border-focus);
+  outline: 0;
   background: var(--44ui-input-background-focus);
   box-shadow: none;
+}
+
+/* Text-entry fields use the single neutral focus border and background state.
+   Do not add the global 2px focus-visible rectangle around these controls. */
+body:is(.theme-dark, .theme-light)
+  :is(
+    .ui44-input,
+    .os-input-field,
+    .os-input-textarea,
+    .profile-edit-input,
+    .dashboard-field > input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    .dashboard-field > select,
+    .dashboard-field > textarea,
+    .social-message-form input,
+    .social-message-form textarea,
+    .item-community-composer input,
+    .item-community-composer textarea,
+    .social-feed-composer input,
+    .social-feed-composer textarea,
+    .social-reply-drawer-form input,
+    .social-reply-drawer-form textarea
+  ):focus-visible {
+  outline: 0 !important;
 }
 
 body:is(.theme-dark, .theme-light) .os-input-textarea {
@@ -6167,8 +6234,8 @@ body:is(.theme-dark, .theme-light) .login-field .os-input-field {
 }
 
 body:is(.theme-dark, .theme-light) .login-field .os-input-field:is(:focus, :focus-visible) {
-  border-color: var(--44ui-input-border);
-  outline-color: var(--44ui-input-border-focus);
+  border-color: var(--44ui-input-border-focus);
+  outline: 0;
   background: var(--44ui-input-background-focus);
   box-shadow: none;
 }
@@ -6258,14 +6325,14 @@ body:is(.theme-dark, .theme-light)
 
 @media (min-width: 769px) {
   body.theme-light {
-    --os-control-surface-border: rgba(21, 21, 21, 0.16);
+    --os-control-surface-border: rgba(21, 21, 21, 0.14);
     --os-border-divider: rgba(21, 21, 21, 0.14);
     --os-elevation-panel: var(--44ui-elevation-flat);
   }
 
   body.theme-dark {
     --os-control-surface-border: rgba(255, 255, 255, 0.14);
-    --os-border-divider: rgba(255, 255, 255, 0.12);
+    --os-border-divider: rgba(255, 255, 255, 0.14);
     --os-elevation-panel: var(--44ui-elevation-flat);
   }
 
@@ -6437,17 +6504,18 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
   :root,
   body.theme-light,
   body.theme-dark {
-    --44ui-page-inset: 18px;
+    --44ui-page-inset: 16px;
     --44ui-section-gap: 28px;
     --44ui-header-content-gap: 16px;
     --44ui-panel-inset: 16px;
     --44ui-panel-content-gap: 16px;
     --44ui-row-x: 16px;
     --44ui-row-y: 16px;
-    --44ui-radius-paper: 16px;
+    --44ui-radius-paper: var(--44ui-radius-system);
     --44ui-menu-item-radius: 12px;
-    --44ui-radius-glass: 16px;
-    --44ui-radius-input: 12px;
+    --44ui-radius-glass: var(--44ui-radius-system);
+    --44ui-radius-field: 12px;
+    --44ui-radius-input: var(--44ui-radius-field);
     /* Mobile semantic scale follows the iOS default Dynamic Type baseline.
        CSS line boxes approximate SwiftUI's native leading at Large size. */
     --44ui-type-page-title-size: 28px;
@@ -7013,7 +7081,7 @@ body:is(.theme-dark, .theme-light)
   :root,
   body.theme-light,
   body.theme-dark {
-    --44ui-page-inset: 14px;
+    --44ui-page-inset: 16px;
   }
 }
 
@@ -12241,7 +12309,10 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
   }
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page {
-    gap: 24px !important;
+    /* The toolbar already supplies its 16px bottom rail. Start the first
+       Community surface immediately after that toolbar instead of adding a
+       second vertical opening gap. */
+    gap: 0 !important;
   }
 
   body:is(.theme-dark, .theme-light) main.app-page:has(> .library-opening) {
@@ -12419,6 +12490,15 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-r
   background: color-mix(in srgb, var(--os-color-ink) 8%, var(--os-color-canvas));
 }
 
+/* Playback state is communicated by the active title/control, not a solid
+   paper-like row. Keep hover and focus feedback above, but leave the playing
+   track on the ambient surface. */
+body:is(.theme-dark, .theme-light)
+  .playlist-shared-track-list
+  .playlist-track-row:is(.ui44-track-row-selected, .view-track-row-selected, [aria-pressed="true"]) {
+  background: transparent !important;
+}
+
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-copy {
   display: grid;
   align-content: center;
@@ -12455,6 +12535,12 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subti
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .view-track-number {
   color: var(--os-color-ink-secondary);
   text-align: center;
+}
+
+body:is(.theme-dark, .theme-light) .playlist-shared-track-list .view-track-number > .view-track-icon-equalizer {
+  /* The equalizer is block-level, so text-align cannot position it like a
+     numeral. Center it explicitly inside the shared leading column. */
+  margin-inline: auto;
 }
 
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .view-track-more {
@@ -13009,7 +13095,7 @@ body:is(.theme-dark, .theme-light) .social-profile-page .social-profile-main:not
 
   body:is(.theme-dark, .theme-light) .social-profile-page .social-profile-posts > .social-feed-post > .social-row {
     min-height: 0;
-    padding: 18px 16px 16px !important;
+    padding: 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -13785,5 +13871,384 @@ body:is(.theme-dark, .theme-light)
     position: relative;
     z-index: 1;
     padding-left: 16px;
+  }
+}
+
+/* Approved mobile-web radius hierarchy. Keep this bridge at the end of the
+   canonical sheet so older route-specific literals resolve to the same small
+   set of semantic families without changing intentional pills/circles. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) {
+    --os-radius-panel: var(--44ui-radius-system);
+    --os-radius-menu: var(--44ui-radius-system);
+    --os-radius-control: var(--44ui-radius-field);
+    --os-radius-compact: var(--44ui-radius-compact);
+    --os-radius-media: var(--44ui-radius-artwork-floating);
+    --os-input-radius: var(--44ui-radius-field);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .ui44-panel.ui44-panel-glass,
+      .ui44-panel.ui44-panel-paper,
+      .glass-panel:not(.radio-setup-card),
+      .dashboard-form-step,
+      .dashboard-track-editor-list,
+      .dashboard-list-surface,
+      .dashboard-overview-card.glass-panel,
+      .dashboard-metric-card.glass-panel,
+      .calendar-surface,
+      .settings-list,
+      .social-inbox-list,
+      .social-message-list,
+      .social-structured-list,
+      .social-structured-metrics,
+      .search-profile-list,
+      .project-thread-surface,
+      .project-composer,
+      .project-sidebar-card,
+      .studio-feature-panel,
+      .studio-track-panel
+    ) {
+    border-radius: var(--44ui-radius-system) !important;
+  }
+
+  /* Content/media surfaces keep the larger curve so the artwork/media family
+     transitions cleanly from the card edge. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .community-app-page .social-feed-panel .social-feed-post,
+      .social-profile-page .social-profile-posts > .social-feed-post,
+      .item-community-surface.ui44-panel > .social-feed-post,
+      .community-thread-v11 .community-thread-root.ui44-panel,
+      .community-thread-v11 .community-thread-reply-list,
+      .community-new-page-layer .community-new-composer-editor
+    ) {
+    border-radius: var(--44ui-radius-content) !important;
+  }
+
+  /* Compact rows sit between a system panel and their artwork. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .social-attached-item-card,
+      .community-mention-picker-row,
+      .playlist-picker-row,
+      .studio-video-picker-row,
+      .studio-related-item-row,
+      .community-new-page-layer .community-attach-image-field,
+      .community-new-page-layer .community-v11-composer-picker
+    ) {
+    border-radius: var(--44ui-radius-compact) !important;
+  }
+
+  /* Artwork directly inside a panel: compact rows, composer panels, and
+     attached media surfaces. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .community-v11-composer-image-preview,
+      .community-attach-image-control img,
+      .playlist-picker-artwork,
+      .ui44-row-artwork,
+      .studio-item-artwork,
+      .studio-overview-artwork,
+      .studio-video-release-artwork,
+      .studio-video-release-placeholder,
+      .studio-related-item-artwork,
+      .studio-related-item-picker-artwork,
+      .admin-content-art,
+      .admin-detail-art
+    ) {
+    border-radius: var(--44ui-radius-artwork-panel) !important;
+  }
+
+  /* Published Community post image attachments are larger than nested
+     release/reference artwork, so they get an independently tunable family. */
+  body:is(.theme-dark, .theme-light) .community-post-image {
+    border-radius: var(--44ui-radius-artwork-community) !important;
+  }
+
+  /* Artwork inside a nested panel, such as a release mention card inside a
+     Community post or a picker row inside a picker surface. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .social-attached-item-art,
+      .community-mention-picker-artwork,
+      .community-mention-picker-leading-artwork,
+      .community-reference-option[data-reference-kind="item"] .community-reference-image
+    ) {
+    border-radius: var(--44ui-radius-artwork-nested) !important;
+  }
+
+  /* Floating artwork has no containing panel: detail heroes, catalog tiles,
+     Home/Library media, Studio placeholders, and Admin previews. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .view-album-cover,
+      .radio-hero .radio-hero-cover,
+      .ui44-catalog-art,
+      .product-tile-art,
+      .store-home-page .discover-feature,
+      .library-video-card-artwork,
+      .studio-visual-video-artwork,
+      .studio-artwork-surface,
+      .playlist-tile-art,
+      .playlist-catalog-art,
+      .playlist-create-art,
+      .admin-home-preview img,
+      .admin-home-preview-empty,
+      .admin-content-detail-page .view-album-cover,
+      .admin-social-capture-artwork
+    ) {
+    border-radius: var(--44ui-radius-artwork-floating) !important;
+  }
+
+/* Item and Radio heroes are artwork surfaces too; keep the shared 11px radius
+   on desktop as well as mobile so the cover treatment is system-wide. */
+body:is(.theme-dark, .theme-light)
+  :is(.view-album-cover, .radio-hero .radio-hero-cover) {
+  border-radius: var(--44ui-radius-artwork-floating) !important;
+}
+
+  /* Legacy input aliases now share the same nested-field geometry as the
+     canonical Ui44 inputs. */
+  body:is(.theme-dark, .theme-light)
+    :is(.ui44-input, .os-input-field, .os-input-textarea, .tag-select-control) {
+    border-radius: var(--44ui-radius-field) !important;
+  }
+}
+
+/* Artwork border policy: empty placeholders retain a hairline so the upload
+   target remains visible; real artwork fills its surface and stays borderless. */
+body:is(.theme-dark, .theme-light)
+  :is(
+    .studio-overview-artwork:has(> img),
+    .studio-overview-artwork-image,
+    .studio-visual-video-artwork,
+    .studio-video-picker-row > img,
+    .studio-related-item-row > img,
+    .studio-video-release-artwork,
+    .studio-artwork-surface-filled,
+    .playlist-create-art-filled,
+    .playlist-picker-artwork:has(> img),
+    .ui44-catalog-art,
+    .playlist-tile-art,
+    .playlist-catalog-art,
+    .community-post-image,
+    .community-v11-composer-image-preview
+  ) {
+  border: 0 !important;
+}
+
+/* This catalog tile is the explicit empty “create playlist” target, so it
+   keeps the placeholder hairline even though ordinary catalog media is flat. */
+body:is(.theme-dark, .theme-light) .library-playlist-create-art {
+  border: 1px solid var(--os-color-hairline) !important;
+}
+
+/* Studio and Admin release rows use the same artwork-first component. Keep
+   the 56px artwork equally inset from every edge on mobile. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .dashboard-page .studio-overview-row {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  /* Admin user rows use the same 16px outer inset as release rows. The
+     avatar remains circular; only the row geometry is being normalized. */
+  body:is(.theme-dark, .theme-light) .dashboard-page .ui44-list-row.admin-user-row {
+    padding: 16px;
+  }
+}
+
+body:is(.theme-dark, .theme-light)
+  :is(
+    .studio-related-item-artwork,
+    .studio-related-item-picker-artwork,
+    .studio-video-release-placeholder
+  ) {
+  border: 1px solid var(--os-color-hairline);
+}
+
+/* Mobile inset cohesion pass. The standard page/panel rhythm is 16px; these
+   route-scoped overrides remove the remaining legacy 18/20/24px interiors
+   while preserving full-bleed routes and compact control internals. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .item-community-empty-state,
+  body:is(.theme-dark, .theme-light) .admin-home-editor,
+  body:is(.theme-dark, .theme-light) .admin-content-metadata-rows,
+  body:is(.theme-dark, .theme-light) .admin-detail-group {
+    padding: 16px;
+  }
+
+  /* Empty Community states keep the standard 16px page rail but use a roomier
+     vertical treatment for the message and action stack. */
+  body:is(.theme-dark, .theme-light) .item-community-empty-state {
+    padding: 32px 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .admin-social-capture-page {
+    padding: 56px 16px 32px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-new-page-layer
+    .community-v11-composer-image-preview {
+    margin: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .social-inbox-conversation-route
+    .social-message-list {
+    /* The conversation route itself already supplies the 16px mobile page
+       rail. Keep only vertical list breathing room here so bubbles do not
+       receive a duplicated 32px horizontal inset. */
+    padding: 16px 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .social-inbox-conversation-route
+    .social-message-form {
+    /* The fixed route rail supplies the horizontal 16px inset. */
+    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
+  }
+
+  /* Track rows keep the established 16px outer rail and right-aligned action
+     column. The index is a true leading column, with an explicit 16px gap to
+     the title/artist copy and one centered anchor for every track number. */
+  body:is(.theme-dark, .theme-light)
+    .playlist-shared-track-list
+    .playlist-track-row {
+    /* `2ch` is the measured width of two tabular digits in the active track
+       font. Keep that stable leading width for 1–99 and put the requested 16px
+       gap after the numeral. */
+    grid-template-columns: 2ch minmax(0, 1fr) 40px;
+    column-gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .playlist-shared-track-list
+    .ui44-track-index,
+  body:is(.theme-dark, .theme-light)
+    .playlist-shared-track-list
+    .view-track-number {
+    text-align: center;
+  }
+}
+
+/* Item-detail vertical rhythm. Keep Store and Library detail pages on one
+   mobile spacing scale: 32px between major sections, 16px from a heading to
+   its content, and 16px between compact media and its caption. */
+@media (max-width: 860px) {
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    > .view-section:not(.view-tracklist-section) {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    > .view-tracklist-section + .view-section {
+    padding-top: 32px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    > .view-section > .hub-section-head {
+    margin-bottom: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    > .view-section > .view-section-title {
+    margin-bottom: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    > .view-section:last-child {
+    padding-bottom: 60px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    .video-thumbnail-preview-card {
+    gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page)
+    .item-more-from-section .product-tile-info {
+    gap: 4px;
+    padding-top: 16px;
+  }
+}
+
+/* Radio hero parity with item pages. The top toolbar remains in normal visual
+   space, the hero artwork starts 16px below it with a 32px side rail, and the
+   title/artist/control stack follows the shared 32/4/16 rhythm. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .radio-page {
+    height: auto;
+    min-height: calc(100dvh - var(--os-mobile-dock-height) - env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-page-content {
+    height: auto;
+    min-height: calc(100dvh - var(--os-mobile-dock-height) - env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    gap: 0;
+    padding: 92px 0 32px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero {
+    width: 100%;
+    min-height: 0;
+    gap: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-eyebrow {
+    display: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero .radio-hero-cover,
+  body:is(.theme-dark, .theme-light) .radio-hero .view-album-cover {
+    width: calc(100vw - 64px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-copy {
+    gap: 0;
+    margin-top: 32px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-title {
+    font-size: 22px;
+    line-height: 27px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-artist {
+    margin-top: 4px;
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-actions {
+    margin-top: 32px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-playback-button {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-playback-button svg {
+    width: 24px;
+    height: 24px;
   }
 }

@@ -216,10 +216,33 @@ sharing, queue, and consumer navigation controls; the existing Radio, Library,
 and release-detail routes are unchanged.
 
 Standard translucent panels share a plain white tint over the ambient field:
-26% in light appearance and 7% in dark appearance, with a 22px/pt panel radius.
+26% in light appearance and 7% in dark appearance, with the mobile system
+surface radius defined below. Desktop shell-specific surfaces may retain their
+larger environmental composition.
 They do not add blur or a shadow. Theme-aware hairline borders remain owned by
 each platform. Controls, media surfaces, and components with explicit shape or
 material overrides keep their purpose-specific recipes.
+
+#### Community panel material contract
+
+Community post cards and the New Post composer use the same semantic panel
+border: one CSS pixel/point at 14% in both appearances. Mobile web uses this
+small radius hierarchy: 11px artwork/media, 12px nested fields, 14px compact
+nested surfaces, 16px system surfaces, 22px content/social surfaces, 999px
+pills, and 50px circles. Community post cards and the composer editor use the
+22px content radius; Attach Image and Mention Release controls use 14px; all
+artwork, uploaded images, and featured media use 11px; ordinary system panels
+use 16px.
+These surfaces have no shadow. The composer editor and controls use the
+recessed input fill. Artwork/media is borderless when an image is present;
+empty upload and fallback artwork targets retain a one-pixel hairline so their
+interactive bounds remain visible. Web and iOS may implement these surfaces
+separately, but these values are the shared mobile-web visual contract pending
+native parity review.
+Admin catalog surfaces follow the same artwork family: Featured Release
+previews and history thumbnails, Admin release detail, and Social Media capture
+artwork use 11px; Admin release rows use the shared 16px row inset. Admin user
+avatars remain circular and are not reclassified as artwork media.
 
 The web app is Next.js App Router with React, strict TypeScript, and Supabase.
 Vercel hosts the application at `https://app.44os.com`; `https://44os.com` is

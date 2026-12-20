@@ -272,6 +272,7 @@ function isStoredQueueTrack(value: unknown): value is MusicQueueTrack {
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadedAudioRef = useRef<HTMLAudioElement | null>(null);
   const queueRef = useRef<MusicQueueTrack[]>([]);
   const currentIndexRef = useRef(-1);
   const startTrackRef = useRef<StartTrack>(() => {});
@@ -295,18 +296,31 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const currentTrack = currentIndex >= 0 ? queue[currentIndex] ?? null : null;
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.preload = 'metadata';
-    audio.volume = 1;
-    audio.muted = false;
-    const handleTimeUpdate = () => position.set(audio.currentTime || 0);
-    const handleDurationChange = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-    const handlePlay = () => setIsPlaying(true);
-    const handleWaiting = () => {
-      if (!audio.paused) setIsBuffering(true);
+    const audios = [audioRef.current, preloadedAudioRef.current].filter((audio): audio is HTMLAudioElement => Boolean(audio));
+    if (audios.length === 0) return;
+    audios.forEach(audio => {
+      audio.preload = 'metadata';
+      audio.volume = 1;
+      audio.muted = false;
+    });
+    const isActiveAudio = (audio: HTMLAudioElement) => audio === audioRef.current;
+    const handleTimeUpdate = (event: Event) => {
+      const audio = event.currentTarget as HTMLAudioElement;
+      if (isActiveAudio(audio)) position.set(audio.currentTime || 0);
     };
-    const handlePlaying = () => {
+    const handleDurationChange = (event: Event) => {
+      const audio = event.currentTarget as HTMLAudioElement;
+      if (isActiveAudio(audio)) setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    };
+    const handlePlay = (event: Event) => {
+      if (isActiveAudio(event.currentTarget as HTMLAudioElement)) setIsPlaying(true);
+    };
+    const handleWaiting = (event: Event) => {
+      const audio = event.currentTarget as HTMLAudioElement;
+      if (isActiveAudio(audio) && !audio.paused) setIsBuffering(true);
+    };
+    const handlePlaying = (event: Event) => {
+      if (!isActiveAudio(event.currentTarget as HTMLAudioElement)) return;
       setIsBuffering(false);
       const pendingEvent = pendingStartEventRef.current;
       if (pendingEvent) {
@@ -331,18 +345,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         }
       }
     };
-    const handlePause = () => {
-      if (!audio.paused) return;
+    const handlePause = (event: Event) => {
+      const audio = event.currentTarget as HTMLAudioElement;
+      if (!isActiveAudio(audio) || !audio.paused) return;
       setIsPlaying(false);
       setIsBuffering(false);
     };
-    const handleError = () => {
+    const handleError = (event: Event) => {
+      if (!isActiveAudio(event.currentTarget as HTMLAudioElement)) return;
       setIsPlaying(false);
       setIsBuffering(false);
       sourceNeedsRefreshRef.current = true;
       setPlaybackError('Playback was interrupted. Tap play to reconnect.');
     };
-    const handleEnded = () => {
+    const handleEnded = (event: Event) => {
+      if (!isActiveAudio(event.currentTarget as HTMLAudioElement)) return;
       const completedIndex = currentIndexRef.current;
       const completedTrack = queueRef.current[completedIndex];
       if (completedTrack) emitMusicTrackEvent(MUSIC_TRACK_COMPLETED_EVENT, completedTrack, completedIndex, 'auto');
@@ -360,27 +377,31 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setIsBuffering(false);
     };
 
-    audio.addEventListener('timeupdate', handleTimeUpdate);
-    audio.addEventListener('durationchange', handleDurationChange);
-    audio.addEventListener('loadedmetadata', handleDurationChange);
-    audio.addEventListener('play', handlePlay);
-    audio.addEventListener('waiting', handleWaiting);
-    audio.addEventListener('playing', handlePlaying);
-    audio.addEventListener('pause', handlePause);
-    audio.addEventListener('error', handleError);
-    audio.addEventListener('ended', handleEnded);
+    audios.forEach(audio => {
+      audio.addEventListener('timeupdate', handleTimeUpdate);
+      audio.addEventListener('durationchange', handleDurationChange);
+      audio.addEventListener('loadedmetadata', handleDurationChange);
+      audio.addEventListener('play', handlePlay);
+      audio.addEventListener('waiting', handleWaiting);
+      audio.addEventListener('playing', handlePlaying);
+      audio.addEventListener('pause', handlePause);
+      audio.addEventListener('error', handleError);
+      audio.addEventListener('ended', handleEnded);
+    });
 
     return () => {
-      audio.pause();
-      audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.removeEventListener('durationchange', handleDurationChange);
-      audio.removeEventListener('loadedmetadata', handleDurationChange);
-      audio.removeEventListener('play', handlePlay);
-      audio.removeEventListener('waiting', handleWaiting);
-      audio.removeEventListener('playing', handlePlaying);
-      audio.removeEventListener('pause', handlePause);
-      audio.removeEventListener('error', handleError);
-      audio.removeEventListener('ended', handleEnded);
+      audios.forEach(audio => {
+        audio.pause();
+        audio.removeEventListener('timeupdate', handleTimeUpdate);
+        audio.removeEventListener('durationchange', handleDurationChange);
+        audio.removeEventListener('loadedmetadata', handleDurationChange);
+        audio.removeEventListener('play', handlePlay);
+        audio.removeEventListener('waiting', handleWaiting);
+        audio.removeEventListener('playing', handlePlaying);
+        audio.removeEventListener('pause', handlePause);
+        audio.removeEventListener('error', handleError);
+        audio.removeEventListener('ended', handleEnded);
+      });
     };
   }, [position]);
 
@@ -483,6 +504,32 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
 
   }, [currentTrack, muted, position, volume]);
+
+  // Warm exactly one standard queue track ahead of the active track. Radio
+  // playback intentionally keeps its existing streaming/looping behavior.
+  useEffect(() => {
+    const warmAudio = preloadedAudioRef.current;
+    const activeTrack = queue[currentIndex];
+    const nextTrack = queue[currentIndex + 1];
+    if (!warmAudio) return;
+
+    if (
+      !activeTrack
+      || activeTrack.playbackMode === 'radio'
+      || !nextTrack
+      || nextTrack.playbackMode === 'radio'
+      || !nextTrack.audioUrl
+    ) {
+      if (warmAudio.src) removeAudioSource(warmAudio);
+      return;
+    }
+
+    if (audioHasSource(warmAudio, nextTrack.audioUrl)) return;
+    warmAudio.pause();
+    warmAudio.preload = 'auto';
+    warmAudio.src = nextTrack.audioUrl;
+    warmAudio.load();
+  }, [currentIndex, queue]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -663,6 +710,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       ? requestedIndex
       : Math.max(0, Math.min(index, playable.length - 1));
     const nextTrack = playable[nextIndex];
+    const activeAudio = audioRef.current;
+    const warmAudio = preloadedAudioRef.current;
+    const shouldAdoptWarmAudio = reason === 'auto'
+      && startTimeSeconds === 0
+      && Boolean(activeAudio && warmAudio && audioHasSource(warmAudio, nextTrack.audioUrl));
+    if (shouldAdoptWarmAudio && activeAudio && warmAudio) {
+      audioRef.current = warmAudio;
+      preloadedAudioRef.current = activeAudio;
+      removeAudioSource(activeAudio);
+    }
     const audio = audioRef.current;
     if (!audio) return;
     setPlaybackError('');
@@ -886,8 +943,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   function clear() {
     playAttemptRef.current += 1;
     const audio = audioRef.current;
+    const warmAudio = preloadedAudioRef.current;
     audio?.pause();
     if (audio) removeAudioSource(audio);
+    warmAudio?.pause();
+    if (warmAudio) removeAudioSource(warmAudio);
     queueRef.current = [];
     currentIndexRef.current = -1;
     setQueue([]);
@@ -937,6 +997,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     <MusicPlayerContext.Provider value={value}>
       {children}
       <audio ref={audioRef} className="ui44-visually-hidden-media" preload="metadata" playsInline aria-hidden="true" />
+      <audio ref={preloadedAudioRef} className="ui44-visually-hidden-media" preload="none" playsInline aria-hidden="true" />
     </MusicPlayerContext.Provider>
   );
 }

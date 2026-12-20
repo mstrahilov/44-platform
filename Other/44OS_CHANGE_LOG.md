@@ -4,11 +4,413 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-20 — Prebuffer the next web queue track
+
+- Added a second hidden audio element to the shared web `MusicPlayerProvider`.
+  It preloads only the immediate next standard-queue track, then swaps that
+  warmed element into active playback when the current track ends.
+- Covers the shared Store/Library item-page, Home/Discover, and playlist
+  playback paths without downloading the entire queue. Radio playback remains
+  on its existing behavior.
+- No Supabase or production changes were made. Local typecheck, playlist
+  contract, mobile safe-area contract, and whitespace checks passed; owner
+  playback acceptance remains pending.
+
+## 2026-12-20 — Split artwork radius families
+
+- Replaced the single artwork-radius selector group with three semantic
+  families: artwork directly inside a panel, artwork inside a nested panel, and
+  floating artwork without a containing panel.
+- All three families currently resolve to 11px to preserve the accepted visual
+  treatment while making future independent tuning safe.
+- Published Community post image attachments now have a fourth dedicated
+  family; the New Post composer preview remains panel-direct. It also remains
+  at 11px until an owner-selected visual adjustment.
+- Tuned the families independently for review: floating artwork and Community
+  post attachments are 16px, nested-panel artwork is 8px, and panel-direct
+  artwork remains 11px.
+- Updated the review values again: floating artwork and Community post
+  attachments are 18px, nested-panel artwork is 4px, and panel-direct artwork
+  is 8px.
+- Adjusted nested-panel artwork to 6px while leaving the other three family
+  values unchanged.
+- Settled nested-panel artwork at 8px, matching panel-direct artwork; floating
+  artwork and Community post attachments remain 18px.
+
+## 2026-12-20 — Align mobile Radio hero with item pages
+
+- Removed the visible Radio “Now Playing” eyebrow and aligned the hero artwork
+  to the item-page geometry: 32px horizontal inset, 16px below the toolbar,
+  32px to the title, 4px to the artist, and 16px to playback.
+- Reduced the Radio playback control to 56px so it no longer collides with the
+  toolbar.
+- Set the artist-to-play control gap to 32px for the same major breathing
+  rhythm used between item-page sections.
+- Reduced the mobile Radio play button to 48px while retaining the 24px glyph.
+- Enlarged the triangle glyph to 32px inside the 48px control.
+- Restored the triangle glyph to 24px inside the 48px control after review.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Normalize item-page vertical rhythm
+
+- Applied the shared mobile Store/Library item-page spacing scale: 32px between
+  major sections, 16px from section headings to content, 16px between media and
+  captions, and 4px between title/artist metadata rows.
+- Covered Visuals, More From, Community, Achievements, and conditional Library
+  sections through the shared item-page selectors. Regenerated application CSS;
+  typecheck, playlist/mobile-safe-area contracts, and live localhost geometry
+  verification passed.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Keep mobile track numbers centered
+
+- Removed the later mobile right-alignment override so single- and double-digit
+  track numbers share the same centered `2ch` leading column anchor.
+- The playing equalizer remains centered in that same column.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Center track-number column anchors
+
+- Centered numeric track labels and the playing equalizer in the shared leading
+  column so single- and double-digit numbers use one stable visual anchor.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Align playing-track equalizer
+
+- Right-aligned the animated equalizer within the existing track-number column
+  so it shares the numeric column's visual edge instead of sitting at its left
+  edge.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Add playing-track equalizer
+
+- Replaced the playing track's number with the existing animated three-bar
+  equalizer treatment inside the same leading track-number column.
+- Paused/selected rows retain their numeric label; reduced-motion users receive
+  the static equalizer state.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Flatten playing track rows
+
+- Removed the paper-like background from the currently playing/selected track
+  in shared release and playlist track lists.
+- Active title/control styling remains available; hover and keyboard focus
+  feedback are unchanged.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Refine mobile item artwork inset
+
+- Set Store/Library item artwork to a 32px horizontal inset and restored a 16px
+  toolbar-to-artwork top rail.
+- Preserved the existing artwork-to-title and lower content spacing, with the
+  same treatment applied to book and physical-item artwork.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Remove empty external-link tracklist spacer
+
+- Removed the duplicate 32px mobile tracklist inset on Store/Library item pages
+  when no external platform links are present. The metadata-to-first-track gap
+  is now 32px; pages with platform actions retain the additional action-aware
+  breathing room.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Expand mobile item artwork to 16px side inset
+
+- Increased responsive Store/Library item artwork to use a 16px viewport inset
+  on both sides, while leaving the toolbar-to-artwork and artwork-to-copy gaps
+  unchanged.
+- Applied the same horizontal treatment to book and physical-item artwork
+  surfaces.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Remove Community opening gap
+
+- Removed the extra 24px responsive Community page gap after the in-flow mobile
+  toolbar, so the first post starts immediately after the toolbar's bottom rail.
+- Preserved the toolbar's 16px internal vertical padding and the post card's
+  existing 16px content inset.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Equalize mobile toolbar vertical rails
+
+- Increased the responsive mobile toolbar content band from 60px to 76px so
+  the 44px toolbar controls have a symmetric 16px top and bottom rail, while
+  preserving the 16px horizontal page inset.
+- Kept the shared mobile toolbar in normal page flow so it scrolls away with
+  content and leaves the full viewport available for posts. Moved mobile
+  scrolling to `.app-main` so the toolbar overlay travels with the page, and
+  removed the Store/Library absolute-toolbar overrides while retaining their
+  transparent surface treatment.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Standardize Admin artwork radius and user-row insets
+
+- Extended the mobile-web 11px artwork family to Featured Release preview and
+  change-log media, Admin release detail artwork, and Social Media capture
+  artwork.
+- Standardized Admin user rows to 16px padding on every side while preserving
+  circular avatar geometry. Admin release rows continue to inherit the shared
+  Studio/Admin 16px inset and gap.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Apply mobile 16px inset cohesion pass
+
+- Standardized the remaining mobile page/panel exceptions to the 16px rhythm:
+  profile post tops, Item Community empty states, detail-section rails, Admin
+  Featured/editor and metadata interiors, Social Media capture sides, New Post
+  image-preview bottom spacing, and Inbox conversation list/form wrappers.
+- Aligned the full-screen playlist picker heading/content rail to 16px while
+  preserving its 16px playlist rows, specialized safe-area spacing, compact
+  control internals, and intentional full-bleed routes.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Remove duplicate mobile conversation inset
+
+- The conversation route already supplies a 16px fixed mobile page rail. Removed
+  the additional horizontal padding from its message list and message composer
+  so bubbles and the entry field sit 16px from the viewport edge rather than
+  32px, while preserving vertical spacing and the bottom safe-area inset.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Refine mobile Community empty state and track rows
+
+- Increased the Item Community empty-state vertical padding to 32px while
+  retaining the 16px horizontal page rail.
+- Updated shared mobile playlist/release track rows so the track number is a
+  true left-aligned leading column and the title/artist copy follows it by an
+  explicit 16px gap; the trailing action column remains right-aligned.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Tighten mobile track-number spacing
+
+- Sized the shared mobile track-number column to `2ch`, the active font’s
+  two-digit tabular width, right-aligned the numeral, and kept an explicit 16px
+  gap before the title/artist copy. The narrow-screen page rail is now also
+  consistently 16px instead of 14px.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
+## 2026-12-20 — Unify item and Radio hero artwork radius
+
+- Changed Store/Library item-page cover artwork and Radio hero artwork from
+  their route-specific 18px/26px radii to the shared 11px artwork radius.
+- The shared artwork treatment now applies to these hero surfaces on desktop
+  and mobile, matching the rest of the artwork family and avoiding excessive
+  clipping near cover edges.
+- Release status: local source changes only; owner visual acceptance, merge,
+  and production deployment remain pending.
+
 Record date, platform, result, source/build, verification, and release status.
 Use **Source-confirmed**, **User-accepted**, **Locally verified**, and
 **Deployed and identity-matched** precisely. Significant completed work gets an
 entry here; unresolved verification stays in Milestones. Public release notes
 remain a separately approved summary of shipped work.
+
+## 2026-12-20 — Set 22px content / 11px artwork pairing
+
+- Revised the mobile-web content/social panel family to 22px and the
+  artwork/media family to 11px for the next visual comparison pass.
+- Updated the composer, Community cards, UI radius preview, and shared
+  documentation references to use the same pairing.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Extend 11px artwork family to Studio and playlists
+
+- Mapped Studio artwork placeholders and uploaded artwork, playlist tiles,
+  catalog thumbnails, and playlist-create artwork to the shared 11px artwork
+  token for both empty and filled states.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Make filled artwork borderless
+
+- Updated the web artwork border policy so uploaded/loaded artwork is
+  borderless, while empty Studio, related-item, release, and playlist artwork
+  placeholders retain a one-pixel hairline.
+- Applied the policy to Studio overview/visual/release rows, upload surfaces,
+  playlist creation/picker states, catalog media, Community images, and the
+  New Post image preview.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Equalize Studio/Admin artwork row insets
+
+- Updated the shared mobile Studio/Admin release row so its artwork uses an
+  equal 8px inset on the top, bottom, and left/right edges instead of the prior
+  8px vertical / 16px horizontal split.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Tighten Studio/Admin artwork-to-copy gap
+
+- Reduced the mobile Studio/Admin artwork row’s artwork-to-text gap from 16px to
+  8px while retaining the equal 8px outer insets.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Set Studio/Admin artwork row spacing to 16px
+
+- Updated the mobile Studio/Admin artwork rows to use 16px on every outer edge
+  and a 16px artwork-to-copy gap, allowing the rows to grow vertically for
+  consistent spacing.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Normalize Community card inset to 16px
+
+- Changed the main mobile Community post card’s top inset from 18px to 16px,
+  matching its left, right, and bottom insets and the Studio/Admin artwork-row
+  spacing.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Audit mobile-web material, border, radius, and shadow system
+
+- Created the source-only A–Z audit in
+  [`Other/44OS_MOBILE_WEB_UI_AUDIT.md`](44OS_MOBILE_WEB_UI_AUDIT.md), using a
+  formal goal prompt and recording exact token/selector references for the
+  responsive consumer surfaces.
+- The audit documents the parallel `--os-*` and `--44ui-*` systems, current
+  light/dark border opacities, mobile radius ladder, glass/paper/input/button
+  materials, shadow families, Community/Studio route overrides, and the
+  responsive `!important` action-control drift.
+- Verification: documentation-only `git diff --check` passed. No product code,
+  generated CSS, merge, or production deployment was performed.
+- Release status: audit evidence only; implementation and owner standardization
+  decision remain open.
+
+## 2026-12-20 — Normalize mobile-web neutral borders
+
+- Applied the approved 14% neutral border contract across the web styles for
+  panel borders, hairline dividers, glass-panel borders, paper borders, legacy
+  and canonical input borders, neutral button hover borders, and desktop
+  control-surface aliases. Neutral focus borders now use 18% in both themes.
+- Extended the same neutral treatment to legacy glass-control, card, and pill
+  border aliases so older controls do not retain thinner 6–8% outlines.
+- Removed the ordinary input's extra neutral focus outline/ring; interaction is
+  indicated by the single focus border and the existing background-opacity
+  change. Accent, danger, success, disabled, decorative, connector, and
+  intentionally borderless treatments remain unchanged.
+- The previous values and rollback reference are recorded in
+  `Other/44OS_MOBILE_WEB_UI_AUDIT.md`.
+- Release status: local source changes only; runtime review, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Apply mobile-web radius hierarchy
+
+- Applied the owner-approved reduced radius system to the canonical mobile-web
+  CSS bridge: 16px artwork/media, 12px nested fields, 14px compact nested
+  surfaces, 16px system surfaces, 22px content/social surfaces, 999px pills,
+  and 50px circles.
+- Mapped Home/Store, Community, Studio, Library, picker, composer, legacy
+  input, metric, and form overrides to those families while preserving
+  intentional borderless wrappers and semantic controls.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Unify artwork/media radius
+
+- Updated the mobile-web artwork/media family from 8px to 16px across Home,
+  Store, Community, Studio, Library, picker, and composer media selectors.
+- Updated the radius reference page and system/audit documentation to record
+  16px as the approved artwork/media value.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Match Community-to-composer opening rhythm
+
+- Matched the mobile New Post composer’s toolbar-to-editor gap to the Community
+  feed: 24px from the toolbar bottom to the first content surface.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Align artwork/media with content surfaces
+
+- Revised the mobile-web artwork/media family from 16px to 22px so attached
+  images, release artwork, thumbnails, and the Home featured media share the
+  Community content-card radius.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Normalize New Post composer focus radius
+
+- Applied the 22px content-surface radius to the New Post “What’s on your mind?”
+  textarea in both unfocused and focused states, preventing the generic bare
+  input cascade from changing the unfocused geometry.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Refine inset artwork radius
+
+- Revised the mobile-web artwork/media family from 22px to 18px so artwork
+  remains visually nested inside 22px content surfaces while preserving a
+  shared radius across Home, Community, Studio, Library, pickers, and composer
+  previews.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Test 16px inset artwork radius
+
+- Revised the mobile-web artwork/media family from 18px to 16px for visual
+  comparison against the 22px composer and Community content surfaces.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Apply concentric nested-corner formula
+
+- Applied the Apple-style concentric relationship to the mobile-web artwork/media
+  family: 22px outer content surface minus the 16px inset equals a 6px inner
+  artwork radius.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Set visual artwork radius to 16px
+
+- Reverted the artwork/media family from the mathematically derived 6px test to
+  16px after visual review, while retaining 22px for the outer content surfaces.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Test 24px content / 12px artwork pairing
+
+- Set the mobile-web content/social panel family to 24px and artwork/media
+  family to 12px for the next visual comparison pass.
+- Release status: local source changes only; owner visual acceptance, merge, and
+  production deployment remain pending.
+
+## 2026-12-20 — Unify Community composer panel borders
+
+- Matched the responsive web New Post editor, Attach Image, and Mention Release
+  controls to the Community post card hairline token (`--44ui-panel-border`):
+  one-pixel border, 14% white in dark appearance and 16% black in light
+  appearance. The editor uses the shared 22px radius; the two controls use 14px.
+- Removed the web-only attached-image preview border so the preview follows the
+  borderless Community image treatment and the native iOS presentation.
+- Source comparison confirms the native Community card, editor, and controls
+  already use the matching 1pt/14% hairline recipes; no native border change was
+  needed.
+- Verification: regenerated application CSS with `npm run predev` and passed
+  `git diff --check`. No merge or production deployment was performed.
+- Release status: local source changes only; no merge or production deployment.
 
 ## 2026-12-20 — Align mobile Post thread presentation
 
@@ -64,6 +466,22 @@ remain a separately approved summary of shipped work.
   parity pass.
 - Verification: Swift syntax check passed for 200 files and `git diff --check`
   passed. No simulator refresh, merge, or production deployment was performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-20 — Embed attached images in the native New Post composer
+
+- Matched the native composer to the approved mobile-web image behavior: the
+  selected image is embedded above the caption inside the same rounded surface,
+  with a 16px image inset/radius, natural aspect ratio, upper-right remove
+  control, and a 12px image-to-caption gap.
+- The caption starts at 120pt with an image (240pt without one), and the
+  separate Attach Image row disappears while the Mention Release control moves
+  up. The composer now uses the web's 20pt control spacing and 16pt toolbar
+  inset, without retaining an empty attachment slot when an image is selected.
+  The existing release picker and mention behavior are unchanged.
+- Verification: `bash scripts/swift_syntax_check.sh`, `git diff --check`, and
+  the iPhone 17 simulator Debug build/install passed on 2026-12-20. Supabase
+  authenticated runtime acceptance remains an owner/Xcode check.
 - Release status: local source changes only; no merge or production deployment.
 
 ## 2026-12-20 — Align Community post presentation across mobile clients
@@ -805,6 +1223,12 @@ not a claim that every item has already shipped to Apple.
   current Radio picker and legacy route behavior; playlist and music-library
   contracts pass. Web `npm run typecheck` also passed afterward.
   Focused ESLint passes for the changed picker, Topbar, and contract files.
+
+- **2026-12-20 — Add radius comparison preview:** added `/ui-test`, a preview-only
+  page that visualizes the current mobile-web radius families next to the
+  proposed hierarchy, including usage notes and a current-to-proposed
+  consolidation map. The preview consumes the active neutral border and Glass
+  material tokens without changing product behavior or production radius tokens.
 
 
 #### Evidence and release status

@@ -63,7 +63,7 @@ export function PlaylistCreateApp() {
   if (!user) return <PageShell><EmptyMessage>Sign in to create playlists.</EmptyMessage></PageShell>;
 
   return <PageShell><main className="playlist-create-page">
-    <label className="playlist-create-art" htmlFor={inputId} style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
+    <label className={`playlist-create-art${coverUrl ? ' playlist-create-art-filled' : ''}`} htmlFor={inputId} style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
       {!coverUrl ? <svg className="playlist-create-art-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 4.5-4.5 3.5 3 2.5-2.5L20 17" /></svg> : null}
       <span className="sr-only">Choose playlist artwork</span>
     </label>

@@ -2027,8 +2027,12 @@ body.music-player-active .app-shell:has(.interactive-launch-page) .app-main-cont
   .app-main {
     height: calc(100dvh - var(--os-mobile-shell-bottom));
     min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
   .app-main-content {
+    flex: 0 0 auto;
+    overflow: visible;
     scroll-padding-bottom: var(--os-mobile-content-tail);
   }
 }
@@ -2350,7 +2354,7 @@ body.accent-sage,
   --os-color-ink: #151515;
   --os-color-ink-secondary: rgba(0, 0, 0, 0.58);
   --os-color-ink-muted: rgba(0, 0, 0, 0.42);
-  --os-color-hairline: rgba(0, 0, 0, 0.10);
+  --os-color-hairline: rgba(0, 0, 0, 0.14);
 
   --os-color-app-environment: #eef0ea;
 
@@ -2462,12 +2466,12 @@ html[data-safe-area-test='notch'] {
 
   /* Glass A — ambient panel */
   --os-glass-panel-bg: rgba(255, 255, 255, 0.52);
-  --os-glass-panel-border: rgba(255, 255, 255, 0.64);
+  --os-glass-panel-border: rgba(0, 0, 0, 0.14);
 
   /* Glass B — sidebar / docked panel */
 
   --os-glass-control-bg: rgba(255, 255, 255, 0.18);
-  --os-glass-control-border: rgba(255, 255, 255, 0.30);
+  --os-glass-control-border: rgba(0, 0, 0, 0.14);
 
   --os-glass-recessed-bg: rgba(0, 0, 0, 0.08);
 
@@ -2488,7 +2492,7 @@ html[data-safe-area-test='notch'] {
    tokens to retint every card across the app. */
 :root {
   --os-card-bg: #ede4d1;
-  --os-card-border: rgba(0, 0, 0, 0.06);
+  --os-card-border: rgba(0, 0, 0, 0.14);
 }
 
 /* 44OS MATERIAL SYSTEM — PAPER */
@@ -2497,8 +2501,8 @@ html[data-safe-area-test='notch'] {
   --os-paper-bg: #ffffff;
   --os-paper-bg-soft: #f6f4ee;
 
-  --os-paper-border: rgba(0, 0, 0, 0.08);
-  --os-paper-border-strong: rgba(0, 0, 0, 0.12);
+  --os-paper-border: rgba(0, 0, 0, 0.14);
+  --os-paper-border-strong: rgba(0, 0, 0, 0.14);
 
   --os-paper-highlight:
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
@@ -2515,8 +2519,8 @@ html[data-safe-area-test='notch'] {
   --os-input-bg-hover: rgba(255, 255, 255, 0.72);
   --os-input-bg-focus: rgba(255, 255, 255, 0.84);
 
-  --os-input-border: rgba(0, 0, 0, 0.08);
-  --os-input-border-hover: rgba(0, 0, 0, 0.12);
+  --os-input-border: rgba(0, 0, 0, 0.14);
+  --os-input-border-hover: rgba(0, 0, 0, 0.14);
   --os-input-border-focus: rgba(0, 0, 0, 0.18);
 
   --os-input-text: var(--os-color-ink);
@@ -2529,8 +2533,7 @@ html[data-safe-area-test='notch'] {
 
   --os-input-shadow: var(--os-shadow-inset-recessed);
   --os-input-focus-shadow:
-    var(--os-shadow-inset-recessed),
-    0 0 0 3px rgba(124, 255, 79, 0.12);
+    var(--os-shadow-inset-recessed);
 }
 
 .os-input-field {
@@ -2633,11 +2636,11 @@ select.os-input-field::-ms-expand { display: none; }
 
   --os-button-ghost-bg: rgba(255, 255, 255, 0.18);
   --os-button-ghost-text: var(--os-color-ink);
-  --os-button-ghost-border: rgba(0, 0, 0, 0.08);
+  --os-button-ghost-border: rgba(0, 0, 0, 0.14);
 
   --os-button-hover-bg: var(--os-color-ink);
   --os-button-hover-text: var(--os-color-canvas);
-  --os-button-hover-border: rgba(0, 0, 0, 0.16);
+  --os-button-hover-border: rgba(0, 0, 0, 0.14);
 
   --os-button-danger-bg: #d9363e;
   --os-button-danger-text: #ffffff;
@@ -2809,7 +2812,7 @@ select.os-input-field::-ms-expand { display: none; }
   --os-pill-pad-x: var(--os-space-3);
 
   --os-pill-bg: rgba(255, 255, 255, 0.42);
-  --os-pill-border: rgba(0, 0, 0, 0.08);
+  --os-pill-border: rgba(0, 0, 0, 0.14);
   --os-pill-text: var(--os-color-ink-secondary);
 
   --os-state-owned-bg: rgba(124, 255, 79, 0.16);
@@ -5755,10 +5758,10 @@ main.view-detail-single.playlist-detail-page {
 
 @media (max-width: 860px) {
   .view-hub { padding: 0 20px 60px; }
-  .view-section { padding: 24px 20px; }
+  .view-section { padding: 24px 16px; }
   .library-detail-page .view-section {
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
@@ -9200,7 +9203,7 @@ body.theme-dark {
   --os-color-ink:            #f4f3ee;
   --os-color-ink-secondary:  rgba(255, 255, 255, 0.60);
   --os-color-ink-muted:      rgba(255, 255, 255, 0.38);
-  --os-color-hairline:       rgba(255, 255, 255, 0.10);
+  --os-color-hairline:       rgba(255, 255, 255, 0.14);
   --os-color-app-environment: #07080d;
   --os-color-paper:          #1c1e1b;
 
@@ -9218,12 +9221,12 @@ body.theme-dark {
 
   /* ── Card material — warm dark card ── */
   --os-card-bg:              #211f1c;
-  --os-card-border:          rgba(255, 255, 255, 0.06);
+  --os-card-border:          rgba(255, 255, 255, 0.14);
 
   /* ── Paper ── */
   --os-paper-bg:             #1c1e1b;
   --os-paper-bg-soft:        #171917;
-  --os-paper-border:         rgba(255, 255, 255, 0.09);
+  --os-paper-border:         rgba(255, 255, 255, 0.14);
   --os-paper-border-strong:  rgba(255, 255, 255, 0.14);
   --os-paper-highlight:      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --os-paper-shadow:         0 14px 34px rgba(0, 0, 0, 0.30);
@@ -9240,10 +9243,10 @@ body.theme-dark {
 
   /* ── Glass A (ambient panel) — transparent, strongly picks up theme color ── */
   --os-glass-panel-bg:       rgba(255, 255, 255, 0.07);
-  --os-glass-panel-border:   rgba(255, 255, 255, 0.13);
+  --os-glass-panel-border:   rgba(255, 255, 255, 0.14);
   /* ── Glass B (sidebar) — moderately opaque, still lets theme through ── */
   --os-glass-control-bg:     rgba(255, 255, 255, 0.12);
-  --os-glass-control-border: rgba(255, 255, 255, 0.18);
+  --os-glass-control-border: rgba(255, 255, 255, 0.14);
   --os-glass-recessed-bg:    rgba(0, 0, 0, 0.32);
   --os-glass-highlight:
     inset 0 1px 0 rgba(255, 255, 255, 0.11),
@@ -9256,28 +9259,26 @@ body.theme-dark {
   --os-input-bg:           rgba(255, 255, 255, 0.08);
   --os-input-bg-hover:     rgba(255, 255, 255, 0.12);
   --os-input-bg-focus:     rgba(255, 255, 255, 0.14);
-  --os-input-border:       rgba(255, 255, 255, 0.10);
-  --os-input-border-hover: rgba(255, 255, 255, 0.16);
-  --os-input-border-focus: rgba(255, 255, 255, 0.24);
+  --os-input-border:       rgba(255, 255, 255, 0.14);
+  --os-input-border-hover: rgba(255, 255, 255, 0.14);
+  --os-input-border-focus: rgba(255, 255, 255, 0.18);
   --os-input-text:         #f4f3ee;
   --os-input-placeholder:  rgba(255, 255, 255, 0.36);
-  --os-input-focus-shadow:
-    var(--os-shadow-inset-recessed),
-    0 0 0 3px rgba(124, 255, 79, 0.14);
+  --os-input-focus-shadow: var(--os-shadow-inset-recessed);
 
   /* ── Buttons ── */
   --os-button-primary-bg:      rgba(0, 0, 0, 0.36);
   --os-button-primary-text:    #f4f3ee;
-  --os-button-primary-border:  rgba(255, 255, 255, 0.12);
+  --os-button-primary-border:  rgba(255, 255, 255, 0.14);
   --os-button-secondary-bg:    rgba(0, 0, 0, 0.28);
   --os-button-secondary-text:  #f4f3ee;
-  --os-button-secondary-border: rgba(255, 255, 255, 0.12);
+  --os-button-secondary-border: rgba(255, 255, 255, 0.14);
   --os-button-ghost-bg:        rgba(0, 0, 0, 0.22);
   --os-button-ghost-text:      #f4f3ee;
-  --os-button-ghost-border:    rgba(255, 255, 255, 0.10);
+  --os-button-ghost-border:    rgba(255, 255, 255, 0.14);
   --os-button-hover-bg:        #f4f3ee;
   --os-button-hover-text:      #0f1110;
-  --os-button-hover-border:    rgba(255, 255, 255, 0.16);
+  --os-button-hover-border:    rgba(255, 255, 255, 0.14);
   --os-button-danger-bg:       #d9363e;
   --os-button-danger-hover-bg: #ff5a64;
   --os-button-disabled-bg:     rgba(255, 255, 255, 0.06);
@@ -9305,9 +9306,7 @@ body.theme-dark {
 
 body.accent-amber {
   --os-color-accent: #f59e0b;
-  --os-input-focus-shadow:
-    var(--os-shadow-inset-recessed),
-    0 0 0 3px rgba(245, 158, 11, 0.16);
+  --os-input-focus-shadow: var(--os-shadow-inset-recessed);
 }
 
 body.accent-sage {
@@ -9316,16 +9315,12 @@ body.accent-sage {
 
 body.accent-ocean {
   --os-color-accent: #60a5fa;
-  --os-input-focus-shadow:
-    var(--os-shadow-inset-recessed),
-    0 0 0 3px rgba(96, 165, 250, 0.16);
+  --os-input-focus-shadow: var(--os-shadow-inset-recessed);
 }
 
 body.accent-violet {
   --os-color-accent: #b56cff;
-  --os-input-focus-shadow:
-    var(--os-shadow-inset-recessed),
-    0 0 0 3px rgba(181, 108, 255, 0.18);
+  --os-input-focus-shadow: var(--os-shadow-inset-recessed);
 }
 
 /* ─── Article reader (Resources) ──────────────────────────── */
@@ -9650,7 +9645,8 @@ body.accent-violet {
     --os-app-header-pad-bottom: 22px;
     --os-type-display-size: 32px;
     --os-type-display-line: 36px;
-    --os-topbar-content-height: 60px;
+    /* Keep the 44px control centered with a 16px vertical rail on both sides. */
+    --os-topbar-content-height: 76px;
     --os-topbar-pill-height: 36px;
     --os-topbar-edge-inset: 10px;
     --os-topbar-left-inset: 16px;
@@ -9979,19 +9975,13 @@ body.accent-violet {
      field. The toolbar overlays that field instead of reserving a separate
      opaque row above it. */
   .app-shell:has(.store-item-detail-page) .os-topbar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
+    position: relative;
     background: transparent;
     z-index: 40;
   }
 
   .app-shell:has(.library-detail-page) .os-topbar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
+    position: relative;
     background: transparent;
     z-index: 40;
   }
@@ -10003,7 +9993,7 @@ body.accent-violet {
   }
 
   .store-item-detail-page .view-album-header {
-    padding-top: var(--os-topbar-height);
+    padding-top: 16px;
     padding-bottom: 80px;
     margin-bottom: -48px;
     background-color: transparent;
@@ -10013,11 +10003,15 @@ body.accent-violet {
 
   :is(.store-item-detail-page, .library-detail-page, .playlist-detail-page) .release-artwork-atmosphere {
     --release-atmosphere-artwork-side: min(calc(100vw - 64px), 320px);
+    /* The detail page begins below the in-flow mobile toolbar. Keep the
+       ambient artwork field behind that transparent toolbar without moving
+       the sharp artwork/content itself. */
+    top: calc(-1 * var(--os-topbar-height));
     height: calc(var(--os-topbar-height) + var(--release-atmosphere-artwork-side) + 260px);
   }
 
   .library-detail-page .view-album-header {
-    padding-top: var(--os-topbar-height);
+    padding-top: 16px;
     padding-bottom: 32px;
     overflow: visible;
   }
@@ -10033,14 +10027,14 @@ body.accent-violet {
 
   .view-album-cover,
   .library-detail-header .view-album-cover {
-    width: min(calc(100vw - 64px), 320px);
-    height: min(calc(100vw - 64px), 320px);
+    width: calc(100vw - 64px);
+    height: calc(100vw - 64px);
     border-radius: 18px;
   }
 
   .view-album-cover-book,
   .view-album-cover-physical {
-    width: min(calc(100vw - 64px), 320px);
+    width: calc(100vw - 64px);
     height: auto;
     aspect-ratio: 3 / 4;
   }
@@ -10295,6 +10289,14 @@ body.accent-violet {
     max-width: none;
     margin: 0;
     padding: 0;
+  }
+
+  /* The header already leaves the 32px metadata-to-content rhythm. When an
+     item has no external platform links, do not reserve a second 32px section
+     inset before the first track row. Keep that extra breathing room only for
+     headers that actually render platform actions. */
+  :is(.store-item-detail-page, .library-detail-page):not(:has(.external-link-actions-list)) .view-tracklist-section.view-section {
+    padding-top: 0 !important;
   }
 
   .view-tracklist-section .view-tracklist {
@@ -12254,7 +12256,7 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
     --os-control-surface-bg: color-mix(in srgb, var(--os-color-ink) 8%, transparent);
     --os-control-surface-bg-hover: color-mix(in srgb, var(--os-color-ink) 10%, transparent);
     --os-control-surface-bg-active: color-mix(in srgb, var(--os-color-ink) 14%, transparent);
-    --os-control-surface-border: color-mix(in srgb, var(--os-color-ink) 12%, transparent);
+    --os-control-surface-border: color-mix(in srgb, var(--os-color-ink) 14%, transparent);
     --os-opaque-paper-bg: var(--os-paper-bg);
     --os-opaque-paper-border: var(--os-paper-border);
     --os-radius-panel: 28px;
@@ -12271,9 +12273,9 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
     --os-menu-item-y: 12px;
     --os-menu-item-x: 14px;
     --os-border-surface: var(--os-control-surface-border);
-    --os-border-divider: color-mix(in srgb, var(--os-color-ink) 9%, transparent);
+    --os-border-divider: color-mix(in srgb, var(--os-color-ink) 14%, transparent);
     --os-border-control: var(--os-control-surface-border);
-    --os-border-focus: color-mix(in srgb, var(--os-color-ink) 28%, transparent);
+    --os-border-focus: color-mix(in srgb, var(--os-color-ink) 18%, transparent);
     --os-elevation-input: inset 0 1px 2px rgba(0, 0, 0, 0.10);
 
     /* Retired desktop material families resolve to one canonical surface. */
@@ -12416,7 +12418,7 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
     --os-button-height: 40px;
     --os-button-compact-height: 40px;
     --os-input-bg-focus-neutral: color-mix(in srgb, var(--os-color-ink) 12%, transparent);
-    --os-input-border-focus: color-mix(in srgb, var(--os-color-ink) 22%, transparent);
+    --os-input-border-focus: color-mix(in srgb, var(--os-color-ink) 18%, transparent);
     --os-input-focus-shadow: var(--os-elevation-input);
     --os-elevation-focus: 0 0 0 1px color-mix(in srgb, var(--os-color-ink) 14%, transparent);
   }
@@ -13146,13 +13148,13 @@ body:is(.theme-dark, .theme-light) .store-clear-filters {
     --os-control-surface-bg-active: color-mix(in srgb, var(--os-color-ink) 7.5%, transparent);
     --os-border-surface: var(--os-control-surface-border);
     --os-border-control: var(--os-control-surface-border);
-    --os-border-focus: color-mix(in srgb, var(--os-color-ink) 14%, transparent);
+    --os-border-focus: color-mix(in srgb, var(--os-color-ink) 18%, transparent);
     --os-input-bg: var(--os-control-surface-bg);
     --os-input-bg-hover: var(--os-control-surface-bg-hover);
     --os-input-bg-focus: var(--os-control-surface-bg-active);
     --os-input-bg-focus-neutral: var(--os-control-surface-bg-active);
     --os-input-border: var(--os-control-surface-border);
-    --os-input-border-hover: color-mix(in srgb, var(--os-color-ink) 10%, transparent);
+    --os-input-border-hover: var(--os-control-surface-border);
     --os-input-border-focus: var(--os-border-focus);
     --os-elevation-input: inset 0 1px 1px rgba(0, 0, 0, 0.05);
     --os-elevation-focus: 0 0 0 1px color-mix(in srgb, var(--os-color-ink) 8%, transparent);
