@@ -37,6 +37,14 @@ row must include: web source/runtime evidence, iOS source/runtime evidence,
 UI/layout comparison, action/data/permission comparison, severity, proposed
 iOS change or accepted difference, owner decision, and verification evidence.
 
+- [x] **Phase 0 source inventory baseline — 2026-12-15:** web currently exposes
+  99 `page.tsx` routes and 52 API routes under `src/app`; native iOS exposes six
+  shell destinations (`home`, `community`, `radio`, `library`, `search`, and
+  `account`) through `44OS/App/AppDestination.swift` and five primary tabs
+  through `44OS/App/AppShellView.swift` (Search and Calendar are pushed
+  destinations). The native feature tree contains 126 Swift files. This is an
+  inventory baseline only; route-by-route behavior and parity remain to be
+  audited below.
 - [ ] **Phase 0 — Inventory:** enumerate every web route, iOS destination, shared
   journey, toolbar/menu, modal/sheet, and role-gated surface; identify missing
   or unreachable counterparts.
