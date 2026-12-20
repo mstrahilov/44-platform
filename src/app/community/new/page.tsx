@@ -47,6 +47,7 @@ function NewCommunityThreadContent() {
   const [contextLoading, setContextLoading] = useState(Boolean(contextItemId || contextVideoId));
   const [contextError, setContextError] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageName, setImageName] = useState('');
   const [imageUploading, setImageUploading] = useState(false);
   const [imageError, setImageError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -126,6 +127,7 @@ function NewCommunityThreadContent() {
         userId: user.id,
       });
       setImageUrl(uploaded.publicUrl);
+      setImageName(file.name);
     } catch (uploadError) {
       setImageError(getUploadErrorMessage(uploadError));
     } finally {
@@ -179,36 +181,39 @@ function NewCommunityThreadContent() {
             <OS44Button type="submit" className="community-v11-composer-post" disabled={saving || Boolean(contextError) || !body.trim()}>{saving ? 'Posting…' : 'Post'}</OS44Button>
           </div>
 
-          <div className="community-v11-composer-field-label">
-            <label htmlFor="community-new-body">What&apos;s on your mind?</label>
-            <label className="community-v11-composer-photo" htmlFor={imageInputId} aria-label="Attach Photo" title="Attach Photo">
-              <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <circle cx="8" cy="10" r="1.4" />
-                <path d="m5.5 17 4.2-4.2 3.2 3.1 2.2-2.2 3.4 3.3" />
-              </svg>
-            </label>
-            <input id={imageInputId} className="ui44-file-input-hidden" type="file" accept="image/*" onChange={handleImageChange} disabled={imageUploading || saving} />
-          </div>
-          {imageUrl ? (
-            <div className="community-v11-composer-image-preview">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl} alt="Attached to this post" />
-              <button type="button" aria-label="Remove attached image" onClick={() => setImageUrl('')}>×</button>
-            </div>
-          ) : null}
-          {imageUploading ? <div className="community-v11-composer-upload-status" role="status">Uploading image…</div> : null}
+          <input id={imageInputId} className="ui44-file-input-hidden" type="file" accept="image/*" onChange={handleImageChange} disabled={imageUploading || saving} />
           {imageError ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{imageError}</div> : null}
           <textarea
             id="community-new-body"
             className="ui44-input ui44-textarea ui44-input-bare"
             value={body}
             onChange={event => setBody(event.target.value)}
-            placeholder=""
+            placeholder="What&apos;s on your mind?"
             rows={6}
             autoFocus
             disabled={saving}
           />
+
+          <div className={`community-attach-image-field${imageUrl ? ' is-attached' : ''}`}>
+            <label className="community-attach-image-control" htmlFor={imageInputId}>
+              {imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={imageUrl} alt="" />
+              ) : (
+                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="8" cy="10" r="1.4" />
+                  <path d="m5.5 17 4.2-4.2 3.2 3.1 2.2-2.2 3.4 3.3" />
+                </svg>
+              )}
+              <span>{imageUploading ? 'Uploading Image...' : imageName || 'Attach Image'}</span>
+            </label>
+            {imageUrl ? (
+              <button type="button" className="community-attach-image-clear" aria-label="Remove attached image" onClick={() => { setImageUrl(''); setImageName(''); }}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+            ) : null}
+          </div>
 
           <CommunityMentionSelect
             items={items ?? []}

@@ -58,7 +58,8 @@ export function CommunityMentionSelect({
   const [query, setQuery] = useState('');
   const hasValueOption = items.some(item => item.id === value);
   const selectedItem = items.find(item => item.id === value);
-  const displayLabel = selectedItem?.title || (lockedLabel && !hasValueOption ? lockedLabel : 'Select a release (Optional)');
+  const displayLabel = selectedItem?.title || (lockedLabel && !hasValueOption ? lockedLabel : 'Mention Release');
+  const selectedCreator = selectedItem?.creators?.display_name || selectedItem?.creator || '44 Creator';
   const canClearSelection = Boolean(selectedItem) && !disabled;
 
   useEffect(() => {
@@ -87,16 +88,15 @@ export function CommunityMentionSelect({
 
   return (
     <div ref={rootRef} className="community-mention-field dashboard-field">
-      <label className="dashboard-field-label" htmlFor={selectId}>Mention Release</label>
       <div className="community-mention-picker">
         <button
           id={selectId}
           type="button"
-          className="community-mention-picker-trigger"
+          className={`community-mention-picker-trigger${selectedItem ? ' has-selection' : ''}${selectedItem?.cover_url ? ' has-artwork' : ''}`}
           disabled={disabled}
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-label={canClearSelection ? 'Clear selected release' : 'Select a release'}
+          aria-label={canClearSelection ? 'Clear selected release' : 'Mention Release'}
           onClick={() => {
             if (canClearSelection) {
               onChange('');
@@ -108,8 +108,17 @@ export function CommunityMentionSelect({
             setQuery('');
           }}
         >
-          <span>{displayLabel}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={canClearSelection ? 'm6 6 12 12M18 6 6 18' : 'm6 9 6 6 6-6'} /></svg>
+          {selectedItem?.cover_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="community-mention-picker-leading-artwork" src={selectedItem.cover_url} alt="" />
+          ) : <span className="community-mention-picker-leading-icon" aria-hidden="true">@</span>}
+          {selectedItem ? (
+            <span className="community-mention-picker-trigger-copy">
+              <strong>{displayLabel}</strong>
+              <small>{selectedCreator}</small>
+            </span>
+          ) : <span className="community-mention-picker-trigger-label">{displayLabel}</span>}
+          {canClearSelection ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg> : <span aria-hidden="true" />}
         </button>
         {open ? (
           <div className="community-mention-picker-screen" role="dialog" aria-label="Select a release">
