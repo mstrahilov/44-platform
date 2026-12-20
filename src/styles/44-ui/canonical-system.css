@@ -1351,7 +1351,7 @@ body.theme-dark {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ui44-list-row-interactive:hover {
+.ui44-list-row-interactive:not(.ui44-list-row-track):hover {
     background: var(--44ui-interactive-hover);
   }
 }
@@ -1640,16 +1640,6 @@ body.theme-dark {
 .ui44-track-play {
   display: none;
   font-size: 13px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ui44-list-row-track:hover .ui44-track-number > span:first-child {
-    display: none;
-  }
-
-  .ui44-list-row-track:hover .ui44-track-play {
-    display: inline;
-  }
 }
 
 @media (max-width: 768px) {
@@ -5764,15 +5754,6 @@ body:is(.theme-dark, .theme-light) .ui44-range-input {
     ease-in-out infinite alternate;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .view-track-row:hover
-    .ui44-overflow-track-title[data-overflow="true"]
-    .ui44-overflow-track-title-inner {
-    animation: ui44-track-title-scroll var(--ui44-track-scroll-duration, 4s)
-      ease-in-out infinite alternate;
-  }
-}
-
 @keyframes ui44-track-title-scroll {
   0%,
   18% {
@@ -7013,25 +6994,6 @@ body:is(.theme-dark, .theme-light)
   opacity: 0.48;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body:is(.theme-dark, .theme-light)
-    .ui44-track-row-interactive:not([aria-disabled="true"]):hover {
-    background: var(--44ui-interactive-hover);
-  }
-
-  /* Release detail rows stay visually flat on hover. The track action menu
-     remains available; only the broad gray row highlight is suppressed so it
-     does not read like a selected track. */
-  body:is(.theme-dark, .theme-light)
-    .store-item-detail-page
-    .ui44-track-row-interactive:not([aria-disabled="true"]):hover,
-  body:is(.theme-dark, .theme-light)
-    .store-item-detail-page
-    .view-track-row:hover {
-    background: transparent;
-  }
-}
-
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .ui44-track-row {
     grid-template-columns: 38px minmax(0, 1fr) 48px;
@@ -7467,10 +7429,10 @@ body:is(.theme-dark, .theme-light)
 
 @media (hover: hover) and (pointer: fine) {
   body:is(.theme-dark, .theme-light)
-    .ui44-list-row-interactive:hover,
+    .ui44-list-row-interactive:not(.ui44-list-row-track):hover,
   body:is(.theme-dark, .theme-light)
     .social-structured-clickable:hover
-    > .ui44-list-row-interactive {
+    > .ui44-list-row-interactive:not(.ui44-list-row-track) {
     background: var(--44ui-interactive-hover);
   }
 }
@@ -12483,7 +12445,6 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-r
   border-top: 1px solid var(--os-color-hairline);
 }
 
-body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row:hover,
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row:focus-visible,
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row.ui44-track-row-selected,
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row.view-track-row-selected {
@@ -12491,8 +12452,8 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-r
 }
 
 /* Playback state is communicated by the active title/control, not a solid
-   paper-like row. Keep hover and focus feedback above, but leave the playing
-   track on the ambient surface. */
+   paper-like row. Keep keyboard focus feedback, but leave the playing track
+   on the ambient surface. */
 body:is(.theme-dark, .theme-light)
   .playlist-shared-track-list
   .playlist-track-row:is(.ui44-track-row-selected, .view-track-row-selected, [aria-pressed="true"]) {
@@ -12526,7 +12487,6 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subti
   text-decoration: none;
 }
 
-body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subtitle a:hover,
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subtitle a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 2px;

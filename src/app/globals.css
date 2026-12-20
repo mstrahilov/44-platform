@@ -3062,10 +3062,6 @@ body.theme-dark .product-tile:hover .product-tile-art {
   transition: background 120ms ease, color 120ms ease;
 }
 .view-track-row:first-child { border-top: 0; }
-@media (hover: hover) and (pointer: fine) {
-.view-track-row:hover {
-  background: color-mix(in srgb, var(--os-color-ink) 5%, transparent);
-} }
 .view-track-row-selected,
 .view-track-row:has(.view-track-leading-current) {
   background: color-mix(in srgb, var(--os-color-ink) 7%, transparent);
@@ -3114,26 +3110,11 @@ body.theme-dark .product-tile:hover .product-tile-art {
   visibility: visible;
   pointer-events: auto;
 }
-@media (hover: hover) and (pointer: fine) {
-.view-track-row:hover .view-track-play {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-} }
 .view-track-row-selected .view-track-number,
 .view-track-row:focus-within .view-track-number,
 .view-track-leading-current .view-track-number {
   opacity: 0;
 }
-@media (hover: hover) and (pointer: fine) {
-.view-track-row:hover .view-track-number {
-  opacity: 0;
-} }
-@media (hover: hover) and (pointer: fine) {
-.view-track-play:hover {
-  background: color-mix(in srgb, var(--os-color-ink) 14%, transparent);
-  color: var(--os-color-ink);
-} }
 .view-track-icon {
   position: relative;
   display: block;
@@ -10139,12 +10120,6 @@ body.accent-violet {
     background: transparent;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-
-  .view-track-row:hover {
-    background: transparent;
-  } }
-
   .view-track-leading {
     height: 62px;
     place-items: center;
@@ -10166,12 +10141,6 @@ body.accent-violet {
 .view-track-row:focus-within .view-track-number {
     opacity: 1;
   }
-
-  @media (hover: hover) and (pointer: fine) {
-
-  .view-track-row:hover .view-track-number {
-    opacity: 1;
-  } }
 
   .view-track-title {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;

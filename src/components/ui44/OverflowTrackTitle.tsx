@@ -44,14 +44,11 @@ export function Ui44OverflowTrackTitle({
       className={['view-track-title', 'ui44-overflow-track-title', active ? 'view-track-title-active' : '', className].filter(Boolean).join(' ')}
       data-overflow={String(isOverflowing)}
       data-engaged={String(active || engaged)}
-      onPointerEnter={() => setEngaged(true)}
-      onPointerLeave={() => setEngaged(false)}
       onFocus={() => setEngaged(true)}
       onBlur={() => setEngaged(false)}
       onPointerUp={event => {
         if (event.pointerType === 'touch' && isOverflowing) setEngaged(current => !current);
       }}
-      title={title}
       style={style}
     >
       <span ref={innerRef} className="ui44-overflow-track-title-inner">{title}</span>

@@ -4,6 +4,18 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-20 — Remove web track-list hover treatments
+
+- Removed hover-only row/paper highlights from shared track lists on mobile and
+  desktop web, including the legacy release-track styles and playlist rows.
+- Removed hover-to-play/number swapping and hover-only overflow-title animation;
+  playing-track animation, keyboard focus, and explicit selected states remain.
+- Removed the browser title tooltip from overflow track titles so pointer hover
+  no longer exposes an extra track overlay.
+- Regenerated the application stylesheet. No data, Supabase, or production
+  changes were made; local typecheck, ESLint, playlist/mobile-safe-area
+  contracts, and whitespace checks passed.
+
 ## 2026-12-20 — Prebuffer the next web queue track
 
 - Added a second hidden audio element to the shared web `MusicPlayerProvider`.
