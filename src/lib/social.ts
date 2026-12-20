@@ -99,7 +99,6 @@ export function compactDate(value?: string | null) {
   if (diff < minute) return 'now';
   if (diff < hour) return `${Math.max(1, Math.floor(diff / minute))}m`;
   if (diff < day) return `${Math.floor(diff / hour)}h`;
-  if (diff < day * 7) return `${Math.floor(diff / day)}d`;
 
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }

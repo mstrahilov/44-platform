@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { CenteredMessage, PageShell } from '@/components/Ui';
@@ -12,7 +12,8 @@ import {
 import {
   SocialPostRow,
 } from '@/components/Social';
-import { useTopbarBack } from '@/components/TopbarContext';
+import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
+import { useTopbarBack, useTopbarMobileTrailingAction, useTopbarTitle } from '@/components/TopbarContext';
 import { hasCommunityIdentity } from '@/lib/communityProfile';
 import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import {
@@ -61,6 +62,15 @@ type ThreadProfileState = {
   profile: StudioProfile | null;
 };
 
+function ShareIcon() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
+      <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </svg>
+  );
+}
+
 function roundUp(value: number, pageSize: number) {
   return Math.ceil(Math.max(1, value) / pageSize) * pageSize;
 }
@@ -79,6 +89,32 @@ export default function CommunityThreadPage() {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id ?? null;
   useTopbarBack({ href: '/community', label: 'Community' });
+  useTopbarTitle('Post');
+  const shareThread = useCallback(async () => {
+    const url = new URL(`/community/thread/${id}`, window.location.origin).toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Post', url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
+    } catch (shareError) {
+      if (shareError instanceof DOMException && shareError.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(url);
+        window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
+      } catch {
+        // Clipboard access may be unavailable in an embedded browser.
+      }
+    }
+  }, [id]);
+  const mobileShareAction = useMemo(() => (
+    <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Share post" title="Share post" onClick={() => void shareThread()}>
+      <ShareIcon />
+    </button>
+  ), [shareThread]);
+  useTopbarMobileTrailingAction(mobileShareAction);
 
   const [thread, setThread] = useState<CommunityV11Post | null>(null);
   const [replies, setReplies] = useState<CommunityV11Reply[]>([]);
@@ -584,7 +620,6 @@ export default function CommunityThreadPage() {
               repliers={repliers}
               onLike={toggleLike}
               onReplyClick={() => focusComposer(null)}
-              replyActionLabel="Reply"
               canDelete={isThreadAuthor}
               canEdit={isThreadAuthor}
               onDelete={deleteThread}
@@ -592,7 +627,8 @@ export default function CommunityThreadPage() {
               onReport={() => openReport({ kind: 'post', id: thread.id })}
               disabled={liking}
               titleSize="lg"
-              handleOnly
+              handleOnly={false}
+              showAuthorHandle={false}
               rowClickable={false}
               meta={intent === 'general' ? undefined : (
                 <span className="community-intent-label">{COMMUNITY_INTENT_LABELS[intent]}</span>
@@ -607,11 +643,6 @@ export default function CommunityThreadPage() {
               onCancelEdit={cancelEditingThread}
             />
           </div>
-
-          <header className="community-thread-replies-heading">
-            <h1>Replies</h1>
-            <span>{directReplies.length}</span>
-          </header>
 
           <div className="community-thread-reply-list" aria-live="polite">
             {directReplies.length === 0 ? (
@@ -880,7 +911,6 @@ function ReplyRow({
       liked={liked}
       onLike={onLike}
       onReplyClick={onReply}
-      replyActionLabel="Reply"
       canDelete={canDelete}
       canEdit={canDelete}
       onDelete={onDelete}
@@ -890,7 +920,8 @@ function ReplyRow({
       }}
       onReport={onReport}
       disabled={likeDisabled}
-      handleOnly
+      handleOnly={false}
+      showAuthorHandle={false}
       rowClickable={false}
       editing={editing}
       editBody={editBody}

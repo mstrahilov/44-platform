@@ -252,9 +252,10 @@ retains safe-area and edge-to-edge behavior. The Discover Merch shelf orders
 items by explicit merch sort order, apparel/accessory priority, then the shared
 release-date, creator-name, and stable tie-break rules. Desktop shell edges
 belong to the viewport or native window rather than an extra nested frame.
-The mobile Discover rail order is Featured, Music, Videos, Books, Assets,
-Games, Merch. Assets groups beats and sample packs. The Browse Merch shelf's
-arrow opens the Merch tab, which lists all available merch.
+The mobile Discover rail order is Featured, Music, Videos, Books, Assets, and
+Games. Assets groups beats and sample packs. Merch remains available through
+its direct catalog route, but is intentionally not a Home rail tab or Home
+shelf.
 
 ### Verified responsive behavior
 
@@ -265,8 +266,12 @@ available from the app toolbar; Discover provides Search on the left and
 Calendar on the right, while Community no longer owns the Calendar entry.
 Support is reachable from Account. At desktop width, navigation moves to a
 left sidebar, content uses the wider center column, and contextual panels may
-occupy a right rail. The Community feed uses that rail for New Members. These
-are responsive presentations of the same product, not separate products.
+occupy a right rail. The Community feed uses that rail for New Members. New
+Members is intentionally a desktop-only discovery panel and is not rendered in
+the mobile web presentation; it must not be treated as an iOS/mobile parity
+gap. These are responsive presentations of the same product with distinct
+surface responsibilities: mobile is the native-like phone experience, while
+desktop is the wider workspace.
 
 Keep deployment identities explicit during audits: `https://app.44os.com` is
 the live web application; `http://localhost:3000` is the current uncommitted
@@ -321,10 +326,11 @@ The current iPhone navigation has Home, Community, Radio, Library, and Account
 as its five primary destinations. Discover keeps Search on the left and opens
 Calendar from the right side of its toolbar; Community does not own that
 Calendar entry. Search scopes include All Results, Items, Members, Posts, and
-Help. The Community composer offers Update, Question, Showcase, and
-Collaboration; an untagged post is the General case, and Assistance is retained
-for old posts without being offered as a new tag. Settings offers account
-deletion behind a confirmation step.
+Help. The Community composer creates General posts without offering a new-post
+tag picker; historical Update, Question, Showcase, Collaboration, and
+Assistance intents remain readable and filterable for existing content. Item
+references and member mentions remain separate composer controls. Settings
+offers account deletion behind a confirmation step.
 These native controls preserve the product semantics while using native
 presentation.
 
@@ -368,7 +374,7 @@ Milestones tracks incomplete actions and the pending browser comparisons.
 | Library relationships | Removing a free saved relationship differs from hiding an acquired entry; hiding does not revoke purchase history or entitlement. Public preview playback and protected authorization are separate. Books resolve an authorized reading URL or an available preview before opening the native reader. | `Features/Library/LibraryItemDetailView.swift:187`, `:225`; `LibraryRepository.swift` |
 | Playlists | Owner-scoped create, rename, delete, track selection/removal/reorder and artwork upload are implemented. Create initially asks for a title; artwork belongs to later editing. Normal track rows play valid public audio. Editing is not a single transaction: artwork and track additions can persist before Done; Done saves ordered tracks and title separately. | `Features/Library/LibraryView.swift`; `PlaylistDetailView.swift`; `LibraryRepository.swift:563` |
 | Radio and player | Radio's displayed synchronized track supplies Add to Playlist even while playback is stopped. The toolbar has an icon-only Add to Playlist control at left and a standalone Share control at right. Disable Add to Playlist while signed out or when no synchronized track is available. Radio is one synchronized stream: seeking, queue navigation and shuffle are not its controls. On-demand tracks use the shared queue, seek, skip, shuffle and retry controls. On mobile web, expanded Now Playing and Queue fill the viewport and cover app navigation; Now Playing uses a blurred current-artwork backdrop, solid white Play, floating Previous/Next icons (triangle plus end bar), and iOS-matched artwork and title/artist sizing, while Queue retains Paper. Shuffle and Queue use matching inactive icon color and accent-only selected states. Playback accepts public HTTPS sources in the current implementation. | `Features/Radio/RadioView.swift`; `src/app/radio/page.tsx`; `src/components/Topbar.tsx`; `src/components/MusicPlayer.tsx`; `src/app/globals.css`; `Playback/PlayerStore.swift:534`; `Playback/PlaybackPresentationView.swift:255` |
-| Community | General is untagged; current tag choices are Update, Question, Showcase and Collaboration. The composer has one image attachment and one formal Item reference. Inline member mentions are separate from that Item reference. A composer opened for a particular release locks its reference, submits General and omits photo attachment. Update creation requires an Item. Owner edits/deletes, likes, threaded replies and post reports invoke repositories. The native thread reply menu exposes share/copy and owner edit/delete; it has no report-reply action. | `Features/Community/CommunityView.swift:823`, `:1067`, `:1117`, `:1150`, `:1715`, `:2157-2295`; `CommunityRepository.swift:324`, `:474`, `:625` |
+| Community | New posts are General by default; the composer no longer offers a post-intent/tag picker. Historical Update, Question, Showcase, Collaboration, and Assistance intents remain readable and filterable. The composer has one image attachment, one formal Item reference, and separate inline member mentions. A composer opened for a particular release locks its reference, submits General and omits photo attachment. Owner edits/deletes, likes, threaded replies and post reports invoke repositories. The native thread reply menu exposes share/copy and owner edit/delete; it has no report-reply action. | `Features/Community/CommunityView.swift`; `CommunityRepository.swift:324`, `:474`, `:625`; `src/app/community/page.tsx`; `src/app/community/new/page.tsx` |
 | Search | Debounced public search combines published Items, published profiles, visible Community posts and bundled help articles; scopes filter those results. Invalid/short, loading, failure, empty and scope-empty states differ. Account-scoped recent-result cache fallback is labelled in the UI. | `Features/Search/SearchRepository.swift:12`, `:187`; `SearchView.swift:81`, `:153` |
 | Messages | Inbox/thread pagination, recipient lookup, direct-conversation creation, text sending, read marking and per-member archive are implemented. Text is bounded to 4,000 characters. Drafts are scoped to account/conversation. Archiving updates membership, not the other member's messages. Opening a thread can write its read timestamp. | `Features/Messages/MessageRepository.swift`; `MessageStore.swift:395`; `MessageView.swift` |
 | Notifications | Activity history and seller notices have filters and destination routes. Read state is persisted separately. Device alert preferences are stored per account on the device and do not remove in-app history. Merely entering a read-marking route is not a mutation-free runtime check. | `Features/Notifications/NotificationRepository.swift`; `NotificationStore.swift:95`; `NotificationPreferences.swift:65` |

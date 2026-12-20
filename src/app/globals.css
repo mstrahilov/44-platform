@@ -752,6 +752,9 @@ body:is(.theme-dark, .theme-light) .information-dialog.ui44-dialog-surface.ui44-
 .os-icon-search        { --os-icon-url: url('/icons/top%20bar/SEARCH.svg'); }
 .os-icon-notifications { --os-icon-url: url('/icons/top%20bar/NOTIFICATIONS.svg'); }
 .os-icon-user          { --os-icon-url: url('/icons/top%20bar/USER.svg'); }
+.os-icon-filter-sort   { --os-icon-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M8 4l-3 3M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3'/%3E%3C/svg%3E"); }
+.os-icon-filter-format { --os-icon-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='6' height='6' rx='1'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1'/%3E%3C/svg%3E"); }
+.os-icon-filter-creator { --os-icon-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20c.6-3.2 3.1-5 7-5s6.4 1.8 7 5'/%3E%3C/svg%3E"); }
 
 /* Sidebar and mobile-navigation icons swap to their filled companion without changing size or color. */
 .mobile-dock-item .os-icon-search {
@@ -3721,6 +3724,55 @@ body.theme-dark .os-home-panel {
   gap: 5px;
 }
 
+.store-filter-group-inline {
+  display: block;
+}
+
+.store-filter-select-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.store-filter-select-row > .os-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--os-color-ink);
+}
+
+.store-filter-select-row > .ui44-select-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Catalog selectors follow the lightweight Studio menu treatment: the
+   surrounding paper menu supplies the surface, while each choice reads as
+   text plus a caret instead of a nested filled field. */
+.store-filter-select-row .ui44-input-select {
+  min-height: 38px;
+  padding: 7px 36px 7px 0;
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.store-filter-select-row .ui44-input-select:hover,
+.store-filter-select-row .ui44-input-select:focus {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.store-filter-select-row .ui44-input-select:focus-visible {
+  outline-color: var(--44ui-input-border-focus);
+  outline-offset: 3px;
+}
+
+.store-filter-select-row .ui44-select-caret {
+  right: 5px;
+}
+
 .store-filter-label {
   color: var(--os-color-ink-muted);
   font-size: 11px;
@@ -5457,6 +5509,12 @@ body:is(.theme-dark, .theme-light) .web-push-prompt.ui44-paper-menu {
   display: block;
 }
 
+/* Keep release covers as crisp and saturated as the native item surface. The
+   ambient artwork layer remains blurred; only the visible cover is corrected. */
+:is(.store-item-detail-page, .library-detail-page) .view-album-cover > img {
+  filter: saturate(1.06) contrast(1.04);
+}
+
 .view-album-cover-book {
   position: relative;
   width: clamp(240px, 23vw, 368px);
@@ -6161,13 +6219,20 @@ body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-link {
   gap: 12px;
 }
 
-.discover-creator-main img {
+.discover-creator-avatar {
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
   border-radius: 50%;
-  object-fit: cover;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+
+.discover-creator-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .discover-creator-main strong {
@@ -9575,18 +9640,21 @@ body.accent-violet {
    ========================================================= */
 @media (max-width: 768px) {
   :root {
-    --os-content-inset: 18px;
+    /* Match iOS: 16pt content margins, 44pt controls, and a 60pt toolbar
+       band (leaving 8pt above and below each toolbar control). */
+    --os-content-inset: 16px;
     --os-detail-inset: 10px;
-    --os-page-pad: 18px;
+    --os-page-pad: 16px;
     --os-section-gap: 34px;
     --os-app-header-pad-top: 26px;
     --os-app-header-pad-bottom: 22px;
     --os-type-display-size: 32px;
     --os-type-display-line: 36px;
-    --os-topbar-content-height: 56px;
+    --os-topbar-content-height: 60px;
     --os-topbar-pill-height: 36px;
     --os-topbar-edge-inset: 10px;
-    --os-topbar-left-inset: 10px;
+    --os-topbar-left-inset: 16px;
+    --os-topbar-right-inset: 16px;
   }
 
   html,
@@ -9601,7 +9669,7 @@ body.accent-violet {
 
   .os-topbar {
     height: var(--os-topbar-height);
-    padding: var(--os-safe-area-top) 10px 0;
+    padding: var(--os-safe-area-top) var(--os-content-inset) 0;
     gap: 8px;
   }
 
@@ -10348,7 +10416,7 @@ body.accent-violet {
   }
 
   .social-feed-list {
-    padding: 0 16px;
+    padding: 0 var(--os-content-inset);
   }
 
   .social-row {
@@ -10529,14 +10597,10 @@ body.accent-violet {
 
 @media (max-width: 420px) {
   :root {
-    --os-content-inset: 14px;
+    --os-content-inset: 16px;
     --os-detail-inset: 14px;
-  }
-
-  .os-topbar-icon-button,
-  .os-topbar-avatar {
-    width: 38px;
-    height: 38px;
+    --os-topbar-left-inset: 16px;
+    --os-topbar-right-inset: 16px;
   }
 
   .os-topbar-tab {

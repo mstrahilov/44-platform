@@ -3013,6 +3013,8 @@ body:is(.theme-dark, .theme-light)
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-row.ui44-list-row-community .social-time {
     order: initial !important;
     margin-left: 0 !important;
+    color: var(--os-color-ink-secondary) !important;
+    font: 400 15px/20px var(--44ui-font-app) !important;
   }
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-row.ui44-list-row-community .social-actions .social-action-like {
@@ -3166,6 +3168,250 @@ body:is(.theme-dark, .theme-light) .community-post-tag-field {
 
 body:is(.theme-dark, .theme-light) .community-mention-field {
   gap: 8px;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker {
+  position: relative;
+  width: 100%;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--os-color-ink) 16%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--os-color-ink) 9%, transparent);
+  color: var(--os-color-ink-secondary);
+  font: 400 17px/22px var(--44ui-font-app);
+  text-align: left;
+  cursor: pointer;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-trigger:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-trigger svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-screen {
+  position: fixed;
+  z-index: 520;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--os-paper-border);
+  background: var(--os-paper-bg);
+  box-shadow: var(--os-shadow-modal);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-screen-header {
+  display: grid;
+  min-height: 74px;
+  flex: 0 0 auto;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) var(--os-content-inset) 12px;
+  border-bottom: 0;
+  background: var(--os-paper-bg);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-screen-header h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 20px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--os-color-hairline);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--os-color-ink);
+  cursor: pointer;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-screen-content {
+  width: min(100%, 700px);
+  min-width: 0;
+  margin: 0 auto;
+  overflow: auto;
+  padding: 16px var(--os-content-inset) max(22px, env(safe-area-inset-bottom));
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-screen-content .community-mention-picker-list {
+  max-height: none;
+  overflow: visible;
+  padding-inline: 0;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px;
+  color: var(--os-color-ink-secondary);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search.library-search-field {
+  min-height: 56px;
+  margin: 0 0 16px;
+  padding: 0 16px;
+  border: 1px solid var(--44ui-panel-border);
+  border-radius: var(--os-radius-pill);
+  background: var(--os-control-surface-bg);
+  box-shadow: var(--os-elevation-input);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent;
+  color: var(--os-color-ink);
+  font: 400 17px/22px var(--44ui-font-app);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input::placeholder {
+  color: var(--os-color-ink-muted);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input[type='search']::-webkit-search-cancel-button,
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input[type='search']::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-list {
+  display: grid;
+  gap: 6px;
+  max-height: calc(min(62dvh, 520px) - 52px);
+  overflow-y: auto;
+  padding: 0 10px 10px;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-row {
+  display: grid;
+  width: 100%;
+  min-height: 64px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--os-color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-row:hover,
+body:is(.theme-dark, .theme-light) .community-mention-picker-row.is-selected {
+  border-color: color-mix(in srgb, var(--os-color-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--os-color-accent) 12%, transparent);
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-row img,
+body:is(.theme-dark, .theme-light) .community-mention-picker-artwork {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--os-glass-recessed-bg);
+  color: var(--os-color-ink-muted);
+  font-weight: 700;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-copy strong,
+body:is(.theme-dark, .theme-light) .community-mention-picker-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-copy strong {
+  font-weight: 650;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-copy small {
+  color: var(--os-color-ink-muted);
+  font-size: 14px;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-check {
+  color: var(--os-color-accent);
+  font-weight: 700;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-empty {
+  padding: 16px 10px 20px;
+  color: var(--os-color-ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  body:has(.community-mention-picker-screen) .app-main-content {
+    overflow: hidden !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-mention-picker-screen {
+    bottom: var(--os-mobile-shell-bottom, 72px);
+  }
 }
 
 body:is(.theme-dark, .theme-light) .community-post-tag-remove {
@@ -5074,7 +5320,14 @@ body:is(.theme-dark, .theme-light)
   border-color: var(--44ui-input-border);
   outline-color: var(--44ui-input-border-focus);
   background: var(--44ui-input-background-focus);
-  box-shadow: none;
+  box-shadow: none !important;
+}
+
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input:focus,
+body:is(.theme-dark, .theme-light) .community-mention-picker-search input:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 body:is(.theme-dark, .theme-light) .ui44-textarea:not(.ui44-input-bare) {
@@ -5509,6 +5762,77 @@ body:is(.theme-dark, .theme-light)
   min-width: min(320px, calc(100vw - 32px));
   padding: 14px;
   gap: 12px;
+}
+
+/* Home catalog selectors sit directly on the filter paper surface. Keep the
+   native select accessible, but remove the nested field treatment so the row
+   reads as icon, selected value, and caret like the Studio menus. */
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select {
+  min-height: 38px;
+  width: 100%;
+  max-width: none;
+  padding: 7px 28px 7px 0;
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  > .ui44-select-control {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select:hover,
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select:focus {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select:focus,
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select:focus-visible {
+  outline: none;
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row:focus-within
+  > .os-icon {
+  color: var(--os-color-accent);
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row:focus-within
+  .ui44-select-caret {
+  border-color: var(--os-color-accent);
+}
+
+/* The row itself supplies the focus acknowledgement above. Do not draw the
+   global rectangular focus ring around only the native select while its
+   browser option list is open. */
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-input-select:is(:focus, :focus-visible) {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+body:is(.theme-dark, .theme-light)
+  .store-filter-select-row
+  .ui44-select-caret {
+  right: 11px;
 }
 
 /* Notification content benefits from a wider readable measure. Keeping this
@@ -6107,7 +6431,7 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
 
   body:is(.theme-dark, .theme-light)
     .page-filter-popover:has(.store-filter-group) {
-    width: min(280px, calc(100vw - (var(--44ui-page-inset) * 2)));
+    width: min(216px, calc(100vw - (var(--44ui-page-inset) * 2)));
     min-width: 0;
     max-width: calc(100vw - (var(--44ui-page-inset) * 2));
   }
@@ -6499,6 +6823,18 @@ body:is(.theme-dark, .theme-light)
   body:is(.theme-dark, .theme-light)
     .ui44-track-row-interactive:not([aria-disabled="true"]):hover {
     background: var(--44ui-interactive-hover);
+  }
+
+  /* Release detail rows stay visually flat on hover. The track action menu
+     remains available; only the broad gray row highlight is suppressed so it
+     does not read like a selected track. */
+  body:is(.theme-dark, .theme-light)
+    .store-item-detail-page
+    .ui44-track-row-interactive:not([aria-disabled="true"]):hover,
+  body:is(.theme-dark, .theme-light)
+    .store-item-detail-page
+    .view-track-row:hover {
+    background: transparent;
   }
 }
 
@@ -7484,6 +7820,7 @@ body:is(.theme-dark, .theme-light) .ui44-paper-menu-item {
   letter-spacing: 0;
   text-align: left;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 body:is(.theme-dark, .theme-light)
@@ -9738,14 +10075,6 @@ body:is(.theme-dark, .theme-light) .community-v11-opening {
   min-width: 0;
 }
 
-body:is(.theme-dark, .theme-light) .community-intent-rail {
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-  border-bottom: 0;
-  scrollbar-width: none;
-}
-
 @media (min-width: 769px) {
   body:is(.theme-dark, .theme-light) .community-v11-opening {
     gap: 0;
@@ -9772,10 +10101,6 @@ body:is(.theme-dark, .theme-light) .community-intent-rail {
     ));
   }
 
-}
-
-body:is(.theme-dark, .theme-light) .community-intent-rail::-webkit-scrollbar {
-  display: none;
 }
 
 body:is(.theme-dark, .theme-light) .community-v11-composer {
@@ -10284,7 +10609,7 @@ body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
       var(--os-safe-area-top)
       var(--os-content-inset)
       0
-      calc(var(--os-content-inset) - 4px);
+      var(--os-content-inset);
   }
 
   body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-back {
@@ -10529,14 +10854,6 @@ body:is(.theme-dark, .theme-light) .social-row-show-more {
     letter-spacing: 0;
   }
 
-  body:is(.theme-dark, .theme-light) .community-intent-rail {
-    width: calc(100% + (2 * var(--os-content-inset)));
-    margin-inline: calc(-1 * var(--os-content-inset));
-    padding-inline: var(--os-content-inset);
-    border-bottom: 0;
-    scroll-padding-inline: var(--os-content-inset);
-  }
-
   body:is(.theme-dark, .theme-light) .community-v11-page > .ui44-status,
   body:is(.theme-dark, .theme-light) .community-v11-page > .community-v11-composer {
     margin-top: 18px;
@@ -10548,7 +10865,7 @@ body:is(.theme-dark, .theme-light) .social-row-show-more {
     > .social-feed-panel.ui44-panel {
     width: calc(100% + (2 * var(--os-content-inset)));
     max-width: none;
-    margin-top: 32px;
+    margin-top: 16px;
     margin-inline: calc(-1 * var(--os-content-inset));
     border-top: 0;
     border-right: 0;
@@ -13082,4 +13399,265 @@ body:is(.theme-dark, .theme-light)
   .login-page .login-shell-existing-account .login-forgot-password:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+
+/* Post-thread parity: the thread is a single conversation surface on mobile.
+   Keep the feed card primitives untouched; only the dedicated thread route
+   gets the attached root/reply treatment used by the native post screen. */
+@media (max-width: 768px) {
+  body:has(.community-thread-v11) .os-topbar {
+    border-bottom-color: transparent;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-thread-v11 {
+    /* .view-hub already owns the mobile page gutter. Do not add a second
+       thread-specific inset; the Post card should sit on the same rail as
+       main Community cards. */
+    padding-inline: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-conversation {
+    gap: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-root.ui44-panel {
+    width: 100%;
+    margin: 0;
+    border: 1px solid var(--44ui-panel-border);
+    border-bottom: 0;
+    border-radius: var(--44ui-radius-glass) var(--44ui-radius-glass) 0 0;
+    background: var(--44ui-material-glass);
+    box-shadow: var(--44ui-elevation-flat);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-root
+    > .social-row {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-root
+    .social-avatar {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply-list {
+    width: 100%;
+    margin: 0;
+    position: relative;
+    border: 1px solid var(--44ui-panel-border);
+    border-top: 0 !important;
+    border-radius: 0 0 var(--44ui-radius-glass) var(--44ui-radius-glass);
+    background: var(--44ui-material-glass);
+    box-shadow: var(--44ui-elevation-flat);
+  }
+
+  /* Keep the root/replies seam visible with the same faint divider tint as
+     native iOS. This pseudo-element avoids older list-border rules turning
+     the seam into a dark or missing line. */
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply-list::before {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--44ui-panel-border);
+    content: '';
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply-list
+    > .community-thread-branch
+    + .community-thread-branch {
+    border-top: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply-list
+    > .community-thread-branch:last-child
+    > .community-thread-reply {
+    border-bottom-right-radius: var(--44ui-radius-glass);
+    border-bottom-left-radius: var(--44ui-radius-glass);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch:has(.community-thread-branch-replies)
+    > .community-thread-reply {
+    border-radius: 0;
+  }
+
+  /* Keep the connector behind the circular avatar artwork, matching the
+     native thread treatment instead of drawing through the image. */
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply
+    > .ui44-reply-avatar-link {
+    position: relative;
+    z-index: 2;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply
+    > .ui44-reply-avatar-link
+    .social-avatar {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Draw only avatar-to-avatar connector segments. A row starts its segment
+     at its avatar center and the following row finishes the segment at its
+     own center; the final reply therefore never has a dangling line below it. */
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch:has(.community-thread-branch-replies)
+    > .community-thread-reply::after,
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch-replies
+    .community-thread-reply:not(:last-child)::after {
+    position: absolute;
+    z-index: 0;
+    top: 33px;
+    bottom: 0;
+    left: 32px;
+    width: 2px;
+    background: var(--44ui-panel-border);
+    content: '';
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch-replies
+    .community-thread-reply::before {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 32px;
+    width: 2px;
+    height: 33px;
+    background: var(--44ui-panel-border);
+    content: '';
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply.ui44-list-row-reply {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px;
+    border-bottom: 0;
+    border-radius: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply
+    .social-avatar {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+
+  /* Reply copy belongs to the avatar's content column. The root post keeps
+     its full-width body/image treatment, while every reply (including a
+     nested reply) is inset so the connector can visibly join its avatars. */
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-reply
+    :is(.ui44-community-content, .social-actions) {
+    grid-column: 2;
+  }
+
+  /* Thread metadata follows the native order: display name, date, then the
+     trailing overflow control. The date must not consume the row's flexible
+     space before the three-dot menu. */
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-row-meta
+    .social-time-dot {
+    display: inline-block !important;
+    order: 0 !important;
+    margin-inline: 0 2px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-row-meta
+    .social-author-name {
+    width: auto !important;
+    flex: 0 1 auto !important;
+    order: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-row-meta {
+    justify-content: flex-start;
+    display: flex;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-row-meta
+    .social-time {
+    order: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-row-meta-trailing {
+    display: inline-flex !important;
+    margin-left: auto !important;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .social-more-button {
+    display: grid;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    color: var(--os-color-ink);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch-replies {
+    margin-left: 0;
+    border-left: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .community-thread-v11
+    .community-thread-branch-replies
+    .community-thread-reply {
+    grid-template-columns: 34px minmax(0, 1fr);
+    position: relative;
+    z-index: 1;
+    padding-left: 16px;
+  }
 }

@@ -102,7 +102,6 @@ const MOBILE_DISCOVER_CATEGORIES: Array<{
   { category: 'books', filter: 'book', label: 'Books', href: '/store/books' },
   { category: 'sample-packs', filter: 'asset', label: 'Assets', href: '/store/sample-packs' },
   { category: 'games', filter: 'interactive', label: 'Games', href: '/store/games' },
-  { category: 'merch', filter: 'physical', label: 'Merch', href: '/store/merch' },
 ];
 
 function matchesStoreExperience(product: Product, experience: StoreFilter | ProductExperience | null) {
@@ -150,7 +149,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [sortBy, setSortBy] = useState<StoreSort>('release-date');
   const [typeFilter, setTypeFilter] = useState('all');
   const [urlFilterReady, setUrlFilterReady] = useState(false);
-  const [tagFilter, setTagFilter] = useState('all');
   const [creatorFilter, setCreatorFilter] = useState('all');
   const [beatBpmMin, setBeatBpmMin] = useState('');
   const [beatBpmMax, setBeatBpmMax] = useState('');
@@ -278,7 +276,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   }, [hasBeatProducts, products, selectedExperience]);
   const effectiveTypeFilter = category === 'beats'
     ? 'Beat'
-    : selectedExperience
+    : selectedExperience && availableTypes.length > 1
     ? availableTypes.find(type => type.toLowerCase() === typeFilter.toLowerCase()) ?? 'all'
     : 'all';
   const browsingBeats = beatReviewSurfacesEnabled
@@ -290,24 +288,12 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   )).filter(Boolean))).sort(), [products]);
   const availableBeatMoods = useMemo(() => Array.from(new Set(products.filter(isBeatProduct).flatMap(product => product.beat?.moods ?? []))).sort(), [products]);
   const availableBeatInstruments = useMemo(() => Array.from(new Set(products.filter(isBeatProduct).flatMap(product => product.beat?.instruments ?? []))).sort(), [products]);
-  const availableTags = useMemo(() => {
-    if (!selectedExperience) return [];
-    return Array.from(new Set(products
-      .filter(product => matchesStoreExperience(product, selectedExperience) && (effectiveTypeFilter === 'all' || itemMatchesStoreType(product, effectiveTypeFilter)))
-      .flatMap(product => (product.browse_tags ?? []).map(tag => tag.label))
-    )).sort((a, b) => a.localeCompare(b));
-  }, [effectiveTypeFilter, products, selectedExperience]);
-  const effectiveTagFilter = selectedExperience
-    && availableTags.some(tag => tag.toLowerCase() === tagFilter.toLowerCase())
-    ? tagFilter
-    : 'all';
   const availableCreators = useMemo(() => {
     const creators = new Map<string, string>();
     products
       .filter(product => {
         if (!matchesStoreExperience(product, selectedExperience)) return false;
         if (effectiveTypeFilter !== 'all' && !itemMatchesStoreType(product, effectiveTypeFilter)) return false;
-        if (effectiveTagFilter !== 'all' && !(product.browse_tags ?? []).some(tag => tag.label.toLowerCase() === effectiveTagFilter.toLowerCase())) return false;
         return true;
       })
       .forEach(product => creators.set(
@@ -315,7 +301,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
         product.creators?.display_name || product.creators?.username || product.creator,
       ));
     return Array.from(creators, ([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label));
-  }, [effectiveTagFilter, effectiveTypeFilter, products, selectedExperience]);
+  }, [effectiveTypeFilter, products, selectedExperience]);
   const effectiveCreatorFilter = creatorFilter === 'following' && followedProfileIds.size > 0
     ? 'following'
     : availableCreators.some(creator => creator.id === creatorFilter) ? creatorFilter : 'all';
@@ -343,7 +329,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
         if (beatInstrument !== 'all' && !product.beat.instruments.includes(beatInstrument)) return false;
         if (beatTier !== 'all' && !product.beat.availableTierCodes.includes(beatTier)) return false;
       }
-      if (effectiveTagFilter !== 'all' && !(product.browse_tags ?? []).some(tag => tag.label.toLowerCase() === effectiveTagFilter.toLowerCase())) return false;
       if (effectiveCreatorFilter === 'following' && !(product.author_id && followedProfileIds.has(product.author_id))) return false;
       if (effectiveCreatorFilter !== 'all' && effectiveCreatorFilter !== 'following' && creatorFilterKey(product) !== effectiveCreatorFilter) return false;
       if (!normalizedQuery) return true;
@@ -351,10 +336,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       const taxonomy = [product.browse_type?.label, ...(product.browse_tags ?? []).map(tag => tag.label)].filter(Boolean).join(' ');
       return `${product.title} ${creator} ${taxonomy}`.toLowerCase().includes(normalizedQuery);
     }).sort(sortBy === 'recently-added' ? compareRecentlyAddedProducts : comparePublicCatalogProducts);
-  }, [beatBpmMax, beatBpmMin, beatFiltersVisible, beatInstrument, beatKey, beatMood, beatTier, category, effectiveCreatorFilter, effectiveFilter, effectiveTagFilter, effectiveTypeFilter, followedProfileIds, frontDoor, products, query, sortBy]);
+  }, [beatBpmMax, beatBpmMin, beatFiltersVisible, beatInstrument, beatKey, beatMood, beatTier, category, effectiveCreatorFilter, effectiveFilter, effectiveTypeFilter, followedProfileIds, frontDoor, products, query, sortBy]);
   const hasActiveFacetFilters = (Boolean(selectedExperience) && sortBy !== 'release-date')
     || (effectiveTypeFilter !== 'all' && !browsingBeats)
-    || effectiveTagFilter !== 'all'
     || effectiveCreatorFilter !== 'all'
     || (beatFiltersVisible && Boolean(beatBpmMin || beatBpmMax || beatKey !== 'all' || beatMood !== 'all' || beatInstrument !== 'all' || beatTier !== 'all'));
   const showProductGrid = category !== 'all'
@@ -376,23 +360,26 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       </label>}
       {showStoreFilter && <FilterPopover label={`Filter ${surfaceName}`} active={hasActiveFacetFilters}>
         {() => <>
-          {selectedExperience && category !== 'beats' && <label className="store-filter-group">
-            <span className="store-filter-label">Sort by</span>
-            <Ui44SelectInput value={sortBy} onChange={event => setSortBy(event.target.value as StoreSort)}>
-              <option value="release-date">Release date</option>
-              <option value="recently-added">Recently added</option>
-            </Ui44SelectInput>
+          {selectedExperience && category !== 'beats' && <label className="store-filter-group store-filter-group-inline">
+            <span className="store-filter-select-row">
+              <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
+              <Ui44SelectInput aria-label="Sort by" value={sortBy} onChange={event => setSortBy(event.target.value as StoreSort)}>
+                <option value="release-date">Release Date</option>
+                <option value="recently-added">Recently Added</option>
+              </Ui44SelectInput>
+            </span>
           </label>}
-          {selectedExperience && <label className="store-filter-group">
-            <span className="store-filter-label">{selectedExperience === 'music' ? 'Release type' : 'Type'}</span>
-            <Ui44SelectInput value={effectiveTypeFilter} onChange={event => {
-              setTypeFilter(event.target.value);
-              setTagFilter('all');
-              setCreatorFilter('all');
-            }}>
-              <option value="all">Any type</option>
-              {availableTypes.map(type => <option key={type} value={type}>{type}</option>)}
-            </Ui44SelectInput>
+          {selectedExperience && availableTypes.length > 1 && <label className="store-filter-group store-filter-group-inline">
+            <span className="store-filter-select-row">
+              <span className="os-icon os-icon-filter-format" aria-hidden="true" />
+              <Ui44SelectInput aria-label="Format" value={effectiveTypeFilter} onChange={event => {
+                setTypeFilter(event.target.value);
+                setCreatorFilter('all');
+              }}>
+                <option value="all">All Formats</option>
+                {availableTypes.map(type => <option key={type} value={type}>{type}</option>)}
+              </Ui44SelectInput>
+            </span>
           </label>}
           {beatFiltersVisible && <>
             <div className="store-filter-group">
@@ -407,25 +394,19 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
             <label className="store-filter-group"><span className="store-filter-label">Instrument</span><Ui44SelectInput value={beatInstrument} onChange={event => setBeatInstrument(event.target.value)}><option value="all">Any instrument</option>{availableBeatInstruments.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
             <label className="store-filter-group"><span className="store-filter-label">License</span><Ui44SelectInput value={beatTier} onChange={event => setBeatTier(event.target.value)}><option value="all">Any tier</option>{['basic','premium','trackout','exclusive'].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</Ui44SelectInput></label>
           </>}
-          {availableTags.length > 0 && <label className="store-filter-group">
-            <span className="store-filter-label">Tags</span>
-            <Ui44SelectInput value={effectiveTagFilter} onChange={event => { setTagFilter(event.target.value); setCreatorFilter('all'); }}>
-              <option value="all">Any tag</option>
-              {availableTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
-            </Ui44SelectInput>
-          </label>}
-          <label className="store-filter-group">
-            <span className="store-filter-label">Creator</span>
-            <Ui44SelectInput value={effectiveCreatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
-              <option value="all">Any creator</option>
-              {availableCreators.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
-            </Ui44SelectInput>
+          <label className="store-filter-group store-filter-group-inline">
+            <span className="store-filter-select-row">
+              <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
+              <Ui44SelectInput aria-label="Creator" value={effectiveCreatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
+                <option value="all">Any Creator</option>
+                {availableCreators.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
+              </Ui44SelectInput>
+            </span>
           </label>
           {hasActiveFacetFilters && (
             <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => {
               setSortBy('release-date');
               setTypeFilter('all');
-              setTagFilter('all');
               setCreatorFilter('all');
               setBeatBpmMin(''); setBeatBpmMax(''); setBeatKey('all'); setBeatMood('all'); setBeatInstrument('all'); setBeatTier('all');
             }}><span className="store-clear-filters">Clear filters</span></button>
@@ -445,7 +426,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     setActiveFilter(filter);
     setSortBy(nextSort);
     setTypeFilter('all');
-    setTagFilter('all');
     setCreatorFilter('all');
     setQuery('');
     if (frontDoor && category === 'all' && typeof window !== 'undefined') {
@@ -465,7 +445,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     setActiveFilter('music');
     setSortBy('release-date');
     setTypeFilter('Beat');
-    setTagFilter('all');
     setCreatorFilter('all');
     setQuery('');
     document.querySelector<HTMLElement>('.app-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -545,7 +524,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       .filter(product => getProductExperience(product) === filter)
       .sort(comparePublicCatalogProducts)
       .slice(0, 8);
-    const merchShelf = shelfProducts('physical');
     const gameShelf = shelfProducts('interactive');
     const bookShelf = shelfProducts('book');
     const assetShelf = products.filter(product => matchesStoreExperience(product, 'asset')).sort(comparePublicCatalogProducts).slice(0, 8);
@@ -599,7 +577,6 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
                   {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
                   {assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}
                   {gameShelf.length > 0 && <HomeProductShelf title="Browse Games" products={gameShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('interactive')} singleLineTitles={frontDoor} />}
-                  {merchShelf.length > 0 && <HomeProductShelf title="Browse Merch" products={merchShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('physical')} singleLineTitles={frontDoor} />}
                 </div>
               </>}
             </>
@@ -661,7 +638,9 @@ function DiscoveryCreatorCard({ creator, preferredTab }: { creator: DiscoveryCre
   const profileHref = preferredTab ? `${profilePath}?tab=${preferredTab}` : profilePath;
   return <Link href={profileHref} className="discover-creator-card" aria-label={`View ${name}'s profile`}>
     <span className="discover-creator-main">
-      <Image src={creator.avatar_url || ''} alt="" width={132} height={132} unoptimized />
+      <span className="discover-creator-avatar">
+        <Image src={creator.avatar_url || ''} alt="" width={132} height={132} unoptimized />
+      </span>
       <strong>{name}</strong>
     </span>
   </Link>;

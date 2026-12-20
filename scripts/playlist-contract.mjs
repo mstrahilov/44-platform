@@ -24,8 +24,10 @@ for (const name of ['listPlaylists', 'createPlaylist', 'renamePlaylist', 'delete
 for (const name of ['PlaylistDetailApp', 'PlaylistAddTrackApp']) {
   assert.match(app, new RegExp(`export function ${name}`), `${name} is implemented`);
 }
-assert.match(picker, /Create &amp; Add/, 'overflow picker supports creating a playlist inline');
-assert.match(indexRoute, /LibraryApp category="playlists"/, 'the Playlists category is a first-class Library destination');
+assert.match(picker, /createPlaylist\(user\.id, name, coverUrl \|\| null\)/, 'overflow picker creates a playlist inline');
+assert.match(picker, /if \(releaseItemId\) await addReleaseToPlaylist\(releaseItemId, playlist\.id\);[\s\S]*else if \(trackId\) await addTrackToPlaylist\(trackId, playlist\.id\);/, 'creating from the picker attaches the requested release or track');
+assert.match(picker, /router\.replace\(returnTo\)/, 'picker returns to the originating surface after create and add');
+assert.match(indexRoute, /redirect\('\/library\/music'\)/, 'the legacy Playlists route lands in the Music library category');
 assert.match(detailRoute, /PlaylistDetailApp/);
 assert.match(addRoute, /PlaylistAddTrackApp/);
 assert.match(migration, /create table public\.playlists/);
@@ -48,10 +50,9 @@ assert.match(styles, /\.playlist-track-search\s*\{\s*width:\s*100%;/, 'Add Track
 assert.match(pickerMigration, /item\.status = 'published'/);
 assert.match(pickerMigration, /track_status <> 'published'/);
 assert.match(pickerMigration, /next_cursor/);
-assert.match(radioPage, /syncedTrack\?\.trackId \? \[\{/);
-assert.match(radioPage, /setPlaylistTrackId\(syncedTrack\.trackId\)/);
-assert.match(radioPage, /className="os-button radio-desktop-playlist-action"/);
-assert.doesNotMatch(radioPage, /setPlaylistTrackId\(currentTrack\.id\)/);
+assert.match(radioPage, /if \(syncedTrack\) setPlaylistPickerTrackId\(syncedTrack\.trackId\)/, 'Radio targets the synchronized track in the playlist picker');
+assert.match(radioPage, /aria-label="Add Radio track to Playlist"/);
+assert.doesNotMatch(radioPage, /setPlaylistPickerTrackId\(currentTrack\.id\)/);
 assert.match(topbar, /\[actions, setOverflowActions\]/);
 assert.match(library, /listPlaylists/);
 assert.match(library, /Playlists/);

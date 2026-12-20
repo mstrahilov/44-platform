@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
-import { CommunityMentionSelect, CommunityPostTagSelect } from '@/components/CommunityPostTagSelect';
+import { CommunityMentionSelect } from '@/components/CommunityPostTagSelect';
 import {
   CommunityReportDialog,
   type CommunityReportTarget,
@@ -58,7 +58,6 @@ import {
 } from '@/lib/social';
 import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { useAuth } from '@/lib/useAuth';
-import { SectionTab, SectionTabs } from '@/components/SectionTabs';
 
 type CommunityProfileState = {
   userId: string;
@@ -153,7 +152,6 @@ function CommunityPageContent() {
   const [savedPostIds, setSavedPostIds] = useState<Set<string>>(() => new Set());
   const [savingPostId, setSavingPostId] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
-  const [composerIntent, setComposerIntent] = useState<CommunityIntent | ''>('');
   const [postBody, setPostBody] = useState('');
   const [posting, setPosting] = useState(false);
   const [mentionOptions, setMentionOptions] = useState<CommunityReferenceOption[]>([]);
@@ -293,7 +291,6 @@ function CommunityPageContent() {
 
   const profile = profileState && profileState.userId === userId ? profileState.profile : null;
   const canInteract = hasCommunityIdentity(profile);
-  const canPostUpdate = profile?.role === 'creator' || profile?.role === 'admin';
   const followingIds = useMemo(() => (
     followingState && followingState.userId === userId ? followingState.ids : new Set<string>()
   ), [followingState, userId]);
@@ -329,7 +326,6 @@ function CommunityPageContent() {
 
   function resetComposer() {
     setComposerOpen(false);
-    setComposerIntent('');
     setPostBody('');
     setMentionOptions([]);
     setMentionAnchor(null);
@@ -360,8 +356,6 @@ function CommunityPageContent() {
       setSetupGateOpen(true);
       return;
     }
-    if (composerIntent === 'update' && !canPostUpdate) return;
-
     setPosting(true);
     setError('');
     try {
@@ -369,12 +363,12 @@ function CommunityPageContent() {
         ? createLocalCommunityPost({
             author: profile,
             body: postBody,
-            intent: composerIntent || 'general',
+            intent: 'general',
             references: selectedReferences,
           })
         : await createCommunityPost({
             body: postBody,
-            intent: composerIntent || 'general',
+            intent: 'general',
             references: selectedReferences,
           });
       setPosts(current => sortPosts([created, ...current]));
@@ -605,8 +599,6 @@ function CommunityPageContent() {
     </div>
   );
 
-  const filterQuery = postFilter === 'all' ? '' : `?filter=${postFilter}`;
-
   if (postsLoading) {
     return <RouteLoading label="Loading Community" />;
   }
@@ -614,30 +606,8 @@ function CommunityPageContent() {
   return (
     <PageShell>
       <main className="app-page community-app-page community-v11-page">
-        <div className="community-v11-opening section-tab-page-opening">
+        <div className="community-v11-opening">
           <HubHero title="Community" actions={communityTools} />
-          <SectionTabs
-            ariaLabel="Community post types"
-            className="community-intent-rail"
-            dockToTopbar
-            toolbarSpacing
-            topbarTabs={INTENT_TABS.map(tab => ({
-              ...tab,
-              href: `${tab.href}${filterQuery}`,
-              active: activeIntent === tab.id,
-              variant: 'section' as const,
-            }))}
-          >
-            {INTENT_TABS.map(tab => (
-              <SectionTab
-                key={tab.id}
-                  href={`${tab.href}${filterQuery}`}
-                active={activeIntent === tab.id}
-              >
-                {tab.label}
-              </SectionTab>
-            ))}
-          </SectionTabs>
         </div>
 
         {error && <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error}</div>}
@@ -665,7 +635,7 @@ function CommunityPageContent() {
               }}
               onClick={event => setMentionAnchor(textareaCaretAnchor(event.currentTarget))}
               onKeyUp={event => setMentionAnchor(textareaCaretAnchor(event.currentTarget))}
-              placeholder={COMMUNITY_INTENT_PLACEHOLDERS[composerIntent || 'general']}
+              placeholder={COMMUNITY_INTENT_PLACEHOLDERS.general}
               rows={5}
               autoFocus
               disabled={posting}
@@ -695,8 +665,6 @@ function CommunityPageContent() {
                 ]);
               }}
             />
-            <CommunityPostTagSelect value={composerIntent} canPostUpdate={canPostUpdate} onChange={setComposerIntent} />
-            {composerIntent === 'update' && <p className="community-composer-helper">Type @ to mention one of your published Items.</p>}
           </form>
           </div>
         )}

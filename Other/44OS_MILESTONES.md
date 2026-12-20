@@ -1,6 +1,6 @@
 # 44OS MILESTONES
 
-Updated: 2026-12-10. Owner: 44OS product owner.
+Updated: 2026-12-19. Owner: 44OS product owner.
 
 Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
 for completed significant work.
@@ -37,6 +37,20 @@ row must include: web source/runtime evidence, iOS source/runtime evidence,
 UI/layout comparison, action/data/permission comparison, severity, proposed
 iOS change or accepted difference, owner decision, and verification evidence.
 
+**Scope clarification — owner reaffirmed 2026-12-19:** “Web” means the mobile
+web experience
+(responsive/mobile viewport) for visual and interaction parity with iOS. Desktop
+web is not a current visual parity target because it has not yet been updated;
+desktop routes and functionality are inventoried only as a future compatibility
+reference. Any desktop-only mismatch is documented separately and is not a
+release blocker for this iOS audit unless it exposes a shared product contract.
+Responsive ownership is explicit per surface: a control or panel counts as a
+parity finding only when it is rendered in the mobile web viewport. Desktop-only
+rails, side panels, and discovery affordances must be labeled as desktop-only
+and excluded from the iOS/mobile-web release gate. This is intentional because
+the web product serves both a native-like mobile shell and a separate desktop
+workspace.
+
 - [x] **Phase 0 source inventory baseline — 2026-12-15:** web currently exposes
   99 `page.tsx` routes and 52 API routes under `src/app`; native iOS exposes six
   shell destinations (`home`, `community`, `radio`, `library`, `search`, and
@@ -48,32 +62,410 @@ iOS change or accepted difference, owner decision, and verification evidence.
 - [x] Native syntax baseline: `bash scripts/swift_syntax_check.sh` passed with
   200 Swift files checked. This is build-health evidence only; it does not
   substitute for unit, UI, or device acceptance.
+- A generic `xcodebuild build -scheme 44OS -destination 'generic/platform=iOS'`
+  was attempted on 2026-12-19 but hung in Xcode package/build-service
+  operations and was interrupted after no progress; it is not build evidence.
+- [x] iOS simulator Debug build passed on 2026-12-19 after the item-detail
+  parity changes: `xcodebuild -project 44OS.xcodeproj -scheme 44OS
+  -sdk iphonesimulator -configuration Debug build CODE_SIGNING_ALLOWED=NO`.
+- [x] Web mobile shell contract: `npm run test:mobile-safe-area` passed for the
+  320/360/375/390/412/430px acceptance matrix, route-aware Search/Back states,
+  Account destination, notch override, and player spacing. The separate
+  `test:experience-polish` suite currently stops on a stale source assertion
+  for the Home rail (it expects the older `SectionTabs` prop sequence); this is
+  recorded as a contract-test maintenance item, not as evidence that the rail
+  is absent. The current `StoreApp.tsx` does render the shared dockable rail.
+- [x] Live launch smoke against `https://app.44os.com` passed on 2026-12-19:
+  root, Store, Login, Recovery, Support, legal routes, health, compatibility
+  redirects, and the hidden moderation route all returned their expected
+  responses within the configured smoke budget. This is HTTP/readiness
+  evidence, not a substitute for authenticated mobile interaction testing.
 - [ ] **Phase 0 — Inventory:** enumerate every web route, iOS destination, shared
   journey, toolbar/menu, modal/sheet, and role-gated surface; identify missing
   or unreachable counterparts.
 - [ ] **Phase 1 — Shell and navigation:** compare app shell, safe areas, tabs,
   back behavior, toolbar actions, menus, loading transitions, signed-in and
   signed-out routing, and deep links.
-- [ ] **Phase 1 source comparison — shell controls:** the five primary dock
+- [x] **Phase 1 source comparison — shell controls:** the five primary dock
   labels match (`Home`, `Community`, `Radio`, `Library`, `Account`) across
   `src/components/Sidebar.tsx` and `44OS/App/AppShellView.swift`. Source also
   shows the expected root actions: Home Search/Calendar, Community New Post /
   filter, Radio Add to Playlist / Share, Library Search / filter, and Account
-  Notifications / Settings. Mark runtime parity only after device/browser
-  checks cover hit targets, safe areas, back-stack reset, and signed-in/out
-  transitions.
+  Notifications / Settings. This source comparison is complete; runtime parity
+  remains open until device/browser checks cover hit targets, safe areas,
+  back-stack reset, and signed-in/out transitions.
 - [ ] **Phase 2 — Core discovery:** compare Home/Discover, Home Search,
   categorized results, creators, releases, videos, books, assets, merch, and
   empty/error/loading states.
-- [ ] **Phase 2 source findings — Home/Discover:** iOS `HomeView.featuredContent`
-  still renders the `browse-music` shelf after New Creators, while web
-  `StoreApp` intentionally goes from New Creators directly to Browse Videos;
-  remove only that iOS shelf while retaining the Music tab/category. iOS
-  `HomeContentBuilder` also applies `prefix(8)` to `new-releases`, while web
-  now returns the latest non-featured music release per creator without that
-  eight-card cap. Align iOS to the web rule so every eligible creator is
-  represented and the featured release is not duplicated. Both are P1 parity
-  findings pending owner-approved implementation and device verification.
+- [x] **Phase 2 source findings — Home section parity — 2026-12-19:** mobile
+  web and iOS now expose the same six Home rail tabs (Featured, Music, Videos,
+  Books, Assets, Games); the Merch tab and Browse Merch shelf are removed from
+  both clients. New Releases remains one newest published music release per
+  creator with the featured item excluded; the native landing contract no
+  longer truncates that shelf at eight creators. New Creators continue to show
+  avatar-backed published creator profiles (the shared landing contract allows
+  the current creator set), and Browse Videos is aligned to eight preview cards
+  on both clients. Books, Assets, and Games shelves remain capped at eight.
+  Source comparison also found the intentional remaining differences: web
+  loads New Releases through a paginated creator query while iOS receives the
+  landing payload, and category filters use responsive web controls versus a
+  native iOS menu; sort/format/creator semantics match. Runtime comparison
+  and Supabase migration application remain open release evidence.
+- [ ] **Phase 2 research — Home category filter copy audit — 2026-12-19:**
+  source comparison found the following copy differences before any
+  standardization change is made:
+  - Web category filters label the sort group **Sort by** and use sentence-case
+    options `Release date` / `Recently added`. iOS uses the native menu title
+    `Sort catalog` (Videos uses `Sort videos`) and title-case options
+    `Release Date` / `Recently Added`.
+  - Web uses **Release type** for Music and **Type** for Books, Assets, and
+    Games, with the empty option `Any type`. iOS uses **Format** and the empty
+    option `All Formats` for all catalog categories.
+  - Tags are no longer exposed as a Home category filter on either client;
+    historical tag values, if present in stored catalog data, are not used by
+    the active filter UI.
+  - Creator filtering is semantically aligned, but web displays `Any creator`
+    while iOS displays `Any Creator`. Video filters expose only sort and
+    creator on both platforms; the same capitalization differences apply.
+  - The toolbar filter labels also differ: web says `Filter <surface>` (for
+    example `Filter Music`), while iOS says `Filter catalog` or `Filter videos`.
+  Recommended canonical copy for the next owner-approved pass: **Sort by**,
+  `Release date`, `Recently added`, **Format**, `All Formats`, **Creator**,
+  `Any Creator`; the Tags control has now been removed on both clients. The
+  remaining capitalization and label standardization is still pending owner
+  approval.
+- [x] **Phase 2 implementation — remove Home Tags filters — 2026-12-19:**
+  removed the Tags selector and its active-filter state from responsive web
+  Home category filters and native iOS Home category filters. Type, creator,
+  sort, and beat-specific controls remain unchanged. No simulator refresh or
+  production deployment was performed for this focused change.
+- [x] **Phase 2 implementation — align web Music filter controls — 2026-12-19:**
+  removed the visible field headings from the web's standard Home catalog
+  selectors, added leading sort/format/creator icons, and aligned the selected
+  copy with native iOS (`Release Date`, `Recently Added`, `All Formats`, and
+  `Any Creator`). The same standard selector presentation now applies across
+  the responsive web catalog categories; beat-specific controls retain their
+  descriptive labels. CSS regeneration, strict typecheck, and local mobile
+  browser verification passed. No simulator refresh or production deployment
+  was performed.
+- [x] **Phase 2 implementation — lighten web filter selectors — 2026-12-19:**
+  removed the nested gray fill and border from the standard web catalog
+  selectors while retaining the surrounding floating filter panel, leading
+  icons, caret, and keyboard focus treatment. The arrows remain aligned to a
+  common right edge while the text-to-caret spacing follows the native layout;
+  the browser's rectangular focus ring is suppressed in favor of the row icon
+  and caret state. CSS regeneration, strict typecheck, whitespace checks, and
+  localhost mobile browser verification passed. No simulator refresh or
+  production deployment was performed.
+- [x] **Phase 2 implementation — compact web filter menu width — 2026-12-19:**
+  reduced the responsive Home filter panel from 280px to 216px, allowing the
+  native option lists and their parent rows to stay compact while preserving
+  the full `Recently Added`, `All Formats`, and creator-name choices. CSS
+  regeneration, strict typecheck, whitespace checks, and localhost mobile
+  browser verification passed. No simulator refresh or production deployment
+  was performed.
+- [x] **Phase 2 implementation — extend filter parity to all mobile catalog tabs — 2026-12-19:**
+  applied the shared icon-and-selector treatment to Videos, Books, Assets, and
+  Games. Their web copy now matches iOS (`Release Date`, `Recently Added`, and
+  `Any Creator`), and Format is omitted when a category exposes only one
+  format. Local checks confirmed Books, Assets, and Games show only sort and
+  creator, while Videos shows the same two controls with its video data. No
+  simulator refresh or production deployment was performed.
+- [x] **Phase 2 implementation — hide single-format iOS filters — 2026-12-19:**
+  native Home now only presents the Format submenu when the selected category
+  has more than one available item type, matching responsive web. Sort and
+  Creator remain available with the existing iOS copy and icons. Native Swift
+  syntax and whitespace checks passed; the simulator was not restarted, per
+  owner direction, and no production deployment was performed.
+- [x] **Phase 2 implementation — align mobile web shell geometry with iOS — 2026-12-19:**
+  standardized responsive web mobile gutters at 16px, toolbar controls at
+  44px inside a 60px toolbar band, and symmetric search-overlay and Community
+  feed edges. This matches iOS's 16pt content margin, 44pt touch target, and
+  60pt toolbar contract. Application CSS was regenerated and strict typecheck
+  plus whitespace checks passed; no simulator refresh or production deployment
+  was performed.
+- [x] **Phase 2 implementation — remove Community category rail and new-post tags — 2026-12-19:**
+  removed the Updates/Questions/Showcase/Collaboration category rail from
+  responsive web and native iOS Community, and removed the Post Tag picker
+  from both web composers and the native composer. Existing post intent data,
+  decoding, and deep-link filtering remain intact for historical content; new
+  posts are submitted as General while mentions and Item references remain
+  available. The mobile web feed now starts 16px below the toolbar opening, and
+  iOS applies a matching 16pt top content margin. CSS regeneration, strict web
+  typecheck, native Swift syntax checks (200 files), and whitespace checks
+  passed. No simulator refresh or production deployment was performed.
+- [x] **Phase 2 source findings — Home/Discover:** iOS `HomeView.featuredContent`
+  now goes from New Creators directly to Browse Videos, matching mobile web;
+  the Music tab/category remains available. `HomeContent` now returns the
+  latest non-featured music release per creator without an eight-card cap, so
+  every eligible creator is represented and the featured release is not
+  duplicated. Source implementation is complete; simulator launch was blocked
+  by CoreSimulator reporting the app as busy. The native regression suite now
+  asserts that a ninth eligible creator is still represented, so phone/browser
+  runtime evidence remains the only open evidence for this parity item.
+- [ ] **Phase 2 source findings — Search:** mobile web `/search` renders
+  separate sections for Creators, Music, Videos, Books/Assets/Merch/Games,
+  Posts, and Help; product/video/post results are capped per section and use
+  the shared product/video/post cards, with creator rows linking to profiles
+  and post likes wired inline. iOS `SearchView` instead exposes a filter menu
+  (`Members`, `Items`, `Posts`, `Help`) and renders one generic `Items` list
+  with dividers; it has no separate Videos section, no category-specific
+  release sections, and no inline Help/creator/post ordering equivalent to
+  mobile web. iOS also has explicit offline-cache, minimum-query, retry, and
+  filter-empty states that need runtime comparison against web's loading,
+  load-error, and no-results states. Treat the missing media/category/card
+  parity as P1 pending owner-approved design choice; treat state-copy and
+  result-limit differences as P2 until mobile runtime evidence is collected.
+- [ ] **Phase 3 source findings — Community:** the mobile web viewport and iOS
+  now omit the category rail (All, Updates, Questions, Showcase,
+  Collaboration) and keep only New Post, audience filtering (All, People You
+  Follow, Saved Posts), and inline post cards with like/save/reply/edit/delete/
+  report actions. Historical intent values and deep-link filters remain
+  readable, but new posts are General because the Post Tag picker was removed.
+  The New Members discovery panel is desktop-only and must not be treated as a
+  mobile-web or iOS parity gap. iOS adds cached-data banners and explicit Load
+  More pagination while mobile web currently renders the loaded feed directly.
+  Verify mobile visual parity, feed pagination, signed-out
+  gating, and empty/error copy. Keep the desktop-only New Members panel in the
+  deferred desktop inventory, not the iOS release gate; interaction and auth
+  state differences remain P1/P2 until runtime-tested.
+  Source evidence for the responsive split is `src/styles/44-ui/canonical-system.css`:
+  `.community-v11-aside` is explicitly `display: none` below 1100px and the
+  New Members panel is only laid out in the wide desktop grid. This confirms the
+  owner’s clarification that New Members is a desktop feature, not a missing
+  mobile-web/iOS capability.
+- [ ] **Phase 3 research — Community main-feed parity audit — 2026-12-20:**
+  source-only comparison of the main `/community` feed and native `CommunityView`
+  (not thread/detail pages; no product code changed) found these verified
+  differences and matches:
+  - **Date copy differs (P1):** responsive web uses `compactDate`: `now`,
+    minutes/hours, and `1d`–`6d` for posts younger than seven days, then an
+    `en-US` abbreviated month/day. iOS uses `CommunityRelativeDate`: `now`,
+    minutes/hours, then an abbreviated month/day after 24 hours. This explains
+    web `1d`/`3d` versus iOS `Dec 18`; web now uses the iOS calendar-date rule
+    (the web formatter remains explicitly `en-US`, while iOS uses device
+    locale). Runtime locale verification remains open.
+  - **Avatar geometry (P1):** web Community and iOS now use a 34×34px/pt
+    circular author avatar with cover-cropped artwork. Runtime comparison with
+    the same author image is still required for loader/downsampling parity.
+  - **Card geometry is close but not identical (P2):** web mobile posts use a
+    22px radius, 1px border, 12px vertical card margins, and row padding
+    `18px 16px 16px`; iOS uses the 22pt `OSSectionSurface(.card)`, 1pt hairline,
+    16pt surface padding, and an 8pt `LazyVStack` gap. Left/right content
+    margins are both 16, but vertical card rhythm is not the same.
+  - **Post body typography has different contracts (P2):** web mobile declares
+    17px/24px body text and has competing secondary-ink and primary-ink rules in
+    the generated/canonical layers; iOS uses Dynamic Type `.body` with explicit
+    `.primary` foreground. Author metadata is fixed web typography (15px/20px
+    in the mobile Community override, 700 name weight) versus iOS Dynamic Type
+    `.subheadline` semibold. This should be visually checked at default and
+    larger accessibility text sizes before standardizing.
+  - **Post images (P1):** both clients now render attachments at their natural
+    aspect ratio within the content width, using a 16px/pt corner radius and
+    contain-style presentation. iOS now adds the same 18pt image-to-body gap as
+    web. Both clients lazy/defer remote image work, but their loaders and
+    failure placeholders differ.
+  - **Attached release cards (P2):** both clients now use 48px/48pt artwork,
+    an 8px/pt inset, 12px/pt text gap, 14px/pt outer radius, and 8px/pt
+    artwork radius. Both clients render only one attached release, with a
+    20px/pt chevron and the same 8px/pt trailing inset. iOS also renders a separate
+    220pt LinkPresentation card when `linkURL` is present, while the web
+    main-feed row has no equivalent `link_url` card.
+  - **Reaction/action geometry is broadly aligned but icon contracts differ
+    (P2):** web uses explicit 20px SVG icons, 44px hit targets, a fixed 60px
+    like slot, 4px inner action gaps, and a 24px mobile action-group gap. iOS
+    uses SF Symbols inside 44pt metric frames and a 24pt HStack gap; the
+    bookmark now uses a 20pt visual box with the same six-point trailing offset
+    as web.
+  - **Overflow menu copy/order/styling (P1):** the visible three-dot menus now
+    use `Edit Post` (owner only), `Delete Post` (owner only, white menu row),
+    use `Share` first, then `Edit Post` and `Delete Post` on both clients. The
+    Report entry and Copy Link entry were removed from these menus. Web and iOS retain delete confirmation
+    before mutation; iOS's confirmation action remains destructive while the
+    menu row itself is not red. Report plumbing remains available in the
+    repository/thread moderation paths for a later moderation decision.
+  - **Feed loading/pagination (P2):** web requests up to 80 published posts in
+    one `loadCommunityFeed()` call and has no cursor/load-more UI. iOS now
+    requests 80 posts in its initial feed snapshot as well and suppresses the
+    legacy cursor/load-more affordance, while retaining the repository contract
+    for other callers. Cached snapshots also discard legacy cursors.
+  - **Matches:** both main feeds sort newest first; use one author/avatar row,
+    body text, optional attached release, like/reply/save actions, owner-only
+    edit/delete, and retain report plumbing; both keep post-body mentions tappable and keep the
+    feed card itself navigable without swallowing explicit control taps. Web
+    suppresses the author handle on this feed, matching iOS’s display-name-only
+    identity row.
+  Implementation source changes are now present in `src/lib/social.ts`,
+  `src/components/Social.tsx`, `CommunityPostPresentation.swift`,
+  `CommunityView.swift`, and `CommunityStore.swift`. Runtime screenshot/device
+  checks are still required for actual crop, color, Dynamic Type, loading, and
+  menu presentation. No release decision is implied by this audit.
+- [ ] **Phase 3 source findings — Public profiles:** mobile web
+  `PublicProfileApp` and iOS `PublicProfileView` both sample the profile image
+  into a page-wide ambient field, expose the same conditional tab order
+  (Posts, Music, Videos, Books, Assets, Events), and hide empty category tabs.
+  Both provide profile sharing, owner edit controls, follow/message for other
+  members, post cards with like/delete actions, release/video navigation, and
+  explicit loading/error/empty states. The web profile's `merch`/`games`
+  render branches are not added to the mobile tab rail, so they are not a
+  mobile parity gap; retain them only in the desktop/future catalog inventory.
+  Verify hero safe-area positioning, sampled-colour fallback, tab hit targets,
+  post actions, event suppression when the payload is empty, and signed-out
+  owner/visitor behavior on a phone before accepting this source match.
+- [ ] **Phase 3 source findings — Post thread parity — 2026-12-20:** the
+  responsive web `/community/thread/[id]` route now follows the native Post
+  contract without changing the shared main-feed card: the toolbar is titled
+  `Post`, uses Back + Share, removes the Community filter/divider treatment,
+  and the root/reply headers use display names with calendar dates. The web
+  thread no longer shows a Replies count heading or a text `Reply` action;
+  replies use icon actions and attach to the root surface on the same gutter as
+  the main Community feed. Reply copy stays in the avatar content column so
+  nested rows retain an avatar connector and only the final reply closes the
+  card.
+  iOS thread replies now use the same display-name identity treatment instead
+  of rendering the handle. Runtime comparison of the web thread at the mobile
+  acceptance widths and the native Post screen remains open; the web thread
+  also keeps the date immediately after the name, restores the right-aligned
+  white reply overflow menu, connects parent/child avatar centers without a
+  dangling last-reply line, removes internal reply card borders, and uses the
+  same visible divider color as native. These refinements are responsive
+  mobile-web only; iOS remains unchanged. No deployment is implied by this
+  source update.
+- [x] **Phase 3 implementation — native New Post composer presentation —
+  2026-12-20:** iOS Community and item-page New Post entry points now use a
+  full-screen composer instead of a medium/large bottom sheet. The native
+  composer uses the same `New Post` toolbar contract as mobile web (X/cancel on
+  the left and checkmark/post on the right), the web-matched 18pt prompt and
+  240pt editor, and the shared `Mention Release` / `Select a release
+  (Optional)` copy with a single down-chevron affordance. The release picker
+  data flow and selection sheet remain unchanged. Swift syntax and whitespace
+  checks passed; simulator runtime verification remains open.
+- [ ] **Phase 3 follow-up — composer background and release mention picker —
+  2026-12-20:** the iOS full-screen composer now explicitly paints the shared
+  ambient app background so a full-screen cover cannot fall back to opaque
+  black. Mobile web now replaces the native release select with a searchable
+  Studio-style artwork list showing release title and creator; tapping the
+  composer field opens a full-screen picker with the same search affordance,
+  locks page scrolling, and keeps its list as the only scrollable region.
+  Source checks pass; owner visual acceptance remains
+  open. No deployment is implied by this source update.
+- [ ] **Phase 4 source findings — Release/item detail:** both mobile surfaces
+  render artwork atmosphere, title/creator (creator link), type/year metadata,
+  track playback, release videos, related releases, community posts, share,
+  library save/remove, and loading/error/empty states. iOS additionally renders
+  a music short-description block before the track list, while the mobile web
+  release page does not render that description; decide whether the description
+  is part of the shared mobile contract. Track actions also differ: mobile web
+  offers Add to Playlist, Add to Queue, and Share per track, while iOS exposes
+  Add to Playlist for the whole release and only Queue/Share per track. The
+  2026-12-19 parity pass now adds release-level Add to Queue, per-track Add to
+  Playlist, and the shared Share label/order on iOS; source parity is addressed,
+  with runtime verification still open. The follow-up item-page comparison now
+  suppresses post artwork and attached release cards on the detail surface,
+  while preserving those references in general Community; mobile-web release
+  track rows also remain flat on hover and visible covers receive only a light
+  saturation/contrast correction to match native artwork. Simulator runtime
+  verification remains open.
+  iOS intentionally shows a digital-only unavailable notice for merch while
+  mobile web has the commerce purchase surface; treat that as an explicit
+  commerce-scope decision, not a visual parity defect. Runtime-verify track
+  links, queue state, playlist mutation, creator navigation, videos, comments,
+  and signed-in/out actions.
+- [ ] **Phase 4 source findings — Radio and Library:** Radio source behavior is
+  substantially aligned: both platforms derive an artwork ambient background,
+  expose Add to Playlist and Share toolbar actions, link the current release
+  and artist, and provide loading/error/empty states. The expanded on-demand
+  player also matches in control intent (shuffle, previous, play/pause, next,
+  queue), while both omit those controls for synchronized live Radio and retain
+  only the meaningful stop/resume action. Both use artwork-backed ambient
+  surfaces and keep the queue as a separate surface. iOS has an explicit
+  unavailable state, while web can expose a Radio Setup card linking to Studio;
+  verify signed-out behavior, cold playback, progress/seek, queue mutation,
+  shuffle/next/previous, background/foreground recovery, and accessibility on a
+  mobile device.
+  Library is also structurally aligned for music, books, assets, and games:
+  both expose search, category navigation, sort controls, user playlists,
+  card navigation, removal, and loading/error/empty states. The former
+  Saved Tracks playlist shelf entry has been removed from both clients; saved
+  track-derived releases remain part of Music. iOS exposes
+  a Merch category (`HomeCategory.merch`/`LibraryFilter.merch`) that the web
+  `LibraryCategory` route contract does not expose, and iOS's signed-out state
+  says “Library unavailable” without the web's direct Log In action. Resolve
+  those contract differences before the release gate; compare dynamic-type
+  row fallback, search clearing, sort persistence, playlist editing, and
+  Add-to-Playlist behavior at runtime.
+- [ ] **Phase 4 source findings — Playlists:** mobile web `PlaylistApp.tsx`
+  supports playlist share, rename, delete, add-track browsing, edit-mode
+  reorder/remove, and per-track play/queue/share actions. iOS
+  `PlaylistDetailView.swift` supports the same playlist lifecycle and edit-mode
+  reorder/remove/add flow, but its normal playlist track menu exposes only
+  Remove from Playlist; it does not expose the web's per-track Queue and Share
+  actions. Decide whether those actions are required in the native playlist
+  view (P2 capability parity), then verify create/add, duplicate handling,
+  rename/delete, reorder persistence, empty/error states, and playback queue
+  behavior with a disposable account. The web picker baseline is now repaired:
+  creating from `/library/add-to-playlist` attaches the requested track/release
+  before returning to the originating surface, and canceling the standalone
+  new-playlist route returns through the legacy `/library/playlists` route to
+  the Music library category. The playlist and music-library contracts pass;
+  authenticated interaction and iOS action parity remain open.
+- [ ] **Phase 5 source findings — Authentication and Account:** The current
+  mobile web `AuthExperience` and iOS `AuthWelcomeView` share the same staged
+  email discovery flow, existing-account password step, Create Account fields,
+  creator-profile toggle, age/Terms checkboxes, password reset, and confirmation
+  states. Both keep the existing-account email fixed on the password step and
+  expose a back path to email. The remaining source-level difference is the
+  country control (web native select versus iOS searchable country sheet), which
+  is a deliberate interaction difference only if runtime accessibility and
+  validation behavior match. Account navigation is structurally aligned:
+  Profile, Inbox, Studio, Support, and role-gated Admin are rows; Settings and
+  Notifications are toolbar actions on both platforms. Verify signed-out
+  redirects, recovery links, account deletion, notification permissions, and
+  profile/settings deep links on device before accepting parity.
+- [ ] **Phase 6 source findings — Account, Inbox, Notifications, and Support:**
+  mobile web Account exposes Profile, Inbox, Studio, role-gated Admin, and
+  Support, with Settings/Notifications in the toolbar; iOS exposes the same
+  visible mobile destinations and toolbar actions. iOS also contains dormant
+  destination cases for Payouts, Achievements, Orders, and Calendar that are
+  not in its shipped `visibleDestinations` list or the mobile web Account rows;
+  keep these out of the parity gate unless an owner enables them. Signed-out
+  behavior differs intentionally at the shell boundary (web redirects to
+  `/login?source=account`; iOS renders the staged sign-in panel inside Account)
+  and needs a runtime acceptance decision. Inbox and Support have matching
+  search/compose/thread/archive, help-search/article, retry, and empty-state
+  capabilities; iOS uses native sheets/NavigationStack while mobile web uses
+  route overlays. Verify notification read/filter behavior, push/device alert
+  permission handling, message pagination, archive, support deep links, and
+  signed-out redirects on a phone.
+- [ ] **Phase 7 source findings — Accessibility and mobile behavior:** mobile
+  web uses semantic controls, `aria-label`/`role`/`aria-live`, keyboard-focusable
+  links, and a responsive CSS split that hides desktop rails below the mobile
+  breakpoint. iOS supplies VoiceOver labels, accessibility identifiers, minimum
+  touch targets, and Dynamic Type branches across the audited views. Source
+  evidence is not a substitute for a device pass: verify VoiceOver order,
+  Dynamic Type at accessibility sizes, reduced motion, contrast, keyboard/
+  hardware focus, safe-area insets, bottom-dock occlusion, rotation, and
+  offline/slow-network announcements before App Store submission.
+- [ ] **Phase 6 source findings — Studio:** Both platforms group creator work
+  into Music, Videos, Books, Assets, Games, and Events, with a create menu and
+  owner-scoped editing/upload/publish paths. Web additionally exposes a
+  role-gated Merch Studio section; iOS's live create destinations and catalog
+  grouping do not expose Merch, so merch creator/admin parity is unresolved.
+  The iOS upload policy previously capped `.trackAudio`, `.beatPreview`, and
+  `.samplePreview` at **200 MiB**; the native source is now raised to **500 MiB**
+  (`StudioUploads.maximumBytes`) to match the web server contract and Supabase
+  Storage. This removes the source-level P0 mismatch, but the paired iOS commit,
+  device upload, and release evidence are still pending. The current 44OS-Unit
+  run built successfully and the focused upload tests (including the exact
+  500 MiB boundary regression) passed; five unrelated existing
+  fixture/contract tests failed in the dirty iOS worktree (account destinations,
+  root shell/cart, and Studio fixture expectations), so they must be reconciled
+  before the release gate. The full-run result bundle is
+  `/tmp/44os-audit-derived/Logs/Test/Test-44OS-Unit-2026.12.19_19-09-50--0600.xcresult`.
+  Also verify the iOS resumable-upload path, rights
+  attestation, draft/publish/review states, delete/archive behavior, event
+  removal, video attachment, and creator/admin permissions against each web
+  Studio editor.
 - [ ] **Phase 3 — Social and profiles:** compare Community feeds, post cards,
   post actions, comments/replies, public profiles, profile tabs, profile media,
   event visibility, and owner-only controls.
@@ -94,6 +486,181 @@ iOS change or accepted difference, owner decision, and verification evidence.
 Use the following parity row format in this section as findings are discovered:
 
 `Surface | Web behavior/evidence | iOS behavior/evidence | Status (match / mismatch / intentional) | Severity | iOS action or accepted difference | Owner decision | Verification/build evidence`
+
+#### Current source parity matrix — mobile scope
+
+This matrix is source-backed and deliberately excludes desktop-only presentation
+from the mobile release gate. “Pending” means source evidence exists but a
+phone/browser runtime check or owner decision is still required.
+
+| Surface | Mobile web evidence | iOS evidence | Status | Severity / next action |
+|---|---|---|---|---|
+| Shell/navigation | `Sidebar.tsx`, `Topbar.tsx`, five mobile dock tabs, responsive desktop rails hidden | `AppShellView.swift`, `DesignSystem/OSExperienceComponents.swift`, five tabs | Source match; runtime pending | P1 runtime safe-area/back-stack/deep-link pass |
+| Home/Discover | `StoreApp.tsx`: New Creators → Browse Videos; latest non-featured music per creator | `HomeView.swift` now removes Browse Music; `HomeContent.swift` returns one latest non-featured release per creator without a cap | Source aligned; runtime pending | P1 phone/browser and release-candidate verification |
+| Home Search | `/search`: Creators, Music, Videos, category sections, Posts, Help; shared cards | `SearchView.swift`: Members/Items/Posts/Help filters and generic item rows | Mismatch | P1 choose category/card parity and implement approved iOS change |
+| Calendar | `/calendar/page.tsx`: mobile agenda or month grid, creator events plus release dates, previous/next month, day selection, loading/error/empty states | `Features/Calendar/CalendarView.swift` + `CalendarStore.swift`: same agenda/grid, event/release feed, month navigation, day selection, pagination and native event detail/add-to-calendar | Source match; runtime pending | P1 verify timezone/date grouping, deep links, add-to-calendar permission, and slow/error states |
+| Community | `community/page.tsx`; mobile feed/actions; New Members aside hidden below 1100px | `CommunityView.swift`; same mobile feed/actions plus cache/load-more | Intentional desktop panel; other runtime pending | P1/P2 pagination/auth/empty-state decision |
+| Radio/player | `radio/page.tsx`, shared `MusicPlayer`, artwork ambient surface, live-radio stop/resume, on-demand shuffle/previous/play/next/queue, queue/share | `RadioView.swift`, `PlayerStore`, artwork ambient surface, same live-radio and on-demand control intent, queue/share | Source match; runtime pending | P1 cold-load/playback, seek, queue/shuffle, background recovery, and accessibility device pass |
+| Library/playlists | `LibraryApp.tsx`, `libraryRoutes.ts`, `PlaylistApp.tsx`; search/category/sort/playlists/Saved Tracks and per-track queue/share. Picker create/add and cancellation routing are contract-green. | `LibraryView.swift`/`LibraryContent.swift`/`PlaylistDetailView.swift`; same core flows plus iOS Merch filter, but playlist track menu lacks web Queue/Share | Mismatch | P1 resolve Merch/signed-out contract; P2 decide playlist track actions and complete runtime parity |
+| Auth/recovery | `AuthExperience.tsx`; staged email/password/signup/reset | `Auth/AuthWelcomeView.swift`; same staged flow and fixed existing email | Mostly match | P2 country-control/runtime accessibility decision |
+| Profiles | `PublicProfileApp.tsx`; sampled hero, conditional tabs, post/media/event states | `PublicProfileView.swift`; same tab order, hero and states | Source match | P1 phone hero/tab/action/empty verification |
+| Release/item detail | `store/item/[identifier]/page.tsx`; track actions, creator link, visuals, community, related | `ItemDetailView.swift`; same core surface, whole-release playlist action | Mismatch | P1 playlist granularity and music-description decision |
+| Studio | `studio/page.tsx`; Music/Videos/Books/Assets/Games/Events and role-gated Merch | `CreatorStudioView.swift`, `StudioUploads.swift`; no live Merch surface; audio cap now 500 MiB | Source contract aligned; runtime/build gate pending | P0 device upload and dirty-worktree test reconciliation; P1 Merch scope decision |
+| Account/settings | `YouApp.tsx`, `/settings`, `/notifications`, `/inbox`, `/support` | `AccountView.swift`, `AccountDestinationHost.swift`, native settings/messages/support | Mostly match; signed-out boundary differs | P1 runtime redirects, notification, message and deletion checks |
+| Commerce/orders | `/store`, `/cart`, `/checkout`, `/orders`; commerce currently feature-gated | iOS item detail shows digital-only unavailable for merch; order routes dormant | Intentional scope pending owner sign-off | P1 document native commerce scope and test free/library flows |
+| Accessibility/mobile states | Semantic web ARIA + responsive CSS; explicit loading/error/empty states | VoiceOver labels/identifiers, Dynamic Type, native loading/error/empty states | Source match; runtime pending | P1 device accessibility and slow/offline pass |
+
+#### Requirement coverage ledger — mobile release gate
+
+The source matrix above is supplemented by this ledger so each required parity
+dimension is explicit. “Runtime open” means the source contract is known but a
+real phone/browser interaction has not yet supplied acceptance evidence.
+
+| Surface | UI/layout | Data | Actions and permissions | Loading/error/empty/edge states | Evidence state |
+|---|---|---|---|---|---|
+| Shell/navigation | Five-tab dock, top bar, safe-area spacing, back/deep-link stack | Destination and session state | Search, Calendar, Notifications, Account; signed-in/out routing | Notch, rotation, reselect/reset, deep links | Source + safe-area contract; runtime open |
+| Home/Discover | Rail order, shelves, artwork ratios, creator/release cards | Featured item, creator profiles, latest non-featured release per creator | Open creator/release/video, category navigation | Empty catalog, slow catalog, featured exclusion, >8 creators | Source + regression/contract evidence; runtime open |
+| Home Search | Section ordering, shared cards, creator-first results | Search query and category-specific result sets | Creator/profile, release/video, post-like, Help links | Minimum query, no results, loading, retry, offline | Source mismatch documented; iOS owner decision open |
+| Calendar | Agenda/month grid, date selection, event rows | Creator events and release dates, timezone grouping | Month navigation, detail, add-to-calendar permission | Empty month, loading/error, timezone boundary | Source match; runtime open |
+| Community | Category/audience rails, post cards, mobile-only layout | Feed, follows, saved posts, cached snapshot | Like/save/reply/edit/delete/report, compose, audience filter | Signed-out gating, pagination, cached banner, empty/error; desktop New Members excluded | Source match; runtime open |
+| Radio/player | Ambient artwork, controls, queue surface | Station snapshot, rotation version, current track, playback anchor | Play/seek/shuffle/next/previous, Queue, Add to Playlist, Share | Cold start, retry/coalescing, live-radio controls, background recovery, unavailable | Contracts + source match; device runtime open |
+| Library/playlists | Search, category rail, sort, cards, playlist detail | Saved items/tracks, playlist rows, ownership | Save/remove, create/add/rename/delete/reorder, Queue/Share | Signed-out, missing category, duplicate add, empty/error, cancellation | Web contracts pass; iOS action decision/runtime open |
+| Auth/recovery | Staged email/password/signup/reset screens | Session, account existence, agreement version | Sign-in, account creation, recovery, Terms/Privacy | Unknown email, invalid password, resend, validation, signed-out | Source match; runtime/accessibility open |
+| Profiles | Ambient hero, conditional tabs, shared post/media cards | Profile, releases, videos, events, follow/message state | Share, edit, follow/message, tab navigation, post actions | Image fallback, hidden empty tabs, deleted events, owner/visitor states | Source match; phone runtime open |
+| Release detail | Artwork hero, metadata, tracklist, visuals, related/community sections | Release, tracks, creator, ownership/library state | Track playback, playlist/queue/share, save/remove, creator link | Missing content, loading/retry, signed-out actions, merch unavailable | P1 action/description decisions; runtime open |
+| Studio | Role-gated create/edit forms and upload controls | Creator-owned drafts, tracks, files, publication state | Upload, edit, publish/review, archive, creator authorization | 500 MiB boundary, partial save, retry, protected access, role denial | Source + focused upload tests; device/runtime open |
+| Account/settings | Account rows, settings sections, native swatches, toolbar actions | Profile, notification, inbox, support preferences | Profile, Inbox, Studio/Admin, Settings, Notifications, deletion | Signed-out boundary, notification permission, message retry, deletion confirmation | Source + contracts; runtime open |
+| Commerce/orders | Mobile store/cart/checkout surfaces and native unavailable notice | Product price/market, library/order state | Save/library and free flows; paid actions gated | Commerce paused, unavailable merch, checkout/auth errors | Contract pass; owner scope decision/runtime open |
+| Accessibility/mobile behavior | ARIA/VoiceOver labels, touch targets, Dynamic Type, contrast | Loading/cache/offline state | Keyboard/focus, VoiceOver navigation, reduced motion | Slow/offline announcements, zoom, rotation, safe-area/dock occlusion | Source match; device accessibility open |
+
+#### Desktop-only inventory (excluded from the iOS/mobile gate)
+
+| Surface | Desktop web | Mobile web | iOS treatment | Audit decision |
+|---|---|---|---|---|
+| Community New Members | Right-rail `community-v11-aside` with member panel | CSS hides the aside at `max-width: 1099px` | No corresponding native panel | Intentional desktop-only feature; do not file as a parity defect |
+| Desktop navigation rails | Sidebar/right-rail workspace chrome | Native-like top bar and five-tab dock | Native shell/top bar and five-tab dock | Compare only the mobile shell against iOS; desktop layout is a separate follow-up |
+| Admin/team/operations workspace | `/admin/*`, `/team/*`, and wide operational pages | Not part of the mobile product surface | Not part of the iOS customer app | Keep as compatibility inventory, not a release blocker |
+
+#### Current iOS release-gate snapshot
+
+Ready or source-aligned:
+
+- Mobile scope is explicit: desktop-only rails/panels, including Community New
+  Members, are excluded from the iOS parity gate.
+- The responsive web shell contract passes the 320/360/375/390/412/430px
+  matrix.
+- Native Swift syntax passes for all 200 checked files.
+- Native Studio audio/preview validation is aligned to the shared 500 MiB
+  per-file contract, with exact-boundary regression coverage.
+- Native Home source now matches the approved mobile web shelf rules: no Browse
+  Music shelf and no eight-release cap on one-per-creator New Releases.
+- Radio rotation, surface-isolation, domain-migration, commerce, playlist, and
+  music-library contracts pass. Playlist behavior is now a trustworthy web
+  baseline; iOS track-menu action parity and runtime verification remain open.
+- The 2026-12-19 rerun of `npm run test:native-ios-contract`,
+  `test:mobile-safe-area`, `test:playlist-contract`, and
+  `test:music-library-contract` passed. The New Members decision remains
+  explicit: it is verified only as a desktop right-rail capability and is
+  excluded from the mobile-web/iOS gate.
+- Additional mobile-baseline contracts passed in the same audit pass:
+  `test:email-contract`, `test:catalog-query-contract`,
+  `test:domain-contract`, and `test:surface-isolation`.
+- The loading-performance contract passed: Radio recovery/coalescing, playback
+  anchors and transitions, version revalidation, canonical durations, and
+  complete per-creator New Releases coverage are source-tested. This is not a
+  substitute for a real phone cold-load/playback pass.
+- A live mobile-user-agent smoke check returned HTTP 200 for `/`, `/community`,
+  `/radio`, `/library/music`, `/search`, `/support`, and `/calendar` on
+  `https://app.44os.com`. This confirms route readiness only; it does not
+  replace authenticated interaction or visual phone verification.
+- Web `npm run typecheck` passed after the playlist fix (Next route types
+  generated successfully and `tsc --noEmit` completed with no diagnostics).
+- Focused ESLint passes for the changed playlist picker, Topbar, and playlist
+  contract files.
+- Settings/Studio currency contract now passes against the current accessible
+  Theme/Accent swatches, shared Studio pricing fields, responsive product
+  details, and currency conversion rules. Local database security tests remain
+  unverified because `supabase status` cannot connect to the Docker daemon;
+  RLS evidence is pending a running local database or CI result.
+
+#### Owner decision register — mobile parity
+
+These are the remaining product choices surfaced by the source audit. The
+recommendation is a proposed mobile canonical behavior, not an owner decision;
+do not implement the row until it is approved and then record the approval and
+runtime evidence beside it.
+
+| Decision | Current difference | Recommended mobile behavior |
+|---|---|---|
+| Home Search | iOS has one generic Items list and filter menu; mobile web has Creators first, category-specific release/video cards, Posts, and Help sections. | Match mobile web ordering and shared cards on iOS; retain native retry/offline states. |
+| Release track actions | Mobile web offers Add to Playlist, Add to Queue, and Share per track; iOS currently exposes whole-release Add to Playlist plus Queue/Share. | Add the same per-track Add to Playlist action to iOS. |
+| Music description | iOS renders a short description before the track list; mobile web does not. | Remove the native-only description unless the owner wants it added to mobile web as a shared contract. |
+| Library Merch | iOS has a Merch category; mobile web Library exposes Music, Books, Assets, and Games. | Hide Merch on iOS until the mobile web Library contract exposes it, or explicitly expand both surfaces together. |
+| Playlist track menu | Web exposes Queue and Share from playlist rows; iOS exposes Remove only. | Add Queue and Share to the iOS playlist row menu. |
+| Studio Merch | Web has a role-gated Merch Studio surface; iOS has no shipped mobile Merch destination. | Keep Merch out of the iOS release gate unless the owner explicitly enables a native mobile flow. |
+| Commerce scope | Mobile web commerce is feature-gated/paused; iOS shows a digital-only unavailable notice for Merch. | Accept the unavailable native notice while commerce is paused and verify free/library flows only. |
+
+Still required before an iOS release candidate:
+
+- Re-run the focused Home and Studio tests after CoreSimulator is healthy; the
+  last Home launch failed because the simulator reported the app as busy.
+- Reconcile the five unrelated failures in the dirty `44OS-Unit` checkout
+  (`accountDestinationsPreserveStableOrderAndGateAdminWithoutOrders`,
+  `cartAppearsBeforePageActionsAndOpensAsPullDownSheet`,
+  `everyRootTabUsesTheSharedTopBarAndPutsItsTitleInContent`,
+  `newMusicReleaseUsesProductionMappedStudioComponents`, and
+  `studioLifecycleAndFinanceReadsStayCreatorScoped`) before treating a full
+  unit run as release evidence. These are stale/dirty-checkout contract
+  failures, not evidence that the five mobile surfaces are absent.
+- Complete phone/browser runtime checks for every matrix row, including
+  signed-in/out, loading/error/empty, deep links/back stack, playback/queue,
+  permissions, Dynamic Type, and VoiceOver.
+- Resolve the open P1 decisions: Home Search card/category parity, Library
+  Merch and playlist track actions, release-detail playlist granularity and
+  music description, Studio Merch scope, and commerce/order scope.
+- Record the exact iOS commit, marketing version/build, archive, App Store
+  Connect build association, and owner approval. Do not submit or deploy from
+  this audit until those identities are captured.
+
+#### Page-level audit inventory — mobile gate versus desktop inventory
+
+The following route groups are the page-by-page checklist for the audit. A
+mobile-web route is compared with its native iOS feature when one exists; the
+verification column remains open until a phone/browser pass records the exact
+build and state. Routes listed as desktop/admin inventory are not iOS release
+blockers unless they share a server contract or consumer-facing data path.
+
+| Route group | Mobile web pages in scope | Native iOS surface | Gate treatment |
+|---|---|---|---|
+| Shell/Home | `/`, `/calendar`, `/search`, `/community/*`, `/radio` | `AppShellView`, `Home`, `Calendar`, `Search`, `Community`, `Radio` | Mobile parity gate; verify each toolbar, deep link, empty/error, and back-stack path |
+| Library | `/library`, `/library/[category]`, `/library/search`, `/library/music/[id]`, `/library/item/[id]`, `/library/music/saved-tracks`, `/library/playlists/*`, `/library/add-to-playlist` | `LibraryView`, `LibraryContent`, `LibraryItemDetailView`, `PlaylistDetailView`, playlist/add sheets | Mobile parity gate; Merch and per-track action decisions remain open |
+| Public profiles | `/profile`, `/profile/edit`, `/profile/[username]`, `/videos/[id]`, `/events/[id]` | `AccountProfileView`, `PublicProfileView`, item/video/calendar detail views | Mobile parity gate; verify owner/visitor, conditional tabs, empty events, and ambient artwork |
+| Release detail | `/store`, `/store/[category]`, `/store/item/[identifier]` | `ItemDetailView`, `ItemVideoCard`, related/community sections | Mobile parity gate; verify creator links, track actions, library state, and commerce boundary |
+| Auth/recovery | `/welcome`, `/login`, `/signup`, `/account/recovery`, `/account/confirmation` | `AuthWelcomeView` and credential/recovery sheets | Mobile parity gate; verify existing-account, signup, reset, validation, and signed-out returns |
+| Account/member | `/you`, `/settings`, `/notifications`, `/inbox`, `/conversation/[id]`, `/support`, `/support/[slug]` | `AccountView`, `AccountDestinationHost`, notification/message/support views | Mobile parity gate; verify permissions, push/device alerts, archive, delete, and deep links |
+| Studio | `/studio`, `/studio/onboarding`, `/studio/products/*`, `/studio/updates/*`, `/studio/videos/*`, `/studio/assets/*`, `/studio/beats/*`, `/studio/events/*`, `/studio/radio`, `/studio/earnings`, `/studio/payouts`, `/studio/orders` | `CreatorStudioView`, native Studio editors/upload/review views | Mobile parity gate for creator-owned workflows; Merch and dormant/admin-only rows require owner decision |
+| Commerce | `/cart`, `/checkout`, `/orders` and feature-gated store purchase paths | `CartView`, checkout/order models exist but merch is unavailable in item detail | Explicit scope decision; test free/library flows regardless of paid-commerce decision |
+| Admin/team/desktop inventory | `/admin/*`, `/team/*`, `/marketing-surface/*`, `/launch/*`, desktop contextual rails including Community New Members | Native Admin helper only; no shipped Team/Admin workspace | Excluded from iOS/mobile visual gate; audit only shared authorization/data contracts |
+
+#### Route-manifest reconciliation — mobile versus desktop scope (2026-12-19)
+
+The source route count remains 99 `page.tsx` files (74 customer/shared routes
+and 25 desktop/admin/development routes). For the iOS release gate,
+the mobile web route set is the customer-facing shell and its reachable detail
+surfaces: `/`, `/calendar`, `/search`, `/videos`, `/community/*`, `/radio`,
+`/library/*`, `/reader/*`, `/profile/*`, `/events/*`, `/store/*`, `/login`,
+`/welcome`, `/signup`, `/account/*`, `/you`, `/settings`, `/notifications`,
+`/inbox`, `/conversation/*`, `/support/*`, `/cart`, `/checkout`, `/orders`,
+and `/studio/*`. The legal routes are also mobile-reachable from auth/support
+and remain part of the link/redirect check.
+
+The following source route groups are intentionally **not** mobile/iOS visual
+parity targets: `/admin/*`, `/team/*`, `/marketing-surface/*`, `/launch/*`,
+`/dev/*`, and `/44OS_UI`. This includes `/admin/social-media/*` and other
+desktop/admin workflows. They remain in the compatibility inventory only; a
+failure there enters the iOS gate only when it changes a shared authorization,
+data, or public API contract. The Community New Members rail follows the same
+rule and is independently verified as hidden below the mobile breakpoint.
 
 ## 44OS 1.1 Mobile
 
@@ -330,8 +897,10 @@ Review New and Edit on mobile web and iOS using the same representative content.
 
 - [ ] Confirm the final 1.1 scope and record source/build identities for both clients.
 - [ ] Complete relevant web lint/type/build/contract checks and phone-browser smoke tests.
-- [ ] Resolve or explicitly disposition the existing playlist-cancel contract failure
-  recorded in the consolidation verification notes.
+- [x] Resolve the playlist-cancel contract failure recorded in the
+  consolidation verification notes: the picker now returns through
+  `/library/playlists`, the route redirects to the Music category, and both
+  playlist/music-library contracts pass.
 - [ ] Complete iOS syntax, unit, focused UI/simulator checks, and physical-iPhone acceptance.
 - [ ] Exercise roles, saved/unsaved content, login/logout, publishing/uploads,
   playback, permissions, loading/empty/error/retry states, and protected access.
@@ -2172,10 +2741,11 @@ navigation system, and a more reliable digital checkout and deletion flow.
 ## Consolidation verification notes — 2026-12-07
 
 This documentation pass does not certify current product/task status. The
-existing `test:music-library-contract` fails on its playlist-cancel destination
-assertion before reaching its document assertion; that failure predates this
-consolidation. The Printful contract check passes. Review the playlist mismatch
-as a separate product/test task when revisiting the checklist.
+playlist-cancel assertion described by the original consolidation note has
+since been repaired and is covered by the passing `test:playlist-contract` and
+`test:music-library-contract` checks. The Printful contract check passes. The
+remaining release-gate work is the authenticated mobile runtime audit and the
+open owner decisions listed above.
 
 ## Completed milestones and historical records
 

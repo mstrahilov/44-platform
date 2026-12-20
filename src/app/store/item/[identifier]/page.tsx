@@ -86,6 +86,7 @@ function ProductStoreDetail({
   const [hasActiveDownload, setHasActiveDownload] = useState(false);
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(() => searchParams.get('track'));
   const [playlistTrackId, setPlaylistTrackId] = useState<string | null>(null);
+  const [playlistReleaseId, setPlaylistReleaseId] = useState<string | null>(null);
   const [inferredTrackDurations, setInferredTrackDurations] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [contentLoading, setContentLoading] = useState(true);
@@ -318,6 +319,13 @@ function ProductStoreDetail({
     const fallbackTrackId = trackId ?? selectedTrackId ?? tracks[0]?.id;
     if (fallbackTrackId) setPlaylistTrackId(fallbackTrackId);
   }, [router, selectedTrackId, tracks, user]);
+  const openReleasePlaylistPicker = useCallback(() => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (product?.id) setPlaylistReleaseId(product.id);
+  }, [product?.id, router, user]);
   const isMusicRelease = Boolean(product && getProductExperience(product) === 'music');
   const playableTracks: MusicQueueTrack[] = useMemo(() => product ? tracks.filter(track => track.audio_url).map(track => ({
     id: track.id,
@@ -333,9 +341,10 @@ function ProductStoreDetail({
   })) : [], [product, tracks, inferredTrackDurations]);
   useTopbarOverflow(useMemo(() => product ? [
     ...(owned ? [{ id: 'library', label: 'Remove from Library', onSelect: () => { void removeFromLibrary(); } }] : canSaveProductToLibrary(product) ? [{ id: 'library', label: 'Add to Library', onSelect: () => { void addToLibrary(); } }] : []),
+    ...(isMusicRelease && tracks.length > 0 ? [{ id: 'playlist-release', label: 'Add to Playlist', onSelect: openReleasePlaylistPicker }] : []),
     ...(isMusicRelease ? [{ id: 'queue-release', label: 'Add to Queue', onSelect: () => queueReleaseNext(playableTracks) }] : []),
     { id: 'share', label: 'Share', onSelect: shareItemLink },
-  ] : undefined, [addToLibrary, product, owned, isMusicRelease, removeFromLibrary, queueReleaseNext, playableTracks]));
+  ] : undefined, [addToLibrary, openReleasePlaylistPicker, product, owned, isMusicRelease, removeFromLibrary, queueReleaseNext, playableTracks, tracks.length]));
 
   const routeArtwork = product ? product.cover_url || product.hero_url : null;
 
@@ -431,7 +440,15 @@ function ProductStoreDetail({
     : [(product.item_type || productMeta(product)).toUpperCase(), ...(product.year ? [String(product.year)] : [])];
   return (
     <>
-    {playlistTrackId && user ? <PlaylistPicker userId={user.id} trackId={playlistTrackId} onClose={() => setPlaylistTrackId(null)} /> : null}
+      {(playlistTrackId || playlistReleaseId) && user ? <PlaylistPicker
+        userId={user.id}
+        trackId={playlistTrackId ?? undefined}
+        releaseItemId={playlistReleaseId ?? undefined}
+        onClose={() => {
+          setPlaylistTrackId(null);
+          setPlaylistReleaseId(null);
+        }}
+      /> : null}
     <div
       className="view-detail-single store-item-detail-page"
     >

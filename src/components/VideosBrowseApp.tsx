@@ -123,19 +123,23 @@ export default function VideosBrowseApp() {
               <div className="page-header-tools">
                 <FilterPopover label="Filter Videos" active={filterActive}>
                   {() => <>
-                    <label className="store-filter-group">
-                      <span className="store-filter-label">Sort by</span>
-                      <Ui44SelectInput value={effectiveSortBy} onChange={event => { sortWasExplicitlySelected.current = true; setSortBy(event.target.value as VideoSort); }}>
-                        {releaseDateAvailable ? <option value="release-date">Release date</option> : null}
-                        <option value="recently-added">Recently added</option>
-                      </Ui44SelectInput>
+                    <label className="store-filter-group store-filter-group-inline">
+                      <span className="store-filter-select-row">
+                        <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
+                        <Ui44SelectInput aria-label="Sort by" value={effectiveSortBy} onChange={event => { sortWasExplicitlySelected.current = true; setSortBy(event.target.value as VideoSort); }}>
+                          {releaseDateAvailable ? <option value="release-date">Release Date</option> : null}
+                          <option value="recently-added">Recently Added</option>
+                        </Ui44SelectInput>
+                      </span>
                     </label>
-                    <label className="store-filter-group">
-                      <span className="store-filter-label">Creator</span>
-                      <Ui44SelectInput value={creatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
-                        <option value="all">Any creator</option>
-                        {creatorOptions.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
-                      </Ui44SelectInput>
+                    <label className="store-filter-group store-filter-group-inline">
+                      <span className="store-filter-select-row">
+                        <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
+                        <Ui44SelectInput aria-label="Creator" value={creatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
+                          <option value="all">Any Creator</option>
+                          {creatorOptions.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
+                        </Ui44SelectInput>
+                      </span>
                     </label>
                   </>}
                 </FilterPopover>

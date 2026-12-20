@@ -1,6 +1,6 @@
 # 44OS CHANGE LOG
 
-Updated: 2026-12-10. Completed significant changes and their supporting evidence.
+Updated: 2026-12-20. Completed significant changes and their supporting evidence.
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
@@ -9,6 +9,268 @@ Use **Source-confirmed**, **User-accepted**, **Locally verified**, and
 **Deployed and identity-matched** precisely. Significant completed work gets an
 entry here; unresolved verification stays in Milestones. Public release notes
 remain a separately approved summary of shipped work.
+
+## 2026-12-20 — Align mobile Post thread presentation
+
+- Updated the responsive web community thread only: its toolbar now reads
+  `Post`, exposes Back + Share, and removes the Community filter/divider and
+  Replies count heading.
+- Matched thread identity metadata to native by using display names and
+  calendar dates, removed the text `Reply` label from icon actions, and kept
+  the main Community feed card untouched.
+- Joined the web root post and reply surfaces into one conversation card on
+  the same mobile gutter as Community, with attached intermediate replies,
+  reply copy inset beside its avatar connector, and a rounded closing reply.
+  Native thread replies now use display names instead of handles as well. Web
+  reply metadata now follows the native order (name, date, right-aligned white
+  overflow), parent/child avatars share only the needed connector segments,
+  dangling last-reply lines and internal reply card borders are removed, and
+  the root/reply divider uses the shared gray hairline. These refinements are
+  responsive mobile-web only; iOS remains unchanged.
+- Verification: regenerated the application stylesheet, passed strict web
+  typecheck, the mobile safe-area contract, native Swift syntax checks, and
+  whitespace checks. No simulator refresh, merge, or production deployment
+  was performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-20 — Add searchable mobile release mention picker
+
+- Replaced the mobile-web New Post release `<select>` with a Studio-style
+  artwork picker that searches release titles and creator names and displays
+  the creator beneath each release title.
+- The composer field opens a full-screen picker with the same search affordance
+  as the compact iteration; it locks the underlying composer from scrolling
+  and confines scrolling to the release list.
+- Removed the picker header divider and browser focus rectangle so the shared
+  rounded search pill remains the only search treatment.
+- Updated the native full-screen composer to paint `OSAmbientBackground`
+  explicitly, preventing a black full-screen presentation surface.
+- Verification: focused web ESLint and typecheck, mobile stylesheet generation,
+  Swift syntax check (200 files), whitespace checks, and the iOS simulator
+  build/install passed. The final picker-only web refinements did not require a
+  native rebuild.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-20 — Match iOS New Post composer to mobile web
+
+- Changed the native Community and item-page New Post entry points from a
+  medium/large bottom sheet to a full-screen composer surface.
+- Matched the mobile-web toolbar contract with an X/cancel control, centered
+  `New Post` title, and checkmark/post control; matched the prompt typography
+  and 240pt editor height.
+- Aligned the visible release-reference copy to `Mention Release` and
+  `Select a release (Optional)` with a single down-chevron. The release picker
+  sheet and selection behavior were intentionally left unchanged for the next
+  parity pass.
+- Verification: Swift syntax check passed for 200 files and `git diff --check`
+  passed. No simulator refresh, merge, or production deployment was performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-20 — Align Community post presentation across mobile clients
+
+- Matched web and iOS Community dates to the calendar-date rule after the first
+  24 hours, standardized author avatars at 34px/pt, and preserved natural image
+  aspect ratios instead of forcing a 4:3 crop.
+- Unified visible post overflow menus as owner-only `Edit Post`, `Delete Post`,
+  then `Share`; removed Report and Copy Link from those menus, kept delete
+  confirmation, while retaining the report repository/thread plumbing for a
+  later moderation decision.
+- Matched attached-release cards to the web geometry (14px/pt outer radius,
+  8px/pt artwork radius, 20px/pt chevron with an 8px/pt trailing inset), and
+  limited both clients to one attached release.
+- Matched iOS image-to-body spacing to web and widened/repositioned the iOS
+  bookmark to the web's 20px action-box geometry. Home New Creators now uses a
+  fixed square crop container shared with Community avatar behavior.
+- iOS Community now requests and presents 80 posts in one initial snapshot and
+  suppresses legacy cursor pagination/load-more state, matching web's main-feed
+  loading contract.
+- Reordered the visible three-dot menus so `Share` appears first, followed by
+  owner-only edit and delete actions on both clients.
+- Verification: strict web typecheck, native Swift syntax check for 200 files,
+  and whitespace checks passed. No simulator refresh, merge, or production
+  deployment was performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Remove Community category rail and new-post tags
+
+- Removed the Updates/Questions/Showcase/Collaboration category rail from
+  responsive web and native iOS Community. Existing intent values remain
+  readable and historical routes/data continue to work.
+- Removed the Post Tag creation controls from the web Community composers and
+  native iOS composer. New posts now submit as General, while Item references,
+  member mentions, image attachments, and existing post rendering remain.
+- Tightened the mobile web feed opening to 16px below the toolbar and added a
+  matching 16pt native top content margin.
+- Verification: regenerated application CSS; strict web typecheck, native Swift
+  syntax check for 200 files, and whitespace checks passed. No simulator refresh
+  or production deployment was performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Align mobile web shell geometry with iOS
+
+- Standardized mobile web content gutters to 16px, toolbar controls to 44px,
+  and the mobile toolbar band to 60px, matching the iOS 16pt/44pt/60pt shell
+  contract.
+- Removed the search overlay's asymmetric left inset and routed the Community
+  feed through the shared content inset so page edges are symmetrical.
+- Verification: regenerated application CSS, strict TypeScript check, and
+  whitespace checks passed. No simulator refresh or production deployment was
+  performed.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Remove obsolete Home Tags filters
+
+- Removed the Tags selector from all responsive web Home catalog filters and
+  native iOS Home catalog filters. Tag state no longer participates in active
+  filter badges, creator options, or catalog filtering on these surfaces.
+- Sort, format/type, creator, and beat-specific filters remain available.
+- Verification: web CSS regeneration, strict typecheck, native Swift syntax
+  check for 200 files, and whitespace checks passed. The iOS simulator was not
+  refreshed, per owner direction.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Align web Home catalog filter controls
+
+- Standard web Home catalog filters now match the native iOS presentation: the
+  sort, format, and creator selectors use leading semantic icons, omit the
+  redundant field-heading labels, and use capitalized `Release Date`,
+  `Recently Added`, `All Formats`, and `Any Creator` copy. Beat-specific
+  controls retain their descriptive labels.
+- Verification: regenerated the application stylesheet, passed strict
+  TypeScript and whitespace checks, and visually verified the responsive Music
+  filter on localhost with all three selectors and icons visible.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Lighten web Home filter selectors
+
+- Removed the nested gray field fill and border from the standard responsive
+  Home catalog selectors. The floating filter paper remains, while each row
+  now presents only its semantic icon, selected value, and caret. Arrows share
+  a right edge with native-like text spacing, and the browser's rectangular
+  focus ring is suppressed in favor of the row icon/caret focus state.
+- Verification: regenerated application CSS, passed strict TypeScript and
+  whitespace checks, and confirmed transparent, borderless selectors in the
+  localhost mobile Music filter.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Compact responsive Home filter menu
+
+- Reduced the mobile web Home filter panel to a 216px measure so its native
+  option lists no longer force unnecessary horizontal space, while keeping all
+  format and creator labels readable.
+- Verification: regenerated application CSS, passed strict TypeScript and
+  whitespace checks, and verified the compact Music filter locally on mobile.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Extend mobile filter parity across catalog tabs
+
+- Applied the shared icon-led, borderless filter selectors to Videos, Books,
+  Assets, and Games. Web copy now matches native iOS (`Release Date`,
+  `Recently Added`, and `Any Creator`), and the Format selector is hidden when
+  a category has only one available format.
+- Verification: strict TypeScript, application CSS regeneration, and
+  whitespace checks passed. Local mobile route checks confirmed the expected
+  controls on Videos, Books, Assets, and Games.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Hide single-format native Home filters
+
+- Native iOS Home now omits the Format submenu for categories with one or zero
+  available formats, matching the responsive web behavior while retaining the
+  shared Sort and Creator controls.
+- Verification: Swift syntax and whitespace checks passed. The iOS simulator
+  was not restarted, per owner direction.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Align Home discovery sections and remove Merch from mobile Home
+
+- Removed the Merch tab and Browse Merch shelf from the responsive web Home and
+  native iOS Home while leaving the underlying catalog routes available for
+  direct category access.
+- Aligned the native Browse Videos Home preview to eight cards and added a
+  Supabase migration so iOS receives the newest published music release from
+  every creator (excluding the featured release), matching mobile web's
+  paginated creator query. Books, Assets, and Games remain eight-card shelves;
+  New Creators retain the avatar-backed published profile set.
+- Verification: source comparison and focused source edits completed; web
+  typecheck, stylesheet regeneration, native syntax/build checks, and runtime
+  simulator comparison remain pending for this change.
+- Release status: local source and migration changes only; no merge, Supabase
+  application, or production deployment.
+
+## 2026-12-19 — Align release item actions and iOS detail content
+
+- Updated the shared web item overflow menu to keep library, playlist, queue,
+  and share actions in one-row canonical order, including release-level Add to
+  Playlist. Updated iOS to match that order and add release-level queueing,
+  per-track Add to Playlist, and the shared Share label.
+- Moved iOS More from the artist above Community with a Music-profile arrow,
+  restored attached artwork cards in item-page Community posts, and added the
+  creator name beneath each iOS release track.
+- Follow-up item-page parity now hides post images and attached release cards
+  from release-detail Community, removes the web track-row hover wash on those
+  pages, and lightly restores cover saturation/contrast to match the native
+  detail artwork treatment.
+- Verification: web typecheck, contract checks, stylesheet regeneration, and
+  whitespace checks passed; iOS Swift syntax check passed for 200 files and the
+  Debug simulator build succeeded. Device/simulator runtime comparison remains
+  open.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-19 — Remove Saved Tracks playlist shelf entry
+
+- Removed the system-owned Saved Tracks playlist card from the mobile web and
+  native iOS Library playlist shelves. User-created playlists and the New
+  Playlist action remain available; saved-track-derived releases still appear
+  in Music.
+- Verification: web typecheck, Music Library contract, stylesheet regeneration,
+  whitespace checks, Swift syntax check for 200 files, and the iOS simulator
+  Debug build passed. The refreshed app was installed and launched on the
+  iPhone 17 simulator.
+- Release status: local source changes only; no merge or production deployment.
+
+## 2026-12-15 — Mobile-versus-desktop audit scope
+
+- Recorded the release-audit boundary: mobile web is the responsive, native-like
+  comparison surface for iOS; desktop web remains a separate wide-workspace
+  inventory. Desktop-only panels, including Community's New Members rail, are
+  intentionally excluded from the iOS/mobile parity gate unless they expose a
+  shared product contract.
+- Verification: source-confirmed in `Other/44OS_SYSTEM.md` and
+  `Other/44OS_MILESTONES.md`; no application behavior changed.
+- Release status: documentation-only; no deployment.
+
+## 2026-12-19 — Refresh mobile audit contract evidence
+
+- Updated the Settings/Studio/currency audit contract to match the current
+  product source: Theme and Accent are accessible swatches rather than the
+  retired Theme dropdown, and Studio global/local price fields are asserted at
+  their current render sites.
+- Shell source comparison is now explicitly accepted in the milestone: the
+  five mobile dock destinations and root toolbar actions match between
+  responsive mobile web and iOS. Safe-area, back-stack, signed-in/out, and
+  hit-target behavior remain runtime gates.
+- Reconciled the 99-route source manifest (74 customer/shared, 25
+  desktop/admin/development) into mobile release-gate routes versus
+  desktop/admin-only inventory. `/admin/*`, `/team/*`, `/marketing-surface/*`,
+  `/launch/*`, `/dev/*`, `/44OS_UI`, and the New Members rail remain excluded
+  from visual iOS parity unless they affect a shared contract.
+- Verification: `npm run test:settings-studio-currency` passed; `git diff --check`
+  passed. No application behavior changed.
+- Release status: audit-contract maintenance only; no deployment.
+
+## 2026-12-19 — Align native Studio audio upload ceiling
+
+- Raised iOS `StudioUploadKind.trackAudio`, `beatPreview`, and `samplePreview`
+  from 200 MiB to 500 MiB so native creator uploads match the shared web and
+  Supabase Storage contract.
+- Verification: Swift syntax check passed for all 200 files; Xcode resolved the
+  project and built the `44OS-Unit` target; focused `StudioUploadTests` passed,
+  including the exact 500 MiB boundary regression. The
+  dirty iOS worktree still has five unrelated account/root-shell/cart/fixture
+  contract failures, so this change is not yet release-gated or deployed.
+- Release status: local source change only; owner approval and a clean paired
+  iOS build/device upload remain required.
 
 ## 2026-12-15 — Remove application-specific audio upload ceilings
 
@@ -510,6 +772,39 @@ not a claim that every item has already shipped to Apple.
 - Added server-side visibility rules so deleted/anonymized profiles cannot be
   returned to public or authenticated client queries or used as message
   recipients.
+
+##### Mobile Home parity audit
+
+- **2026-12-19 — Align native Home shelves with mobile web:** removed the
+  iOS-only Browse Music shelf so Home proceeds from New Creators to Browse
+  Videos, and removed the eight-release cap from New Releases while retaining
+  one latest non-featured music release per creator. `HomeContentBuilder` still
+  excludes the featured release, preventing duplicate presentation. Added a
+  regression assertion covering more than eight eligible creators. Swift
+  syntax passed; the focused simulator test could not launch because
+  CoreSimulator reported the app as busy, so runtime acceptance remains open.
+
+- **2026-12-19 — Mobile shell contract evidence:** the responsive mobile-safe-area
+  contract passed across the 320–430px acceptance matrix, including Search/Back,
+  Account, notch, and player spacing. The broader experience-polish contract is
+  currently blocked by a stale Home rail regex that predates the current
+  `toolbarSpacing` prop; the current source still renders the shared dockable
+  rail. No product code was changed for this test-only discrepancy.
+
+- **2026-12-19 — Live launch smoke:** `SMOKE_BASE_URL=https://app.44os.com
+  npm run test:smoke` passed for root, Store, auth/recovery, Support, legal,
+  health, compatibility redirects, and hidden moderation. This verifies HTTP
+  readiness only; authenticated mobile interaction and native device parity
+  remain open.
+
+- **2026-12-19 — Repair web playlist create/add baseline:** the mobile playlist
+  picker now attaches the requested track or release immediately after creating
+  a playlist, then returns to the originating surface. New-playlist cancellation
+  now returns through `/library/playlists` (which intentionally lands in the
+  Music Library category). Updated playlist contract expectations for the
+  current Radio picker and legacy route behavior; playlist and music-library
+  contracts pass. Web `npm run typecheck` also passed afterward.
+  Focused ESLint passes for the changed picker, Topbar, and contract files.
 
 
 #### Evidence and release status

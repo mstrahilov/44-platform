@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/Ui';
 import { OS44Button } from '@/components/OS44Button';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
-import { CommunityMentionSelect, CommunityPostTagSelect } from '@/components/CommunityPostTagSelect';
+import { CommunityMentionSelect } from '@/components/CommunityPostTagSelect';
 import { useAuth } from '@/lib/useAuth';
 import { hasCommunityIdentity } from '@/lib/communityProfile';
 import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import {
   communityItemReference,
   type CommunityCatalogItem,
-  type CommunityIntent,
   type CommunityReference,
 } from '@/lib/communityV11';
 import { createCommunityPost } from '@/lib/domain/community';
@@ -42,7 +41,6 @@ function NewCommunityThreadContent() {
   const [profile, setProfile] = useState<StudioProfile | null>(null);
   const [items, setItems] = useState<CommunityCatalogItem[] | null>(null);
   const [mentionLoadError, setMentionLoadError] = useState(false);
-  const [intent, setIntent] = useState<CommunityIntent | ''>('');
   const [selectedReferences, setSelectedReferences] = useState<CommunityReference[]>([]);
   const [lockedItem, setLockedItem] = useState<Item | null>(null);
   const [lockedVideo, setLockedVideo] = useState<CreatorVideoPage | null>(null);
@@ -115,7 +113,6 @@ function NewCommunityThreadContent() {
     return () => { live = false; };
   }, [contextItemId, contextVideoId]);
 
-  const canPostUpdate = profile?.role === 'creator' || profile?.role === 'admin';
   async function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -155,7 +152,7 @@ function NewCommunityThreadContent() {
     try {
       const created = await createCommunityPost({
         body: lockedVideo ? `@${lockedVideo.title} ${body.trim()}` : body.trim(),
-        intent: intent || 'general',
+        intent: 'general',
         references: lockedItem ? [communityItemReference(lockedItem)] : selectedReferences,
         imageUrl: imageUrl || null,
       });
@@ -179,7 +176,7 @@ function NewCommunityThreadContent() {
           <div className="community-v11-composer-heading">
             <OS44Button className="community-v11-composer-cancel" onClick={() => router.push(returnTo)}>Cancel</OS44Button>
             <h1 id="community-new-title">New Post</h1>
-            <OS44Button type="submit" className="community-v11-composer-post" disabled={saving || Boolean(contextError) || !body.trim() || (intent === 'update' && !canPostUpdate)}>{saving ? 'Posting…' : 'Post'}</OS44Button>
+            <OS44Button type="submit" className="community-v11-composer-post" disabled={saving || Boolean(contextError) || !body.trim()}>{saving ? 'Posting…' : 'Post'}</OS44Button>
           </div>
 
           <div className="community-v11-composer-field-label">
@@ -224,8 +221,6 @@ function NewCommunityThreadContent() {
             }}
           />
           {mentionLoadError ? <div className="community-v11-composer-upload-status" role="status">Could not load releases.</div> : null}
-
-          <CommunityPostTagSelect value={intent} canPostUpdate={canPostUpdate} onChange={setIntent} />
 
           {(error || contextError) && <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error || contextError}</div>}
         </form>

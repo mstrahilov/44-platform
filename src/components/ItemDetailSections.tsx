@@ -61,6 +61,7 @@ export function ItemCommunitySection({ item }: { item: Product }) {
           references={references}
           showAuthorHandle={false}
           showAttachedItemCard={false}
+          showPostImage={false}
         /></div>;
       })}
     </div>}

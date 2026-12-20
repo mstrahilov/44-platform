@@ -249,7 +249,6 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
           <div className="library-item-groups">
             {category === 'music' ? <section className="library-item-group library-playlists-group">
               <div className="app-grid store-mobile-shelf library-playlists-shelf">
-                <SavedTracksCard />
                 {playlists.map(playlist => <LibraryPlaylistCard key={playlist.id} playlist={playlist} />)}
                 <NewPlaylistCard />
               </div>
@@ -278,15 +277,6 @@ function SavedMusicAlbumCard({ product }: { product: SavedMusicAlbum['product'] 
   return <Link className="product-tile ui44-catalog-card" href={`/library/music/${product.id}`}>
     <span className="product-tile-art product-tile-art-square ui44-catalog-art">{artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span>
     <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{product.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">{product.creators?.display_name || product.creator}</span></span>
-  </Link>;
-}
-
-function SavedTracksCard() {
-  return <Link className="product-tile ui44-catalog-card library-playlist-card" href="/library/music/saved-tracks">
-    <span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-art library-saved-tracks-art" aria-hidden="true">
-      <span className="playlist-detail-art-fallback library-saved-tracks-artwork-icon" aria-hidden="true">♫</span>
-    </span>
-    <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">Saved Tracks</span><span className="product-tile-subtitle ui44-catalog-subheadline">Playlist</span></span>
   </Link>;
 }
 

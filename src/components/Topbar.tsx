@@ -570,7 +570,7 @@ export function Topbar() {
       <IconClose />
     </button>
   ) : isNewPlaylist ? (
-    <button type="button" className="ui44-symbol-button" aria-label="Cancel new playlist" title="Cancel" onClick={() => router.push('/library/music')}>
+    <button type="button" className="ui44-symbol-button" aria-label="Cancel new playlist" title="Cancel" onClick={() => router.push('/library/playlists')}>
       <IconClose />
     </button>
   ) : isPlaylistTrackPicker ? (

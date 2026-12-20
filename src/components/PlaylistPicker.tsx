@@ -66,19 +66,26 @@ export function PlaylistPickerPage() {
     setError('');
     try {
       const playlist = await createPlaylist(user.id, name, coverUrl || null);
+      if (releaseItemId) await addReleaseToPlaylist(releaseItemId, playlist.id);
+      else if (trackId) await addTrackToPlaylist(trackId, playlist.id);
+      const addedTarget = Boolean(releaseItemId || trackId);
       setPlaylists(current => sortPlaylistsOldestFirst([
         ...current.filter(row => row.id !== playlist.id),
-        { ...playlist, artwork_url: coverUrl || null, trackCount: 0 },
+        { ...playlist, artwork_url: coverUrl || null, trackCount: addedTarget ? 1 : 0 },
       ]));
-      setCreating(false);
-      setTitle('');
-      setCoverUrl('');
+      if (addedTarget) {
+        router.replace(returnTo);
+      } else {
+        setCreating(false);
+        setTitle('');
+        setCoverUrl('');
+      }
     } catch (value) {
       setError(value instanceof Error ? value.message : 'Could not create playlist.');
     } finally {
       setSaving(false);
     }
-  }, [coverUrl, saving, title, uploading, user]);
+  }, [coverUrl, releaseItemId, returnTo, router, saving, title, trackId, uploading, user]);
 
   useEffect(() => {
     function runPrimaryAction() {
@@ -101,12 +108,18 @@ export function PlaylistPickerPage() {
 
   useEffect(() => {
     if (!user || !trackId) {
-      setPlaylistsWithTrack(new Set());
-      setMembershipLoading(false);
-      return;
+      let active = true;
+      queueMicrotask(() => {
+        if (!active) return;
+        setPlaylistsWithTrack(new Set());
+        setMembershipLoading(false);
+      });
+      return () => { active = false; };
     }
     let active = true;
-    setMembershipLoading(true);
+    queueMicrotask(() => {
+      if (active) setMembershipLoading(true);
+    });
     void listPlaylistIdsContainingTrack(trackId)
       .then(ids => { if (active) setPlaylistsWithTrack(new Set(ids)); })
       .catch(value => { if (active) setError(value instanceof Error ? value.message : 'Could not check playlist status.'); })

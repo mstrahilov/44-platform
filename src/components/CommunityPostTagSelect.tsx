@@ -2,7 +2,7 @@
 
 import { Ui44SelectInput } from '@/components/ui44/Inputs';
 import { COMMUNITY_INTENT_LABELS, COMMUNITY_POST_TAG_OPTIONS, type CommunityCatalogItem, type CommunityIntent } from '@/lib/communityV11';
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 export function CommunityPostTagSelect({
   value,
@@ -53,20 +53,118 @@ export function CommunityMentionSelect({
   onChange: (itemId: string) => void;
 }) {
   const selectId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const hasValueOption = items.some(item => item.id === value);
-  const selectValue = hasValueOption ? value : lockedLabel ? '__locked__' : value;
+  const selectedItem = items.find(item => item.id === value);
+  const displayLabel = selectedItem?.title || (lockedLabel && !hasValueOption ? lockedLabel : 'Select a release (Optional)');
+  const canClearSelection = Boolean(selectedItem) && !disabled;
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredItems = normalizedQuery
+    ? items.filter(item => `${item.title} ${item.creators?.display_name || item.creator || ''}`.toLocaleLowerCase().includes(normalizedQuery))
+    : items;
+
   return (
-    <div className="community-mention-field dashboard-field">
+    <div ref={rootRef} className="community-mention-field dashboard-field">
       <label className="dashboard-field-label" htmlFor={selectId}>Mention Release</label>
-      <Ui44SelectInput id={selectId} value={selectValue} disabled={disabled} onChange={event => onChange(event.target.value)}>
-        <option value="">Select a release (Optional)</option>
-        {lockedLabel && !hasValueOption ? <option value="__locked__">{lockedLabel}</option> : null}
-        {items.map(item => (
-          <option key={item.id} value={item.id}>
-            {item.title}{item.creators?.display_name || item.creator ? ` · ${item.creators?.display_name || item.creator}` : ''}
-          </option>
-        ))}
-      </Ui44SelectInput>
+      <div className="community-mention-picker">
+        <button
+          id={selectId}
+          type="button"
+          className="community-mention-picker-trigger"
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={canClearSelection ? 'Clear selected release' : 'Select a release'}
+          onClick={() => {
+            if (canClearSelection) {
+              onChange('');
+              setOpen(false);
+              setQuery('');
+              return;
+            }
+            setOpen(current => !current);
+            setQuery('');
+          }}
+        >
+          <span>{displayLabel}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={canClearSelection ? 'm6 6 12 12M18 6 6 18' : 'm6 9 6 6 6-6'} /></svg>
+        </button>
+        {open ? (
+          <div className="community-mention-picker-screen" role="dialog" aria-label="Select a release">
+            <header className="community-mention-picker-screen-header">
+              <button type="button" className="community-mention-picker-close" aria-label="Close release picker" onClick={() => setOpen(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+              <h2>Select Release</h2>
+              <span aria-hidden="true" />
+            </header>
+            <div className="community-mention-picker-screen-content">
+              <label className="community-mention-picker-search library-search-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+                <input
+                  autoFocus
+                  type="search"
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                  placeholder="Search releases"
+                  aria-label="Search releases"
+                />
+              </label>
+              <div className="community-mention-picker-list" role="listbox" aria-label="Releases">
+              {lockedLabel && !hasValueOption ? (
+                <button type="button" className="community-mention-picker-row" onClick={() => { onChange(''); setOpen(false); }}>
+                  <span className="community-mention-picker-artwork" aria-hidden="true">44</span>
+                  <span className="community-mention-picker-copy"><strong>{lockedLabel}</strong><small>Release</small></span>
+                </button>
+              ) : null}
+              {filteredItems.map(item => {
+                const creator = item.creators?.display_name || item.creator || '44 Creator';
+                return (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={item.id === value}
+                    className={`community-mention-picker-row${item.id === value ? ' is-selected' : ''}`}
+                    key={item.id}
+                    onClick={() => { onChange(item.id); setOpen(false); setQuery(''); }}
+                  >
+                    {item.cover_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.cover_url} alt="" />
+                    ) : <span className="community-mention-picker-artwork" aria-hidden="true">44</span>}
+                    <span className="community-mention-picker-copy"><strong>{item.title}</strong><small>{creator}</small></span>
+                    {item.id === value ? <span className="community-mention-picker-check" aria-hidden="true">✓</span> : null}
+                  </button>
+                );
+              })}
+              {!filteredItems.length && !(lockedLabel && !hasValueOption) ? <p className="community-mention-picker-empty">No releases found.</p> : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

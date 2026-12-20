@@ -56,7 +56,8 @@ const [settings, newItem, editItem, pricingFields, theme, marketPreferences, can
 ]);
 
 assert.doesNotMatch(settings, /LandingAppSettings|Landing App|CURRENCIES/);
-assert.match(settings, /<Ui44SelectInput value=\{mode\}/, 'Theme must use the canonical dropdown.');
+assert.match(settings, /role="radiogroup" aria-label="Theme mode"[\s\S]*role="radio"[\s\S]*settings-theme-swatch-\$\{m\.id\}/, 'Theme must use the canonical accessible swatches.');
+assert.match(settings, /role="group" aria-label="Accent color"[\s\S]*aria-pressed=\{a\.id === accent\}/, 'Accent must use the canonical accessible swatches.');
 assert.doesNotMatch(settings, /Magma|Polar/);
 assert.doesNotMatch(marketPreferences, /supportedValuesOf\('currency'\)|buildCurrencies|export const CURRENCIES/);
 assert.doesNotMatch(theme, /label: 'Magma'|label: 'Polar'/);
@@ -65,9 +66,11 @@ for (const [label, source] of [['new', newItem], ['edit', editItem]] as const) {
   assert.match(source, /<StudioDigitalPricingFields/, `${label} Studio form must use shared pricing fields.`);
   assert.doesNotMatch(source, /ui44-segmented/, `${label} Studio form must not use segmented selectors.`);
 }
-assert.match(pricingFields, /Global Price \(USD\)/);
-assert.match(pricingFields, /Local Price \(\{localCurrency\}\)/);
-assert.match(pricingFields, /Set this amount independently/);
+assert.match(pricingFields, /Price \(USD\)/, 'Shared Studio pricing renders the canonical USD price field.');
+for (const [label, source] of [['new', newItem], ['edit', editItem]] as const) {
+  assert.match(source, /Global Price \(USD\)/, `${label} Studio form keeps the global USD price field.`);
+  assert.match(source, /Local Price[\s\S]*localCurrency/, `${label} Studio form keeps the local price field when applicable.`);
+}
 assert.match(canonicalCss, /\.product-details-section[\s\S]{0,180}\.ui44-list-row\.ui44-list-row-detail[\s\S]{0,120}grid-template-columns: minmax\(0, 1fr\)/,
   'Mobile product details must stack values below their labels.');
 assert.match(canonicalCss, /\.view-tracklist-section[\s\S]{0,120}> \.item-community-header[\s\S]{0,100}display: flex/,

@@ -323,6 +323,7 @@ export function SocialPostRow({
   showAuthorHandle = true,
   metaPlacement = 'header',
   showAttachedItemCard = true,
+  showPostImage = true,
 }: {
   post: SocialPost | SocialReply;
   replyCount?: number;
@@ -367,6 +368,7 @@ export function SocialPostRow({
   showAuthorHandle?: boolean;
   metaPlacement?: 'header' | 'actions';
   showAttachedItemCard?: boolean;
+  showPostImage?: boolean;
 }) {
   const router = useRouter();
   const { openContextMenu, showCopiedToast } = useContextMenu();
@@ -429,7 +431,7 @@ export function SocialPostRow({
       ...(canDelete && onDelete
         ? [
             { kind: 'divider', id: 'post-actions' },
-            { id: 'delete', label: `Delete ${contentLabel}`, onSelect: onDelete, danger: true },
+            { id: 'delete', label: `Delete ${contentLabel}`, onSelect: onDelete },
           ] as ContextMenuEntry[]
         : []),
     ];
@@ -449,18 +451,25 @@ export function SocialPostRow({
     ];
   }
 
-  function copyPostLink() {
+  async function sharePost() {
     const absoluteHref = new URL(href, window.location.origin).href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: contentLabel, url: absoluteHref });
+        return;
+      } catch {
+        // Canceled native shares stay quiet; other failures fall back to copy.
+      }
+    }
     void navigator.clipboard.writeText(absoluteHref)
       .then(() => showCopiedToast())
-      .catch(() => showCopiedToast('Could not copy link'));
+      .catch(() => showCopiedToast('Could not share link'));
   }
 
   const publicMenuEntries: ContextMenuEntry[] = [
-    { id: 'copy-link', label: 'Copy Link', onSelect: copyPostLink },
+    { id: 'share', label: 'Share', onSelect: () => { void sharePost(); } },
     ...(canEdit && onEdit ? [{ id: 'edit', label: `Edit ${contentLabel}`, onSelect: onEdit }] as ContextMenuEntry[] : []),
-    ...(canDelete && onDelete ? [{ id: 'delete', label: `Delete ${contentLabel}`, onSelect: onDelete, danger: true }] as ContextMenuEntry[] : []),
-    ...(onReport ? [{ id: 'report', label: 'Report', onSelect: onReport }] as ContextMenuEntry[] : []),
+    ...(canDelete && onDelete ? [{ id: 'delete', label: `Delete ${contentLabel}`, onSelect: onDelete }] as ContextMenuEntry[] : []),
   ];
   return (
     <article
@@ -500,7 +509,7 @@ export function SocialPostRow({
           />
         </div>
         <div className="ui44-community-content">
-          {!isReply && post.image_url ? (
+          {!isReply && showPostImage && post.image_url ? (
             <div className="community-post-image">
               <PublicArtwork src={post.image_url} alt="" sizes="(max-width: 768px) 96vw, 760px" />
             </div>
