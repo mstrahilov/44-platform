@@ -29,6 +29,44 @@ This reorganization does not certify old checklist claims or authorize submissio
 - Older plans and checked audit rows below are historical evidence. Reconcile them
   during the page review before marking the corresponding current checkpoint complete.
 
+### iOS release-readiness parity audit — active goal
+
+This is the A-to-Z comparison plan for the native iOS release. The web app is the
+behavioral reference unless an intentional native difference is recorded. Each
+row must include: web source/runtime evidence, iOS source/runtime evidence,
+UI/layout comparison, action/data/permission comparison, severity, proposed
+iOS change or accepted difference, owner decision, and verification evidence.
+
+- [ ] **Phase 0 — Inventory:** enumerate every web route, iOS destination, shared
+  journey, toolbar/menu, modal/sheet, and role-gated surface; identify missing
+  or unreachable counterparts.
+- [ ] **Phase 1 — Shell and navigation:** compare app shell, safe areas, tabs,
+  back behavior, toolbar actions, menus, loading transitions, signed-in and
+  signed-out routing, and deep links.
+- [ ] **Phase 2 — Core discovery:** compare Home/Discover, Home Search,
+  categorized results, creators, releases, videos, books, assets, merch, and
+  empty/error/loading states.
+- [ ] **Phase 3 — Social and profiles:** compare Community feeds, post cards,
+  post actions, comments/replies, public profiles, profile tabs, profile media,
+  event visibility, and owner-only controls.
+- [ ] **Phase 4 — Playback and Library:** compare Radio, music player, queue,
+  shuffle/repeat/next/previous, release detail, track lists, artist links,
+  Library, saved tracks, playlists, and Add to Playlist.
+- [ ] **Phase 5 — Studio:** compare Music, Video, Book, Beat/Sample Pack, Game,
+  and Event creation/editing, uploads/replacements, metadata, rights, related
+  releases, publishing, archive/delete, permissions, and failure recovery.
+- [ ] **Phase 6 — Account and commerce:** compare signup/login/recovery,
+  account/settings, creator profile, orders/cart/checkout, support/legal,
+  notifications, and role-specific destinations.
+- [ ] **Phase 7 — Release gates:** prioritize P0/P1 mismatches, implement only
+  owner-approved iOS fixes, run focused device checks plus the full regression
+  pass, record the exact Xcode/archive/build identity, and prepare App Store
+  metadata, screenshots, release notes, and submission approval.
+
+Use the following parity row format in this section as findings are discovered:
+
+`Surface | Web behavior/evidence | iOS behavior/evidence | Status (match / mismatch / intentional) | Severity | iOS action or accepted difference | Owner decision | Verification/build evidence`
+
 ## 44OS 1.1 Mobile
 
 **Status: In progress — current priority.** Covers responsive mobile web and the
