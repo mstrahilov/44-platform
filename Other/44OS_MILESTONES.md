@@ -65,6 +65,15 @@ iOS change or accepted difference, owner decision, and verification evidence.
 - [ ] **Phase 2 — Core discovery:** compare Home/Discover, Home Search,
   categorized results, creators, releases, videos, books, assets, merch, and
   empty/error/loading states.
+- [ ] **Phase 2 source findings — Home/Discover:** iOS `HomeView.featuredContent`
+  still renders the `browse-music` shelf after New Creators, while web
+  `StoreApp` intentionally goes from New Creators directly to Browse Videos;
+  remove only that iOS shelf while retaining the Music tab/category. iOS
+  `HomeContentBuilder` also applies `prefix(8)` to `new-releases`, while web
+  now returns the latest non-featured music release per creator without that
+  eight-card cap. Align iOS to the web rule so every eligible creator is
+  represented and the featured release is not duplicated. Both are P1 parity
+  findings pending owner-approved implementation and device verification.
 - [ ] **Phase 3 — Social and profiles:** compare Community feeds, post cards,
   post actions, comments/replies, public profiles, profile tabs, profile media,
   event visibility, and owner-only controls.
