@@ -11960,12 +11960,12 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
 /* Community references and attached release cards mirror the native iOS
    presentation: accent mentions and a compact 48pt artwork card. */
 @media (max-width: 768px) {
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-rich-link {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-rich-link {
     color: var(--os-color-accent) !important;
     font-weight: 700;
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-card {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-card {
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr) 20px;
     align-items: center;
@@ -11980,7 +11980,7 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
     text-decoration: none;
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-art {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-art {
     display: block;
     width: 48px;
     height: 48px;
@@ -11989,38 +11989,38 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
     background: var(--os-color-paper);
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-art img {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-art img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-copy {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-copy {
     display: grid;
     min-width: 0;
     gap: 2px;
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-title,
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-type {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-title,
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-type {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-title {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-title {
     color: var(--os-color-ink);
     font: 600 var(--44ui-type-headline-size)/var(--44ui-type-headline-line) var(--44ui-font-app);
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-type {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-type {
     color: var(--os-color-ink-muted);
     font: 400 var(--44ui-type-subheadline-size)/var(--44ui-type-subheadline-line) var(--44ui-font-app);
   }
 
-  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-chevron {
+  body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page, .community-thread-v11) .social-attached-item-chevron {
     width: 20px;
     height: 20px;
     fill: none;
