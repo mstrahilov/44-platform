@@ -51,6 +51,14 @@ iOS change or accepted difference, owner decision, and verification evidence.
 - [ ] **Phase 1 — Shell and navigation:** compare app shell, safe areas, tabs,
   back behavior, toolbar actions, menus, loading transitions, signed-in and
   signed-out routing, and deep links.
+- [ ] **Phase 1 source comparison — shell controls:** the five primary dock
+  labels match (`Home`, `Community`, `Radio`, `Library`, `Account`) across
+  `src/components/Sidebar.tsx` and `44OS/App/AppShellView.swift`. Source also
+  shows the expected root actions: Home Search/Calendar, Community New Post /
+  filter, Radio Add to Playlist / Share, Library Search / filter, and Account
+  Notifications / Settings. Mark runtime parity only after device/browser
+  checks cover hit targets, safe areas, back-stack reset, and signed-in/out
+  transitions.
 - [ ] **Phase 2 — Core discovery:** compare Home/Discover, Home Search,
   categorized results, creators, releases, videos, books, assets, merch, and
   empty/error/loading states.
