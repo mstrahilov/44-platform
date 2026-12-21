@@ -8,7 +8,7 @@ import { PageShell, RouteLoading } from '@/components/Ui';
 import { loadAccountOverview, type AccountOverview } from '@/lib/domain/accountOverview';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/useAuth';
-import { OS44Button } from '@/components/OS44Button';
+import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 
 type YouLink = {
   href: string;
@@ -17,7 +17,9 @@ type YouLink = {
   icon: 'profile' | 'inbox' | 'studio' | 'support' | 'admin';
 };
 
-function AccountIcon({ name }: { name: YouLink['icon'] }) {
+type AccountIconName = YouLink['icon'] | 'logout';
+
+function AccountIcon({ name }: { name: AccountIconName }) {
   const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...shared}>
@@ -26,6 +28,7 @@ function AccountIcon({ name }: { name: YouLink['icon'] }) {
       {name === 'studio' && <><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></>}
       {name === 'support' && <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.6 2.6 0 1 1 4.1 2.1c-.8.6-1.4 1.1-1.4 2.2" /><path d="M12.2 17.2h.01" /></>}
       {name === 'admin' && <><path d="M11 3a9 9 0 1 0 10 10H11V3Z" /><path d="M15 3.7a8 8 0 0 1 5.3 5.3H15V3.7Z" /></>}
+      {name === 'logout' && <><path d="M5 4.5h8a2 2 0 0 1 2 2v11" /><path d="M5 4.5v15" /><path d="M15 12h7" /><path d="m19 8 4 4-4 4" /></>}
     </svg>
   );
 }
@@ -132,11 +135,11 @@ export function YouApp() {
           {links.map(link => {
             const content = <>
               <span className="you-navigation-icon" aria-hidden="true"><AccountIcon name={link.icon} /></span>
-              <span className="you-navigation-copy">
+              <Ui44RowCopy className="you-navigation-copy">
                 <strong>{link.label}</strong>
                 <span>{link.description}</span>
-              </span>
-              <span className="you-navigation-chevron" aria-hidden="true">›</span>
+              </Ui44RowCopy>
+              <Ui44RowChevron className="you-navigation-chevron" />
             </>;
 
             return (
@@ -145,10 +148,19 @@ export function YouApp() {
               </Link>
             );
           })}
+          <button
+            type="button"
+            className="you-navigation-row you-navigation-row-logout ui44-list-row ui44-list-row-interactive"
+            onClick={() => void handleSignOut()}
+          >
+            <span className="you-navigation-icon" aria-hidden="true"><AccountIcon name="logout" /></span>
+            <Ui44RowCopy className="you-navigation-copy">
+              <strong>Log Out</strong>
+              <span>Sign out of 44OS</span>
+            </Ui44RowCopy>
+            <Ui44RowChevron className="you-navigation-chevron" />
+          </button>
         </nav>
-        <div className="you-logout-action">
-          <OS44Button type="button" className="os-button os-button-ghost" onClick={() => void handleSignOut()}>Log Out</OS44Button>
-        </div>
       </main>
     </PageShell>
   );

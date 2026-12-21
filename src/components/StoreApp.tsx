@@ -25,6 +25,7 @@ import { Ui44SectionArrow } from '@/components/ui44/Controls';
 import { Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
 import { beatReviewSurfacesEnabled } from '@/lib/domain/beats';
 import { SectionTab, SectionTabs } from '@/components/SectionTabs';
+import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { PublicArtwork } from '@/components/PublicArtwork';
 import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
 
@@ -346,73 +347,97 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     || hasActiveFacetFilters
     || Boolean(query.trim());
   const showStoreFilter = !frontDoor || effectiveFilter !== 'all' || hasActiveFacetFilters;
-
   const copy = CATEGORY_COPY[category];
   const pageTitle = 'Discover';
   const surfaceName = frontDoor
     ? effectiveFilter === 'all' ? 'Home' : browsingBeats ? 'Beats' : STORE_FILTER_LABELS[effectiveFilter]
     : category === 'sample-packs' ? 'Assets' : category === 'beats' ? 'Beats' : copy.title.replace('Browse ', '');
+  const storeFilterLabel = `Filter ${surfaceName}`;
+  const mobileFilterAction = useMemo(() => {
+    if (!showStoreFilter) return undefined;
+    return <button
+      type="button"
+      data-filter-popover-trigger="true"
+      aria-pressed={hasActiveFacetFilters}
+      className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${hasActiveFacetFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`}
+      aria-label={storeFilterLabel}
+      title={storeFilterLabel}
+      onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}
+    ><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>;
+  }, [hasActiveFacetFilters, showStoreFilter, storeFilterLabel]);
+  useTopbarMobileTrailingAction(mobileFilterAction);
+
+  const storeFilterMenu = ({ close }: { close: () => void }) => <>
+    {selectedExperience && category !== 'beats' && <label className="store-filter-group store-filter-group-inline">
+      <span className="store-filter-select-row">
+        <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
+        <Ui44SelectInput aria-label="Sort by" value={sortBy} onChange={event => setSortBy(event.target.value as StoreSort)}>
+          <option value="release-date">Release Date</option>
+          <option value="recently-added">Recently Added</option>
+        </Ui44SelectInput>
+      </span>
+    </label>}
+    {selectedExperience && availableTypes.length > 1 && <label className="store-filter-group store-filter-group-inline">
+      <span className="store-filter-select-row">
+        <span className="os-icon os-icon-filter-format" aria-hidden="true" />
+        <Ui44SelectInput aria-label="Format" value={effectiveTypeFilter} onChange={event => {
+          setTypeFilter(event.target.value);
+          setCreatorFilter('all');
+        }}>
+          <option value="all">All Formats</option>
+          {availableTypes.map(type => <option key={type} value={type}>{type}</option>)}
+        </Ui44SelectInput>
+      </span>
+    </label>}
+    {beatFiltersVisible && <>
+      <div className="store-filter-group">
+        <span className="store-filter-label">BPM range</span>
+        <div className="store-beat-range">
+          <Ui44TextInput inputMode="numeric" value={beatBpmMin} onChange={event => setBeatBpmMin(event.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="40" aria-label="Minimum BPM" />
+          <Ui44TextInput inputMode="numeric" value={beatBpmMax} onChange={event => setBeatBpmMax(event.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="240" aria-label="Maximum BPM" />
+        </div>
+      </div>
+      <label className="store-filter-group"><span className="store-filter-label">Key</span><Ui44SelectInput value={beatKey} onChange={event => setBeatKey(event.target.value)}><option value="all">Any key</option>{availableBeatKeys.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
+      <label className="store-filter-group"><span className="store-filter-label">Mood</span><Ui44SelectInput value={beatMood} onChange={event => setBeatMood(event.target.value)}><option value="all">Any mood</option>{availableBeatMoods.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
+      <label className="store-filter-group"><span className="store-filter-label">Instrument</span><Ui44SelectInput value={beatInstrument} onChange={event => setBeatInstrument(event.target.value)}><option value="all">Any instrument</option>{availableBeatInstruments.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
+      <label className="store-filter-group"><span className="store-filter-label">License</span><Ui44SelectInput value={beatTier} onChange={event => setBeatTier(event.target.value)}><option value="all">Any tier</option>{['basic','premium','trackout','exclusive'].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</Ui44SelectInput></label>
+    </>}
+    <label className="store-filter-group store-filter-group-inline">
+      <span className="store-filter-select-row">
+        <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
+        <Ui44SelectInput aria-label="Creator" value={effectiveCreatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
+          <option value="all">Any Creator</option>
+          {availableCreators.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
+        </Ui44SelectInput>
+      </span>
+    </label>
+    {hasActiveFacetFilters && (
+      <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => {
+        setSortBy('release-date');
+        setTypeFilter('all');
+        setCreatorFilter('all');
+        setBeatBpmMin(''); setBeatBpmMax(''); setBeatKey('all'); setBeatMood('all'); setBeatInstrument('all'); setBeatTier('all');
+        close();
+      }}><span className="store-clear-filters">Clear filters</span></button>
+    )}
+  </>;
+
   const storeTools = (
     <div className="page-header-tools">
       {!frontDoor && category !== 'beats' && <label className="page-search-control ui44-composed-field ui44-composed-field-search">
         <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
         <Ui44TextInput surface="bare" value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${surfaceName}`} aria-label={`Search ${surfaceName}`} />
       </label>}
-      {showStoreFilter && <FilterPopover label={`Filter ${surfaceName}`} active={hasActiveFacetFilters}>
-        {() => <>
-          {selectedExperience && category !== 'beats' && <label className="store-filter-group store-filter-group-inline">
-            <span className="store-filter-select-row">
-              <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
-              <Ui44SelectInput aria-label="Sort by" value={sortBy} onChange={event => setSortBy(event.target.value as StoreSort)}>
-                <option value="release-date">Release Date</option>
-                <option value="recently-added">Recently Added</option>
-              </Ui44SelectInput>
-            </span>
-          </label>}
-          {selectedExperience && availableTypes.length > 1 && <label className="store-filter-group store-filter-group-inline">
-            <span className="store-filter-select-row">
-              <span className="os-icon os-icon-filter-format" aria-hidden="true" />
-              <Ui44SelectInput aria-label="Format" value={effectiveTypeFilter} onChange={event => {
-                setTypeFilter(event.target.value);
-                setCreatorFilter('all');
-              }}>
-                <option value="all">All Formats</option>
-                {availableTypes.map(type => <option key={type} value={type}>{type}</option>)}
-              </Ui44SelectInput>
-            </span>
-          </label>}
-          {beatFiltersVisible && <>
-            <div className="store-filter-group">
-              <span className="store-filter-label">BPM range</span>
-              <div className="store-beat-range">
-                <Ui44TextInput inputMode="numeric" value={beatBpmMin} onChange={event => setBeatBpmMin(event.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="40" aria-label="Minimum BPM" />
-                <Ui44TextInput inputMode="numeric" value={beatBpmMax} onChange={event => setBeatBpmMax(event.target.value.replace(/\D/g, '').slice(0, 3))} placeholder="240" aria-label="Maximum BPM" />
-              </div>
-            </div>
-            <label className="store-filter-group"><span className="store-filter-label">Key</span><Ui44SelectInput value={beatKey} onChange={event => setBeatKey(event.target.value)}><option value="all">Any key</option>{availableBeatKeys.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
-            <label className="store-filter-group"><span className="store-filter-label">Mood</span><Ui44SelectInput value={beatMood} onChange={event => setBeatMood(event.target.value)}><option value="all">Any mood</option>{availableBeatMoods.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
-            <label className="store-filter-group"><span className="store-filter-label">Instrument</span><Ui44SelectInput value={beatInstrument} onChange={event => setBeatInstrument(event.target.value)}><option value="all">Any instrument</option>{availableBeatInstruments.map(value => <option key={value} value={value}>{value}</option>)}</Ui44SelectInput></label>
-            <label className="store-filter-group"><span className="store-filter-label">License</span><Ui44SelectInput value={beatTier} onChange={event => setBeatTier(event.target.value)}><option value="all">Any tier</option>{['basic','premium','trackout','exclusive'].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</Ui44SelectInput></label>
-          </>}
-          <label className="store-filter-group store-filter-group-inline">
-            <span className="store-filter-select-row">
-              <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
-              <Ui44SelectInput aria-label="Creator" value={effectiveCreatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
-                <option value="all">Any Creator</option>
-                {availableCreators.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
-              </Ui44SelectInput>
-            </span>
-          </label>
-          {hasActiveFacetFilters && (
-            <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => {
-              setSortBy('release-date');
-              setTypeFilter('all');
-              setCreatorFilter('all');
-              setBeatBpmMin(''); setBeatBpmMax(''); setBeatKey('all'); setBeatMood('all'); setBeatInstrument('all'); setBeatTier('all');
-            }}><span className="store-clear-filters">Clear filters</span></button>
-          )}
-        </>}
-      </FilterPopover>}
+      {showStoreFilter && <button
+        type="button"
+        data-filter-popover-trigger="true"
+        aria-pressed={hasActiveFacetFilters}
+        className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button store-filter-desktop-trigger${hasActiveFacetFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`}
+        aria-label={storeFilterLabel}
+        title={storeFilterLabel}
+        onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}
+      ><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>}
+      {showStoreFilter && <FilterPopover label={storeFilterLabel} active={hasActiveFacetFilters} hideTrigger popoverClassName="store-filter-popover">{storeFilterMenu}</FilterPopover>}
     </div>
   );
 

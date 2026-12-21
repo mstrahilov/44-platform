@@ -155,11 +155,11 @@ and open comparisons for each surface.
 | Product concept | Web implementation | Native iOS implementation | Contract focus and known difference |
 | --- | --- | --- | --- |
 | Toolbar and primary navigation | `src/components/Topbar.tsx`, `src/components/MobileToolbar.tsx` | `44OS/DesignSystem/OSAppHeader.swift`, `44OS/DesignSystem/OSDesignSystem.swift` | Same destinations and action intent; browser-responsive controls versus native navigation/materials. |
-| Artwork cards and item details | `src/components/PublicArtwork.tsx`, `src/app/store/item/[identifier]/page.tsx`, `src/components/LibraryItemDetail.tsx` | `44OS/Features/Home/HomeContent.swift`, `44OS/Features/Item/ItemDetailView.swift`, `44OS/Features/Library/LibraryItemDetailView.swift` | Same content hierarchy and item meaning; verify artwork sizing, metadata, actions, and ambient treatment per state. |
+| Artwork cards and item details | `src/components/PublicArtwork.tsx`, `src/app/store/item/[identifier]/page.tsx`, `src/components/LibraryItemDetail.tsx` | `44OS/Features/Home/HomeContent.swift`, `44OS/Features/Item/ItemDetailView.swift`, `44OS/Features/Library/LibraryItemDetailView.swift` | Digital catalog artwork, including books, uses the square artwork family across cards, item details, and Studio upload surfaces; physical merchandise retains its portrait treatment. Verify metadata, actions, and ambient treatment per state. |
 | Track lists and playlists | `src/components/PlaylistTrackList.tsx`, `src/components/PlaylistApp.tsx`, `src/components/SavedTracksLibrary.tsx` | `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Item/ItemDetailView.swift` | Same track identity, artist navigation, row actions, and playlist editing outcome; native menus and web hover/focus affordances may differ. |
 | Community and profiles | `src/app/community/page.tsx`, `src/app/community/thread/[id]/page.tsx`, `src/app/profile/[username]/page.tsx` | `44OS/Features/Community/CommunityView.swift`, `44OS/Features/Profile/PublicProfileView.swift` | Same post, mention, follow/message, and profile-navigation intent; record permissions and mutation/error states. |
 | Notifications | `src/app/notifications/page.tsx` | `44OS/Features/Notifications/NotificationView.swift` | Same notification meaning, read state, destination, and achievement/community presentation; device alert delivery is platform-specific. |
-| Library | `src/components/LibraryApp.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift` | Same saved-item and playlist relationship and supported actions; responsive grid versus native layout can vary. |
+| Library | `src/components/LibraryApp.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift` | The web Library is one unified saved-item collection with a shared toolbar filter (recently added/release date, available formats, and creators); existing playlists remain entries and the New Playlist tile is not part of the collection. Responsive grid versus native layout can vary. |
 | Radio | `src/app/radio/page.tsx`, `src/components/Topbar.tsx` | `44OS/Features/Radio/RadioView.swift` | Same synchronized station and now-playing meaning. Both toolbars place Add to Playlist on the left and Share on the right; native button/share presentation may differ. |
 
 ### Creator event visibility and deletion
@@ -280,6 +280,24 @@ Games. Assets groups beats and sample packs. Merch remains available through
 its direct catalog route, but is intentionally not a Home rail tab or Home
 shelf.
 
+The shared mobile section rhythm is 32px, paired with the standard 16px page
+inset. Discover makes its hierarchy explicit: 24px from the category rail to
+the first content block, 32px between major sections, and 12px from a section
+heading to its shelf. Its creator shelf may extend full-bleed horizontally, but
+uses the same 12px card gap as the product shelves.
+
+Routes whose duplicate mobile page header is hidden must start their first real
+card or list surface directly below the mobile toolbar. This applies to
+Notifications, Inbox, Studio, Admin, Account, and Community. Library's
+collection-action row, Search's field, Calendar's internal view, and Radio's
+artwork overlay are explicit route-specific opening layouts and are not part of
+the zero-opening-gap card rule.
+
+Studio and Admin summary cards use a 4px adjacent-card gap and a 16px mobile
+interior inset. Their major sections use the shared 32px rhythm; section
+headings sit 16px above their list or card surface, and artwork-first rows use a
+16px artwork-to-copy gap.
+
 ### Verified responsive behavior
 
 The browser app keeps one route and data model across mobile and desktop. At
@@ -326,7 +344,9 @@ belong in the toolbar must use the toolbar's existing action slots. Content
 begins below the toolbar, with section tabs in their own shared row when the
 route has tabs. Notifications uses its filter control in the toolbar. Studio
 uses the toolbar's plus menu and has no mobile description block or divider;
-Messages exposes its new-message action in the toolbar. Do not show an empty
+Messages exposes its new-message action in the toolbar. Discover's catalog
+filter uses the same toolbar action/event pattern; its category rail remains an
+in-page `SectionTabs` row and does not own the filter popover. Do not show an empty
 trailing overflow control when a route has no registered actions. Keep desktop
 page headers and their actions in the page content area.
 
@@ -610,6 +630,22 @@ calls `/api/native/v1/account/delete`. The server hard-deletes an account when
 no restrictive history remains; otherwise it anonymizes display identity,
 records `deletion_requested_at`, and disables further sign-in. The response
 distinguishes `deleted` from `deletion_scheduled`.
+
+The web Account navigation is one shared list surface. Its identity avatar
+begins directly below the mobile toolbar. Rows use 16px padding on all sides
+and a 16px icon-to-copy gap. Log Out is the final row in that surface, uses an
+exit/door icon, and retains the shared trailing chevron grammar; it is not
+rendered as a separate standalone button.
+
+Established navigable list rows use the shared web row primitives in
+`src/components/ui44/Rows.tsx`: `Ui44RowChevron` is a neutral 26px SVG trailing
+affordance and `Ui44RowCopy` is the common copy slot. Account, Studio, Admin,
+Inbox, and Notifications may vary their leading content and typography, but
+their row rhythm and chevron treatment remain shared. Community attachment
+cards and calendar/book paging controls are separate component families. Shared
+web list-row separators use the dedicated `--44ui-row-divider` hairline at 7%
+opacity in both themes; the 14% panel border remains reserved for enclosing
+surfaces.
 
 Web Inbox summaries are paged at 40 conversations and thread history at 50
 messages per request (bounded to 100). Read timestamps and archive state belong

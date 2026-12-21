@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { EmptyMessage, HubHero, PageShell } from '@/components/Ui';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
+import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 import { AdminAccessBoundary } from '@/components/admin/AdminPrimitives';
 import { listAdminContent, type AdminContentRow } from '@/lib/domain/adminOperations';
 import { FilterPopover } from '@/components/FilterPopover';
@@ -167,10 +168,10 @@ function ReleaseRow({ item }: { item: AdminContentRow }) {
     <span className={`studio-overview-artwork${item.cover_url ? '' : ' admin-release-artwork-empty'}`} aria-hidden="true">
       {item.cover_url ? <PublicArtwork className="studio-overview-artwork-image" src={item.cover_url} alt="" width={56} height={56} sizes="56px" /> : '44'}
     </span>
-    <span className="studio-overview-copy">
+    <Ui44RowCopy className="studio-overview-copy">
       <span className="studio-overview-title">{item.title}</span>
       <span className="studio-overview-subtitle">{item.creator_name || 'Unknown creator'}</span>
-    </span>
-    <span className="studio-overview-trailing"><span className="studio-overview-chevron" aria-hidden="true">›</span></span>
+    </Ui44RowCopy>
+      <span className="studio-overview-trailing"><Ui44RowChevron className="studio-overview-chevron" /></span>
   </Link>;
 }

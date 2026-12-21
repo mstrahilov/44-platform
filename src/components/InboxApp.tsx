@@ -7,6 +7,7 @@ import { PageShell, RouteLoading } from '@/components/Ui';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Ui44TextInput, Ui44Textarea } from '@/components/ui44/Inputs';
+import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 import { SocialAvatar, SocialProfileRow } from '@/components/Social';
 import { useTopbarBack, useTopbarOverflow, useTopbarTitle, type TopbarOverflowAction } from '@/components/TopbarContext';
 import { useAuth } from '@/lib/useAuth';
@@ -514,11 +515,11 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
                     }}
                   >
                     <SocialAvatar profile={other} />
-                    <span className="social-inbox-row-copy">
+                    <Ui44RowCopy className="social-inbox-row-copy">
                       <strong>{authorDisplayName(other)}</strong>
                       <span>{last?.body || 'No messages yet'}</span>
-                    </span>
-                    <span className="social-inbox-chevron" aria-hidden="true">›</span>
+                    </Ui44RowCopy>
+                    <Ui44RowChevron className="social-inbox-chevron" />
                   </button>
                 ))
               )}

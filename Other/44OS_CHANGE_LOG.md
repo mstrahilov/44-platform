@@ -4,6 +4,105 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-20 — Unify Account navigation rows
+
+- Set Account row padding to 16px on every side and the icon-to-copy gap to
+  16px.
+- Removed the Account identity’s top inset so the profile avatar begins
+  directly below the 76px toolbar.
+- Moved Log Out into the Account navigation surface as its final row, with a
+  door/exit icon and the same trailing chevron grammar as the other rows.
+- Removed the standalone logout button. CSS regeneration, typecheck, lint,
+  whitespace checks, and localhost Account verification are the release
+  evidence for this local-only change.
+
+## 2026-12-20 — Unify navigable row affordances
+
+- Added shared `Ui44RowChevron` and `Ui44RowCopy` primitives for the established
+  navigable-row family.
+- Migrated Account, Studio, Admin, Inbox, and Notifications row affordances to
+  the shared 26px neutral SVG chevron, 16px row rhythm, and shared copy slot;
+  attachment cards and paging controls remain separate variants.
+- Removed the redundant Notifications header description so it cannot flash as
+  stray text during route loading. CSS regeneration, strict typecheck, focused
+  lint, whitespace checks, and localhost route verification passed; no
+  production deployment was performed.
+
+## 2026-12-20 — Move Discover filter into shared toolbar
+
+- Registered the mobile Discover catalog filter through the shared
+  `TopbarContext` action/event pattern used by other toolbar menus.
+- Removed the duplicate route-header trigger on mobile and moved the menu to a
+  fixed portal; it now opens 8px below the shared toolbar button without
+  overlapping the category rail.
+- CSS regeneration, strict typecheck, whitespace checks, and localhost mobile
+  geometry verification passed; no production deployment was performed.
+
+## 2026-12-20 — Unify the Library collection and filter
+
+- Replaced category-tab Library navigation with one `/library` collection
+  containing the account's saved items and existing playlists.
+- Reused the Discover-style toolbar filter with Recently Added (default),
+  Release Date when available, dynamic formats, and dynamic creators; removed
+  the legacy Library sort menu and redirected legacy category routes to the
+  unified Library.
+- Removed the New Playlist tile/action while preserving existing playlist
+  entries in the collection, ordered with the rest of the library by date.
+- The mobile collection now begins directly below the toolbar. Local browser
+  verification exercised filter opening, release-date sorting, format and
+  creator filtering, duplicate-trigger suppression, and playlist visibility.
+  No production deployment was performed.
+
+## 2026-12-20 — Standardize book artwork as square
+
+- Book catalog cards now use square artwork in Home, Library, and profile/store
+  collection surfaces instead of the previous 3:4 portrait treatment.
+- Book item-detail covers and Studio's new/edit book artwork upload surfaces
+  now use square geometry; physical merchandise remains portrait.
+- Regenerated application CSS and verified the Library and book detail routes
+  locally. No production deployment was performed.
+
+## 2026-12-20 — Soften shared row hairlines
+
+- Added a dedicated `--44ui-row-divider` token at 7% opacity in both themes for
+  adjacent shared list rows.
+- Kept the enclosing panel border at its established 14% opacity so row
+  separators are quieter without weakening the surrounding surfaces.
+- CSS regeneration, strict typecheck, focused lint, and whitespace checks
+  passed; no production deployment was performed.
+
+## 2026-12-20 — Normalize Studio and Admin mobile spacing
+
+- Set adjacent Studio/Admin summary cards to a 4px gap and restored the shared
+  16px mobile inset inside each metric card.
+- Aligned Admin Home, Users, and Releases to the 32px major-section rhythm,
+  with a 16px heading-to-list gap; Admin user rows now use a 16px artwork/text
+  column gap.
+- Studio’s existing 32px section rhythm, 16px section gap, and 16px row inset
+  remain unchanged. Regenerated application CSS and verified Studio/Admin
+  localhost geometry at mobile width.
+
+## 2026-12-20 — Align toolbar-led mobile card routes
+
+- Removed the duplicate 14px mobile opening offset from Notifications, Inbox,
+  Studio, and Admin after their duplicate page headers are hidden.
+- Their first list/card surface now begins directly below the 76px mobile
+  toolbar, matching Community and the Account destination.
+- Library's collection actions, Search's field inset, Calendar's internal
+  content padding, and Radio's artwork overlay remain intentional route-specific
+  layouts. Regenerated application CSS and verified the affected localhost
+  routes at mobile width.
+
+## 2026-12-20 — Normalize Discover mobile spacing rhythm
+
+- Made the shared mobile section-gap token 32px, matching the established 16px
+  page rail and the item-page section rhythm.
+- Made Discover's 32px section gap, 12px heading/content gap, and 12px shelf
+  gap explicit canonical tokens; creator shelves retain their intentional
+  full-bleed layout while using the same 12px card gap.
+- Regenerated the application stylesheet. Local typecheck, ESLint, and
+  whitespace checks passed; no data or production changes were made.
+
 ## 2026-12-20 — Remove web track-list hover treatments
 
 - Removed hover-only row/paper highlights from shared track lists on mobile and

@@ -19,6 +19,7 @@ import {
   saveNotificationReadState,
 } from '@/lib/notificationState';
 import { OS44Button } from '@/components/OS44Button';
+import { Ui44RowChevron } from '@/components/ui44/Rows';
 
 type TabId = 'all' | 'mentions' | 'replies' | 'messages' | 'likes' | 'achievements';
 
@@ -193,7 +194,6 @@ export default function NotificationsPage() {
       <main className="dashboard-page">
         <HubHero
           title="Notifications"
-          copy="Messages, mentions, replies, achievements, and other account activity."
           actions={notificationTools}
           className="notifications-page-header"
         />
@@ -267,6 +267,6 @@ function NotificationArt({ item }: { item: AchievementNotification }) {
 
 function NotificationChevron() {
   return (
-    <span className="notification-page-chevron" aria-hidden="true">›</span>
+    <Ui44RowChevron className="notification-page-chevron" />
   );
 }

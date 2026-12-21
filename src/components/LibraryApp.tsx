@@ -1,17 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useContextMenu, type ContextMenuEntry } from '@/components/ContextMenu';
 import { FilterPopover } from '@/components/FilterPopover';
-import { SectionTab, SectionTabs } from '@/components/SectionTabs';
 import { OS44Button } from '@/components/OS44Button';
-import type { TopbarTab } from '@/components/TopbarContext';
 import { PageShell, HubHero, EmptyMessage, RouteLoading } from '@/components/Ui';
+import { Ui44SelectInput } from '@/components/ui44/Inputs';
+import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { getProductExperience, productLibraryHref } from '@/lib/experience';
 import { pinDockItem } from '@/lib/dockPreferences';
-import type { LibraryCategory } from '@/lib/libraryRoutes';
 import type { Product } from '@/lib/products';
 import { creatorHref } from '@/lib/platform';
 import { useAuth } from '@/lib/useAuth';
@@ -19,25 +17,11 @@ import { hideLibraryItem, isSavedMusicContractMissing, listSavedMusicAlbums, lis
 import { listPlaylists, type Playlist } from '@/lib/domain/playlists';
 import { CATALOG_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 
-type LibraryFilter = 'all' | 'music' | 'book' | 'interactive' | 'beats' | 'asset';
+type LibraryFormat = 'all' | 'music' | 'book' | 'interactive' | 'asset';
+type LibrarySort = 'recently-added' | 'release-date';
 
-const CATEGORY_FILTER: Record<LibraryCategory, LibraryFilter> = {
-  all: 'all',
-  music: 'music',
-  books: 'book',
-  games: 'interactive',
-  assets: 'asset',
-  beats: 'asset',
-  'sample-packs': 'asset',
-};
-
-const FILTER_LABELS: Record<LibraryFilter, string> = {
-  all: 'All',
-  music: 'Music',
-  book: 'Books',
-  interactive: 'Games',
-  beats: 'Beats',
-  asset: 'Assets',
+const FORMAT_LABELS: Record<Exclude<LibraryFormat, 'all'>, string> = {
+  music: 'Music', book: 'Books', interactive: 'Games', asset: 'Assets',
 };
 
 function isBeatProduct(product: Product) {
@@ -53,32 +37,42 @@ interface LibraryRow {
   products: Product | null;
 }
 
-export default function LibraryApp({ category }: { category: LibraryCategory }) {
-  const router = useRouter();
+type LibraryEntry =
+  | { kind: 'playlist'; date: string; playlist: Playlist }
+  | { kind: 'item'; date: string; row: LibraryRow }
+  | { kind: 'saved-album'; date: string; album: SavedMusicAlbum };
+
+function creatorName(product: Pick<Product, 'creator' | 'creators'> | SavedMusicAlbum['product']) {
+  return product.creators?.display_name || product.creator || '';
+}
+
+function matchesFormat(product: Product, format: LibraryFormat) {
+  if (format === 'all') return true;
+  const experience = getProductExperience(product);
+  if (format === 'music') return experience === 'music' && !isBeatProduct(product);
+  if (format === 'asset') return experience === 'asset' || isBeatProduct(product);
+  return experience === format;
+}
+
+export default function LibraryApp() {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
   const [rows, setRows] = useState<LibraryRow[]>([]);
+  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [savedAlbums, setSavedAlbums] = useState<SavedMusicAlbum[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [activeFilter, setActiveFilter] = useState<LibraryFilter>(() => CATEGORY_FILTER[category]);
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
-  const [savedAlbums, setSavedAlbums] = useState<SavedMusicAlbum[]>([]);
-  const [sortMode, setSortMode] = useState<'recently-added' | 'creator' | 'release-date'>('recently-added');
-
-  useEffect(() => {
-    Promise.resolve().then(() => setActiveFilter(CATEGORY_FILTER[category]));
-  }, [category]);
+  const [formatFilter, setFormatFilter] = useState<LibraryFormat>('all');
+  const [creatorFilter, setCreatorFilter] = useState('all');
+  const [sortMode, setSortMode] = useState<LibrarySort>('recently-added');
 
   useEffect(() => {
     if (authLoading || !userId) return;
-
     let alive = true;
-
     async function load(activeUserId: string) {
       setLoading(true);
       setError('');
-
       try {
         const [data, playlistData, musicAlbums] = await Promise.all([
           listVisibleLibraryItems(activeUserId),
@@ -95,256 +89,113 @@ export default function LibraryApp({ category }: { category: LibraryCategory }) 
       } catch (fetchError) {
         if (!alive) return;
         setError(fetchError instanceof Error ? fetchError.message : 'Could not load your Library.');
-        setRows([]);
-        setPlaylists([]);
-        setSavedAlbums([]);
+        setRows([]); setPlaylists([]); setSavedAlbums([]);
       }
-      setLoadedUserId(activeUserId);
-      setLoading(false);
+      if (alive) { setLoadedUserId(activeUserId); setLoading(false); }
     }
-
     void load(userId);
     return () => { alive = false; };
   }, [authLoading, userId]);
 
   const collectionLoading = loading || loadedUserId !== userId;
-
-  const visibleRows = useMemo(() => {
-    const productRows = rows.filter(row => row.products);
-    return productRows.filter(row => {
-      const product = row.products!;
-      const experience = getProductExperience(product);
-      if (!['music', 'book', 'asset', 'interactive'].includes(experience)) return false;
-      if (activeFilter === 'beats' && !isBeatProduct(product)) return false;
-      if (activeFilter === 'music' && (experience !== 'music' || isBeatProduct(product))) return false;
-      if (activeFilter === 'asset' && experience !== 'asset' && !isBeatProduct(product)) return false;
-      if (!['all', 'beats', 'music'].includes(activeFilter) && experience !== activeFilter) return false;
-      return true;
-    });
-  }, [activeFilter, rows]);
-
-  const libraryEntries = useMemo(() => [
-    ...(activeFilter === 'all' ? playlists : [])
-      .map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })),
-    ...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at ?? '', row })),
-  ].sort((left, right) => right.date.localeCompare(left.date)), [activeFilter, playlists, visibleRows]);
-  const musicAlbums = useMemo(() => {
-    type Album = Pick<SavedMusicAlbum, 'item_id' | 'product' | 'saved_at'> & { entry?: LibraryRow };
-    const albums = new Map<string, Album>(savedAlbums.map(album => [album.item_id, album]));
+  const rowProductIds = useMemo(() => new Set(rows.flatMap(row => row.products ? [row.products.id] : [])), [rows]);
+  const availableFormats = useMemo(() => {
+    const formats = new Set<Exclude<LibraryFormat, 'all'>>();
     for (const row of rows) {
-      const product = row.products;
-      if (!product || getProductExperience(product) !== 'music' || isBeatProduct(product)) continue;
-      const savedAt = albums.get(product.id)?.saved_at ?? '';
-      albums.set(product.id, { item_id: product.id, product, entry: row, saved_at: row.acquired_at > savedAt ? row.acquired_at : savedAt });
+      if (!row.products) continue;
+      const experience = getProductExperience(row.products);
+      if (experience === 'music' && !isBeatProduct(row.products)) formats.add('music');
+      else if (experience === 'book') formats.add('book');
+      else if (experience === 'interactive') formats.add('interactive');
+      else if (experience === 'asset' || isBeatProduct(row.products)) formats.add('asset');
     }
-    return [...albums.values()];
+    if (savedAlbums.some(album => !rowProductIds.has(album.item_id))) formats.add('music');
+    return [...formats];
+  }, [rowProductIds, rows, savedAlbums]);
+  const availableCreators = useMemo(() => {
+    const creators = new Set<string>();
+    rows.forEach(row => { if (row.products) { const name = creatorName(row.products); if (name) creators.add(name); } });
+    savedAlbums.forEach(album => { const name = creatorName(album.product); if (name) creators.add(name); });
+    return [...creators].sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
   }, [rows, savedAlbums]);
-  const releaseDateAvailable = category === 'music' ? musicAlbums.some(album => album.product.release_date) : rows.some(row => row.products?.release_date);
-  const useReleaseSort = sortMode === 'release-date' && releaseDateAvailable;
-  const compareDate = (left: string | null | undefined, right: string | null | undefined, newestFirst: boolean) => {
-    if (!left && !right) return 0;
-    if (!left) return 1;
-    if (!right) return -1;
-    return newestFirst ? right.localeCompare(left) : left.localeCompare(right);
-  };
-  const sortedAlbums = useMemo(() => [...musicAlbums].sort((left, right) => {
-    if (sortMode === 'creator') {
-      const leftCreator = left.product.creators?.display_name || left.product.creator || '';
-      const rightCreator = right.product.creators?.display_name || right.product.creator || '';
-      return leftCreator.localeCompare(rightCreator, undefined, { sensitivity: 'base' }) || right.saved_at.localeCompare(left.saved_at);
+  const visibleRows = useMemo(() => rows.filter(row => {
+    const product = row.products;
+    return Boolean(product) && matchesFormat(product!, formatFilter) && (creatorFilter === 'all' || creatorName(product!) === creatorFilter);
+  }), [creatorFilter, formatFilter, rows]);
+  const libraryEntries = useMemo<LibraryEntry[]>(() => {
+    const entries: LibraryEntry[] = [];
+    if (formatFilter === 'all' && creatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));
+    entries.push(...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at ?? '', row })));
+    if (formatFilter === 'all' || formatFilter === 'music') entries.push(...savedAlbums.filter(album => !rowProductIds.has(album.item_id) && (creatorFilter === 'all' || creatorName(album.product) === creatorFilter)).map(album => ({ kind: 'saved-album' as const, date: album.saved_at, album })));
+    return entries;
+  }, [creatorFilter, formatFilter, playlists, rowProductIds, savedAlbums, visibleRows]);
+  const releaseDateAvailable = libraryEntries.some(entry => entry.kind !== 'playlist' && (entry.kind === 'item' ? entry.row.products?.release_date : entry.album.product.release_date));
+  const activeFilters = formatFilter !== 'all' || creatorFilter !== 'all' || sortMode !== 'recently-added';
+  const sortedEntries = useMemo(() => [...libraryEntries].sort((left, right) => {
+    if (sortMode === 'release-date') {
+      const leftDate = left.kind === 'item' ? left.row.products?.release_date : left.kind === 'saved-album' ? left.album.product.release_date : null;
+      const rightDate = right.kind === 'item' ? right.row.products?.release_date : right.kind === 'saved-album' ? right.album.product.release_date : null;
+      if (leftDate && rightDate && leftDate !== rightDate) return rightDate.localeCompare(leftDate);
+      if (leftDate && !rightDate) return -1;
+      if (!leftDate && rightDate) return 1;
     }
-    if (useReleaseSort) return compareDate(left.product.release_date, right.product.release_date, true) || right.saved_at.localeCompare(left.saved_at);
-    return right.saved_at.localeCompare(left.saved_at);
-  }), [musicAlbums, sortMode, useReleaseSort]);
-  const sortedLibraryEntries = useMemo(() => sortMode === 'recently-added' ? libraryEntries : [...libraryEntries].sort((left, right) => {
-    const leftProduct = left.kind === 'item' ? left.row.products : null;
-    const rightProduct = right.kind === 'item' ? right.row.products : null;
-    if (sortMode === 'creator') {
-      const leftCreator = leftProduct?.creators?.display_name || leftProduct?.creator || '';
-      const rightCreator = rightProduct?.creators?.display_name || rightProduct?.creator || '';
-      return leftCreator.localeCompare(rightCreator, undefined, { sensitivity: 'base' }) || right.date.localeCompare(left.date);
-    }
-    if (useReleaseSort) return compareDate(leftProduct?.release_date, rightProduct?.release_date, true) || right.date.localeCompare(left.date);
     return right.date.localeCompare(left.date);
-  }), [libraryEntries, sortMode, useReleaseSort]);
-  const availableCategories = useMemo(() => [
-    { id: 'music', label: 'Music', href: '/library/music' },
-    ...(rows.some(row => row.products && getProductExperience(row.products) === 'book') ? [{ id: 'books', label: 'Books', href: '/library/books' }] : []),
-    ...(rows.some(row => row.products && (getProductExperience(row.products) === 'asset' || isBeatProduct(row.products))) ? [{ id: 'assets', label: 'Assets', href: '/library/assets' }] : []),
-    ...(rows.some(row => row.products && getProductExperience(row.products) === 'interactive') ? [{ id: 'games', label: 'Games', href: '/library/games' }] : []),
-  ], [rows]);
-  const topbarTabs = useMemo(() => availableCategories.map(entry => ({
-    id: entry.id, label: entry.label, href: entry.href, active: category === entry.id, variant: 'section' as const,
-  } satisfies TopbarTab)), [availableCategories, category]);
-  useEffect(() => {
-    const active = sortMode !== 'recently-added';
-    window.dispatchEvent(new CustomEvent('44:library-sort-state', { detail: { active } }));
-    return () => { window.dispatchEvent(new CustomEvent('44:library-sort-state', { detail: { active: false } })); };
-  }, [sortMode]);
-  useEffect(() => {
-    if (category !== 'all' || collectionLoading || !availableCategories.length) return;
-    router.replace(availableCategories[0].href);
-  }, [availableCategories, category, collectionLoading, router]);
-  useEffect(() => {
-    if (category === 'all' || collectionLoading || !availableCategories.length) return;
-    const categoryId = category === 'beats' || category === 'sample-packs' ? 'assets' : category;
-    if (availableCategories.some(entry => entry.id === categoryId)) return;
-    router.replace(availableCategories[0].href);
-  }, [availableCategories, category, collectionLoading, router]);
-  if (authLoading) {
-    return <RouteLoading label="Loading Library" />;
-  }
+  }), [libraryEntries, sortMode]);
 
-  if (!user) {
-    return (
-      <PageShell>
-        <main className="app-page">
-          <HubHero title="Library" />
-          <EmptyMessage>Log in to save items to your Library.</EmptyMessage>
-          <div className="ui44-centered-action">
-            <OS44Button href="/login">Log In</OS44Button>
-          </div>
-        </main>
-      </PageShell>
-    );
-  }
+  const mobileFilterAction = useMemo(() => <button type="button" data-filter-popover-trigger="true" aria-pressed={activeFilters} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${activeFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>, [activeFilters]);
+  useTopbarMobileTrailingAction(mobileFilterAction);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('44:library-filter-state', { detail: { active: activeFilters } }));
+    return () => { window.dispatchEvent(new CustomEvent('44:library-filter-state', { detail: { active: false } })); };
+  }, [activeFilters]);
 
-  if (collectionLoading) {
-    return <RouteLoading label="Loading Library" />;
-  }
+  if (authLoading) return <RouteLoading label="Loading Library" />;
+  if (!user) return <PageShell><main className="app-page"><HubHero title="Library" /><EmptyMessage>Log in to save items to your Library.</EmptyMessage><div className="ui44-centered-action"><OS44Button href="/login">Log In</OS44Button></div></main></PageShell>;
+  if (collectionLoading) return <RouteLoading label="Loading Library" />;
 
   async function removeLibraryRow(row: LibraryRow) {
     if (!user) return;
-    try {
-      await hideLibraryItem(user.id, row.id);
-    } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : 'Could not update your Library.');
-      return;
-    }
+    try { await hideLibraryItem(user.id, row.id); } catch (removeError) { setError(removeError instanceof Error ? removeError.message : 'Could not update your Library.'); return; }
     setRows(current => current.filter(item => item.id !== row.id));
   }
 
-  const hasMusicItems = sortedAlbums.length > 0;
-  const hasCategoryItems = category === 'music' || libraryEntries.length > 0;
+  const libraryFilterMenu = ({ close }: { close: () => void }) => <>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-sort" aria-hidden="true" /><Ui44SelectInput aria-label="Sort by" value={sortMode} onChange={event => setSortMode(event.target.value as LibrarySort)}><option value="recently-added">Recently Added</option>{releaseDateAvailable ? <option value="release-date">Release Date</option> : null}</Ui44SelectInput></span></label>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-format" aria-hidden="true" /><Ui44SelectInput aria-label="Format" value={formatFilter} onChange={event => { setFormatFilter(event.target.value as LibraryFormat); setCreatorFilter('all'); }}><option value="all">All Formats</option>{availableFormats.map(format => <option key={format} value={format}>{FORMAT_LABELS[format]}</option>)}</Ui44SelectInput></span></label>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-creator" aria-hidden="true" /><Ui44SelectInput aria-label="Creator" value={creatorFilter} onChange={event => setCreatorFilter(event.target.value)}><option value="all">Any Creator</option>{availableCreators.map(creator => <option key={creator} value={creator}>{creator}</option>)}</Ui44SelectInput></span></label>
+    {activeFilters ? <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => { setSortMode('recently-added'); setFormatFilter('all'); setCreatorFilter('all'); close(); }}><span className="store-clear-filters">Clear filters</span></button> : null}
+  </>;
 
-  return (
-    <PageShell>
-      <main className="app-page">
-        <div className="library-opening section-tab-page-opening">
-          <HubHero title="Library" />
-          {availableCategories.length > 1 ? <SectionTabs ariaLabel="Library categories" dockToTopbar toolbarSpacing topbarTabs={topbarTabs} className="library-category-tabs">
-            {availableCategories.map(entry => <SectionTab key={entry.id} href={entry.href} active={category === entry.id}>{entry.label}</SectionTab>)}
-          </SectionTabs> : null}
-        </div>
-        <div className="library-collection-actions"><FilterPopover label="Sort Library" active={sortMode !== 'recently-added'} hideTrigger popoverClassName="library-sort-popover">
-          {({ close }) => <div role="menu" aria-label="Sort Library" className="library-sort-options">
-            {([['recently-added', 'Recently Added'], ['creator', 'Creator (A–Z)'], ...(releaseDateAvailable ? [['release-date', 'Release Date']] : [])] as Array<[typeof sortMode, string]>).map(([value, label]) => <button key={value} type="button" role="menuitemradio" aria-checked={sortMode === value} className={sortMode === value ? 'ui44-paper-menu-item ui44-paper-menu-item-selected' : 'ui44-paper-menu-item'} onClick={() => { setSortMode(value); close(); }}><span aria-hidden="true">{sortMode === value ? '✓' : '◯'}</span>{label}</button>)}
-          </div>}
-        </FilterPopover></div>
-        {error ? (
-          <EmptyMessage>{error}</EmptyMessage>
-        ) : !hasCategoryItems ? (
-          <EmptyMessage>{activeFilter === 'all' ? 'Your library is empty.' : `No ${FILTER_LABELS[activeFilter].toLowerCase()} in your Library.`}</EmptyMessage>
-        ) : (
-          <div className="library-item-groups">
-            {category === 'music' ? <section className="library-item-group library-playlists-group">
-              <div className="app-grid store-mobile-shelf library-playlists-shelf">
-                {playlists.map(playlist => <LibraryPlaylistCard key={playlist.id} playlist={playlist} />)}
-                <NewPlaylistCard />
-              </div>
-            </section> : null}
-            {category === 'music' && hasMusicItems ? <section className="library-item-group">
-              <div className="app-grid ui44-catalog-grid">
-                {sortedAlbums.map(album => album.entry
-                  ? <LibraryCard key={album.item_id} row={album.entry} onRemove={removeLibraryRow} />
-                  : <SavedMusicAlbumCard key={album.item_id} product={album.product} />)}
-              </div>
-            </section> : null}
-            {category !== 'music' ? <div className="app-grid ui44-catalog-grid">
-              {sortedLibraryEntries.map(entry => entry.kind === 'playlist'
-                ? <LibraryPlaylistCard key={`playlist-${entry.playlist.id}`} playlist={entry.playlist} />
-                : <LibraryCard key={entry.row.id} row={entry.row} onRemove={removeLibraryRow} />)}
-            </div> : null}
-          </div>
-        )}
-      </main>
-    </PageShell>
-  );
+  return <PageShell><main className="app-page library-app-page"><div className="library-opening"><HubHero title="Library" /></div><FilterPopover label="Filter Library" active={activeFilters} hideTrigger popoverClassName="library-filter-popover">{libraryFilterMenu}</FilterPopover>{error ? <EmptyMessage>{error}</EmptyMessage> : !sortedEntries.length ? <EmptyMessage>Your library is empty.</EmptyMessage> : <div className="library-item-groups"><div className="app-grid ui44-catalog-grid">{sortedEntries.map(entry => entry.kind === 'playlist' ? <LibraryPlaylistCard key={`playlist-${entry.playlist.id}`} playlist={entry.playlist} /> : entry.kind === 'saved-album' ? <SavedMusicAlbumCard key={`saved-${entry.album.item_id}`} product={entry.album.product} /> : <LibraryCard key={entry.row.id} row={entry.row} onRemove={removeLibraryRow} />)}</div></div>}</main></PageShell>;
 }
 
 function SavedMusicAlbumCard({ product }: { product: SavedMusicAlbum['product'] }) {
   const artwork = product.cover_url || product.hero_url;
-  return <Link className="product-tile ui44-catalog-card" href={`/library/music/${product.id}`}>
-    <span className="product-tile-art product-tile-art-square ui44-catalog-art">{artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span>
-    <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{product.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">{product.creators?.display_name || product.creator}</span></span>
-  </Link>;
+  return <Link className="product-tile ui44-catalog-card" href={`/library/music/${product.id}`}><span className="product-tile-art product-tile-art-square ui44-catalog-art">{artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span><span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{product.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">{product.creators?.display_name || product.creator}</span></span></Link>;
 }
 
 function LibraryPlaylistCard({ playlist }: { playlist: Playlist }) {
   const artwork = playlist.artwork_url || playlist.cover_url;
-  return <Link className="product-tile ui44-catalog-card library-playlist-card" href={`/library/playlists/${playlist.id}`}>
-    <span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-art">{artwork ? (
-      <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} />
-    ) : null}</span>
-    <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{playlist.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">Playlist</span></span>
-  </Link>;
-}
-
-function NewPlaylistCard() {
-  return <Link className="product-tile ui44-catalog-card library-playlist-create-card" href="/library/playlists/new" aria-label="Create a new playlist">
-    <span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-create-art" aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-        <path d="M24 10v28M10 24h28" />
-      </svg>
-    </span>
-    <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">New Playlist</span></span>
-  </Link>;
+  return <Link className="product-tile ui44-catalog-card library-playlist-card" href={`/library/playlists/${playlist.id}`}><span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-art">{artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span><span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{playlist.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">Playlist</span></span></Link>;
 }
 
 function LibraryCard({ row, onRemove }: { row: LibraryRow; onRemove: (row: LibraryRow) => void }) {
   const { openContextMenu } = useContextMenu();
   const product = row.products!;
   const image = product.cover_url || product.hero_url;
-  const creatorName = product.creators?.display_name || product.creator || '44 Creator';
+  const itemCreatorName = creatorName(product) || '44 Creator';
   const href = productLibraryHref(product, row.id);
   const experience = getProductExperience(product);
   const label = getLibraryItemLabel(product);
-  const iconClass = getDockIconForProduct(product);
   const creatorLink = creatorHref(product.creators ?? product.creator);
   const entries: ContextMenuEntry[] = [
     { id: 'open', label: `Open ${label}`, href },
     { id: 'creator', label: 'View Creator', href: creatorLink },
-    { id: 'pin', label: 'Pin to Sidebar', onSelect: () => pinDockItem({
-      id: `library:${row.id}`,
-      label: product.title,
-      href,
-      iconClass,
-      kind: experience === 'music' ? 'music' : experience === 'book' ? 'book' : experience === 'asset' ? 'asset' : 'item',
-      imageUrl: image ?? null,
-    }) },
-    { id: 'pin-creator', label: 'Pin Creator to Sidebar', onSelect: () => pinDockItem({
-      id: `profile:${product.creators?.id ?? creatorLink}`,
-      label: creatorName,
-      href: creatorLink,
-      iconClass: 'os-icon-user',
-      kind: 'profile',
-      imageUrl: product.creators?.avatar_url ?? null,
-    }) },
-    { kind: 'divider', id: 'divider-1' },
-    { id: 'remove', label: 'Remove From Library', danger: true, onSelect: () => onRemove(row) },
+    { id: 'pin', label: 'Pin to Sidebar', onSelect: () => pinDockItem({ id: `library:${row.id}`, label: product.title, href, iconClass: getDockIconForProduct(product), kind: experience === 'music' ? 'music' : experience === 'book' ? 'book' : experience === 'asset' ? 'asset' : 'item', imageUrl: image ?? null }) },
+    { id: 'pin-creator', label: 'Pin Creator to Sidebar', onSelect: () => pinDockItem({ id: `profile:${product.creators?.id ?? creatorLink}`, label: itemCreatorName, href: creatorLink, iconClass: 'os-icon-user', kind: 'profile', imageUrl: product.creators?.avatar_url ?? null }) },
+    { kind: 'divider', id: 'divider-1' }, { id: 'remove', label: 'Remove From Library', danger: true, onSelect: () => onRemove(row) },
   ];
-
-  return (
-    <Link className="product-tile ui44-catalog-card" href={href} onContextMenu={event => openContextMenu(event, entries)}>
-      <span className={`product-tile-art product-tile-art-${experience === 'book' ? 'portrait' : 'square'} ui44-catalog-art`}>
-        {image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} />}
-      </span>
-      <span className="product-tile-info ui44-catalog-copy">
-        <span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{product.title}</span>
-        <span className="product-tile-subtitle ui44-catalog-subheadline">{creatorName}</span>
-      </span>
-    </Link>
-  );
+  return <Link className="product-tile ui44-catalog-card" href={href} onContextMenu={event => openContextMenu(event, entries)}><span className="product-tile-art product-tile-art-square ui44-catalog-art">{image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} />}</span><span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{product.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">{itemCreatorName}</span></span></Link>;
 }
 
 function getLibraryItemLabel(product: Product) {

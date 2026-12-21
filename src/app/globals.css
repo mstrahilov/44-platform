@@ -266,8 +266,8 @@
 .admin-stat-detail { margin-top: 3px; color: var(--os-color-ink-secondary); font-size: 12px; }
 .admin-stat-card-attention { border-color: color-mix(in srgb, #d5a84d 48%, var(--os-color-hairline)); }
 .admin-hub-row { text-decoration: none; }
-.admin-hub-row-meta { display: inline-flex; align-items: center; gap: 13px; color: var(--os-color-ink-secondary); font-size: 13px; }
-.admin-hub-row-meta span { color: var(--os-color-accent); font-size: 22px; }
+.admin-hub-row-meta { display: inline-flex; align-items: center; gap: 16px; color: var(--os-color-ink-secondary); font-size: 13px; }
+.admin-hub-row-meta > .ui44-row-chevron { color: var(--os-color-ink-muted); }
 .admin-system-status-list { padding: 6px 20px; }
 .admin-system-status-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 15px 0; border-bottom: 1px solid var(--os-color-hairline); }
 .admin-system-status-row:last-child { border-bottom: 0; }
@@ -278,7 +278,7 @@
 .admin-filter-bar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(150px, 210px) auto; align-items: end; gap: 12px; margin-bottom: 20px; padding: 16px; }
 .dashboard-page.admin-users-page { gap: 24px; }
 .dashboard-page.admin-users-page .admin-users-results { gap: 24px; }
-.admin-user-request-meta { display: flex; align-items: center; gap: 12px; }
+.admin-user-request-meta { display: flex; align-items: center; gap: 16px; }
 .admin-user-request-pill { position: relative; top: 1px; display: inline-flex; min-height: 26px; align-items: center; padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--os-color-ink) 45%, transparent); border-radius: 999px; background: transparent; color: var(--os-color-ink-secondary); font-size: 11px; font-weight: 600; line-height: 1; }
 .admin-users-search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--os-paper-border); border-radius: 999px; background: color-mix(in srgb, var(--os-color-ink) 7%, transparent); }
 .admin-users-search-icon { flex: 0 0 auto; color: var(--os-color-ink-secondary); }
@@ -305,13 +305,13 @@
 .admin-users-list { padding: 0; }
 .admin-releases-load-more { min-height: 1px; padding: 8px 0; color: var(--os-color-ink-secondary); font-size: 12px; text-align: center; }
 .admin-release-artwork-empty { color: var(--os-color-ink-secondary); font-size: 16px; font-weight: 700; }
-body:is(.theme-dark, .theme-light) .ui44-list-row.admin-user-row { grid-template-columns: 48px minmax(0, 1fr) 24px; gap: 14px; min-height: 72px; padding: 12px 16px; }
+body:is(.theme-dark, .theme-light) .ui44-list-row.admin-user-row { grid-template-columns: 48px minmax(0, 1fr) 26px; gap: 16px; min-height: 72px; padding: 12px 16px; }
 body:is(.theme-dark, .theme-light) .ui44-list-row.admin-user-row.admin-user-request-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .admin-user-copy { display: grid; gap: 3px; min-width: 0; }
 .admin-user-copy strong, .admin-user-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-user-copy strong { color: var(--os-color-ink); font-size: 15px; font-weight: 650; }
 .admin-user-copy small { color: var(--os-color-ink-secondary); font-size: 13px; }
-.admin-user-chevron { color: var(--os-color-accent); font-size: 24px; line-height: 1; text-align: right; }
+.admin-user-chevron { color: var(--os-color-ink-muted); }
 .admin-person-cell > span:last-child, .admin-content-cell > span:last-child, .admin-row-secondary { display: grid; gap: 4px; min-width: 0; }
 .admin-person-cell strong, .admin-content-cell strong { overflow: hidden; color: var(--os-color-ink); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .admin-person-cell small, .admin-content-cell small, .admin-row-secondary small { overflow: hidden; color: var(--os-color-ink-secondary); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -2960,7 +2960,7 @@ body.theme-dark .os-category-icon img {
 
 .product-tile-art-square     { aspect-ratio: 1 / 1; }
 .product-tile-art-portrait   { aspect-ratio: 3 / 4; }
-.product-tile-art-book       { aspect-ratio: 3 / 4; }
+.product-tile-art-book       { aspect-ratio: 1 / 1; }
 .product-tile-art-landscape  { aspect-ratio: 3 / 2; }
 .product-tile-art-wide       { aspect-ratio: 16 / 10; }
 
@@ -3701,6 +3701,27 @@ body.theme-dark .os-home-panel {
   width: min(260px, calc(100vw - 32px));
   padding: 10px;
   gap: 10px;
+}
+
+/* Discover's filter is opened by the shared toolbar trigger. Keep the menu
+   in the viewport rather than tying it to the route header's hidden wrapper. */
+.store-filter-popover {
+  position: fixed !important;
+  z-index: 1200 !important;
+  top: calc(var(--os-topbar-height) + 8px) !important;
+  right: var(--os-content-inset) !important;
+  left: auto !important;
+}
+
+/* Library uses the same filter surface as Discover, but its popover is portaled
+   from the shared toolbar so it needs an explicit viewport anchor. */
+.library-filter-popover {
+  position: fixed !important;
+  z-index: 1200 !important;
+  top: calc(var(--os-topbar-height) + 8px) !important;
+  right: var(--os-content-inset) !important;
+  left: auto !important;
+  width: min(320px, calc(100vw - 32px));
 }
 
 .store-filter-group {
@@ -5503,7 +5524,7 @@ body:is(.theme-dark, .theme-light) .web-push-prompt.ui44-paper-menu {
   position: relative;
   width: clamp(240px, 23vw, 368px);
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   box-sizing: border-box;
 }
 
@@ -6298,16 +6319,16 @@ body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-link {
     width: calc(100% + (2 * var(--os-content-inset)));
     margin-inline: calc(-1 * var(--os-content-inset));
     padding: 0 var(--os-content-inset) 4px;
-    grid-auto-columns: calc((100% - 18px) / 2);
-    gap: 18px;
+    grid-auto-columns: calc((100% - 12px) / 2);
+    gap: 12px;
     scroll-padding-inline: var(--os-content-inset);
   }
 }
 
 @media (max-width: 420px) {
   .discover-creator-shelf {
-    grid-auto-columns: calc((100% - 14px) / 2);
-    gap: 14px;
+    grid-auto-columns: calc((100% - 12px) / 2);
+    gap: 12px;
   }
 }
 
@@ -7176,8 +7197,8 @@ body.theme-dark .dashboard-status-dot {
   display: grid;
   width: 100%;
   min-height: 80px;
-  grid-template-columns: 48px minmax(0, 1fr) 24px;
-  gap: 14px;
+  grid-template-columns: 48px minmax(0, 1fr) 26px;
+  gap: 16px;
   padding: 12px 16px;
   text-align: left;
 }
@@ -7187,7 +7208,7 @@ body.theme-dark .dashboard-status-dot {
    template, which otherwise collapses these rows into two columns. */
 body:is(.theme-dark, .theme-light)
   .ui44-list-row.social-inbox-conversation-row {
-  grid-template-columns: 48px minmax(0, 1fr) 24px;
+  grid-template-columns: 48px minmax(0, 1fr) 26px;
 }
 
 .social-inbox-conversation-row .social-avatar {
@@ -7227,10 +7248,8 @@ body:is(.theme-dark, .theme-light)
 }
 
 .social-inbox-chevron {
-  justify-self: end;
-  color: var(--os-color-ink-secondary);
-  font-size: 24px;
-  line-height: 1;
+  justify-self: center;
+  color: var(--os-color-ink-muted);
 }
 
 .social-inbox-load-more,
@@ -7313,8 +7332,7 @@ body:is(.theme-dark, .theme-light)
 }
 
 .social-inbox-chevron {
-  font-size: 24px;
-  line-height: 1;
+  color: var(--os-color-ink-muted);
 }
 
 .social-compose-panel {
@@ -7679,9 +7697,9 @@ body:is(.theme-dark, .theme-light)
 }
 
 .notification-page-row {
-  grid-template-columns: auto minmax(0, 1fr) 32px;
+  grid-template-columns: auto minmax(0, 1fr) 26px;
   align-items: center;
-  gap: var(--os-space-4);
+  gap: 16px;
 }
 
 .notification-page-row-new {
@@ -9621,7 +9639,7 @@ body.accent-violet {
     --os-content-inset: 16px;
     --os-detail-inset: 10px;
     --os-page-pad: 16px;
-    --os-section-gap: 34px;
+    --os-section-gap: 32px;
     --os-app-header-pad-top: 26px;
     --os-app-header-pad-bottom: 22px;
     --os-type-display-size: 32px;
@@ -10017,7 +10035,11 @@ body.accent-violet {
   .view-album-cover-physical {
     width: calc(100vw - 64px);
     height: auto;
-    aspect-ratio: 3 / 4;
+  }
+
+  .view-album-cover-book {
+    aspect-ratio: 1 / 1;
+    height: calc(100vw - 64px);
   }
 
   .view-album-copy,
@@ -10364,9 +10386,9 @@ body.accent-violet {
   }
 
   .notification-page-row {
-    grid-template-columns: 48px minmax(0, 1fr) 28px;
+    grid-template-columns: 48px minmax(0, 1fr) 26px;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
   }
 
   .notification-page-row .dashboard-row-title {
@@ -14363,6 +14385,10 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
 }
 
 @media (max-width: 768px) {
+  .library-app-page {
+    gap: 0 !important;
+  }
+
   .page-filter-popover.studio-create-popover {
     position: absolute;
     top: calc(100% + 8px);
@@ -14374,11 +14400,30 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
     gap: 2px;
   }
 
-  .store-app-page .page-filter-popover:has(.store-filter-group) {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    left: auto;
+  .store-filter-desktop-trigger {
+    display: none !important;
+  }
+
+  .library-filter-desktop-trigger {
+    display: none !important;
+  }
+
+  .store-filter-popover {
+    /* The category rail remains in document flow below the toolbar. Anchor the
+       menu below that rail so it never obscures the tab labels. */
+    position: fixed !important;
+    top: calc(var(--os-topbar-height) - 8px) !important;
+    right: var(--os-content-inset) !important;
+    left: auto !important;
+  }
+
+  .library-filter-popover {
+    position: fixed !important;
+    top: calc(var(--os-topbar-height) + 8px) !important;
+    right: var(--os-content-inset) !important;
+    left: auto !important;
+    width: min(216px, calc(100vw - (var(--os-content-inset) * 2)));
+    max-width: calc(100vw - (var(--os-content-inset) * 2));
   }
 
   body:is(.theme-light, .theme-dark) .studio-create-popover .page-filter-option {

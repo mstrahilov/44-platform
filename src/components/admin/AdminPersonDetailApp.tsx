@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { EmptyMessage, HubHero, PageShell, SectionHeader } from '@/components/Ui';
 import { Ui44Panel } from '@/components/ui44/Spacing';
+import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 import { AdminAccessBoundary, AdminActionDialog, AdminAvatar, AdminStatusBadge, formatAdminDate } from '@/components/admin/AdminPrimitives';
 import { banAdminUser, getAdminPersonDetail, reviewAdminCreatorAccessRequest, setAdminCreatorAccess, setAdminPlatformAccess, type AdminPersonDetailSummary } from '@/lib/domain/adminOperations';
 import { countryName } from '@/lib/marketPreferences';
@@ -135,11 +136,11 @@ function PersonDetail({ profileId }: { profileId: string }) {
           <span className={`studio-overview-artwork${item.cover_url ? '' : ' admin-release-artwork-empty'}`} aria-hidden="true">
             {item.cover_url ? <Image className="studio-overview-artwork-image" src={item.cover_url} alt="" width={56} height={56} unoptimized /> : '44'}
           </span>
-          <span className="studio-overview-copy">
+          <Ui44RowCopy className="studio-overview-copy">
             <span className="studio-overview-title">{item.title}</span>
             <span className="studio-overview-subtitle">{item.item_type}</span>
-          </span>
-          <span className="studio-overview-trailing"><span className="studio-overview-chevron" aria-hidden="true">›</span></span>
+          </Ui44RowCopy>
+          <span className="studio-overview-trailing"><Ui44RowChevron className="studio-overview-chevron" /></span>
         </Link>)}
       </div>}
     </section>
@@ -151,11 +152,11 @@ function PersonDetail({ profileId }: { profileId: string }) {
           <span className={`studio-overview-artwork${item.cover_url ? '' : ' admin-release-artwork-empty'}`} aria-hidden="true">
             {item.cover_url ? <Image className="studio-overview-artwork-image" src={item.cover_url} alt="" width={56} height={56} unoptimized /> : '44'}
           </span>
-          <span className="studio-overview-copy">
+          <Ui44RowCopy className="studio-overview-copy">
             <span className="studio-overview-title">{item.title}</span>
             <span className="studio-overview-subtitle">{item.item_type}</span>
-          </span>
-          <span className="studio-overview-trailing"><span className="studio-overview-chevron" aria-hidden="true">›</span></span>
+          </Ui44RowCopy>
+          <span className="studio-overview-trailing"><Ui44RowChevron className="studio-overview-chevron" /></span>
         </Link>)}
       </div>
     </section> : null}

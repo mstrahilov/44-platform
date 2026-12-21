@@ -68,9 +68,9 @@ export function ProductCard({ product, owned: ownedProp, singleLineTitle = false
   const image = product.cover_url || product.hero_url;
   const creatorLabel = product.creators?.display_name || product.creator || '44 Creator';
   const experience = getProductExperience(product);
-  // Books use the same 3:4 portrait contract everywhere: Home browse shelves,
-  // category grids, Library, and detail pages.
-  const shape = experience === 'physical' || experience === 'book' ? 'portrait' : 'square';
+  // Book artwork follows the same square media family as the other digital
+  // catalog items. Physical products retain their portrait presentation.
+  const shape = experience === 'physical' ? 'portrait' : 'square';
   const [localOwnership, setLocalOwnership] = useState<{ productId: string; userId: string } | null>(null);
   const owned = ownedProp || Boolean(user && localOwnership?.productId === product.id && localOwnership.userId === user.id);
 

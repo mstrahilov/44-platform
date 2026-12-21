@@ -97,6 +97,66 @@ workspace.
 - [ ] **Phase 2 — Core discovery:** compare Home/Discover, Home Search,
   categorized results, creators, releases, videos, books, assets, merch, and
   empty/error/loading states.
+- [x] **Phase 2 implementation — normalize Discover mobile spacing — 2026-12-20:**
+  set the shared mobile section-gap token to 32px, matching the 16px page rail;
+  made Discover's 32px section rhythm and 12px heading/shelf gaps explicit;
+  unified the narrow creator shelf gap to 12px while preserving its full-bleed
+  rail. CSS regeneration, strict web typecheck, ESLint, and whitespace checks
+  passed. Runtime owner visual review remains open.
+- [x] **Phase 2 implementation — align toolbar-led mobile routes — 2026-12-20:**
+  removed the duplicate mobile opening offset from Notifications, Inbox, Studio,
+  and Admin so their first card/list content begins directly below the toolbar.
+  Account and Community were already aligned; Library, Search, Calendar, and
+  Radio retain documented route-specific opening layouts. Local route geometry,
+  CSS regeneration, typecheck, and whitespace checks passed.
+- [x] **Phase 2 implementation — normalize Studio/Admin mobile spacing — 2026-12-20:**
+  set adjacent summary cards to a 4px gap, metric-card interiors to 16px,
+  Admin major-section rhythm to 32px, Admin heading-to-list spacing to 16px,
+  and Admin user-row artwork/text spacing to 16px. Studio’s existing 32/16/16
+  section and row rhythm remains unchanged. Local geometry, CSS regeneration,
+  typecheck, and whitespace checks passed.
+- [x] **Phase 2 implementation — unify Account navigation rows — 2026-12-20:**
+  set Account rows to 16px padding on every side and a 16px icon-to-copy gap;
+  moved Log Out into the navigation surface as the final row with a door/exit
+  icon and trailing chevron, removing the standalone logout button; the profile
+  avatar now begins directly below the toolbar. CSS regeneration, strict web
+  typecheck, lint, whitespace checks, and localhost Account verification are
+  the release evidence for this local-only change.
+- [x] **Phase 2 implementation — unify navigable row affordances — 2026-12-20:**
+  added shared `Ui44RowChevron`/`Ui44RowCopy` primitives and migrated Account,
+  Studio, Admin, Inbox, and Notifications rows to a 26px neutral SVG chevron
+  with a 16px row rhythm. Attachment cards and paging controls remain separate;
+  the redundant Notifications header description was removed to prevent a
+  pre-load text flash. CSS regeneration, strict typecheck, focused lint,
+  whitespace checks, and localhost route verification passed.
+- [x] **Phase 2 implementation — move Discover filter into shared toolbar — 2026-12-20:**
+  registered the mobile Discover catalog filter through `TopbarContext`, removed
+  the duplicate route-header trigger on mobile, and kept the menu in a fixed
+  portal. The menu now opens 8px below the shared 44px toolbar button while the
+  category rail remains an in-page row. Local mobile geometry, CSS regeneration,
+  strict typecheck, and whitespace checks passed; owner visual review remains
+  open.
+- [x] **Phase 2 implementation — unify the Library surface — 2026-12-20:**
+  removed the Library category tabs and legacy sort control, keeping one
+  `/library` collection view with the shared toolbar filter. The filter offers
+  Recently Added (default), Release Date when available, formats found in the
+  account, and creators found in the account. Existing playlists remain in the
+  unified collection ordered with the rest of the library; the New Playlist
+  tile/action is removed. Legacy category routes redirect to `/library`.
+  CSS regeneration, strict typecheck, focused lint, whitespace checks, and
+  localhost mobile browser verification covered toolbar visibility, zero
+  opening gap, sort/format/creator filtering, and playlist behavior.
+- [x] **Phase 2 implementation — standardize book artwork as square — 2026-12-20:**
+  changed book cards on Home, Library, and catalog/profile surfaces to use the
+  square artwork family; changed book item-detail covers and Studio book upload
+  surfaces to square geometry as well. Physical merchandise retains its
+  portrait treatment. CSS regeneration, strict typecheck, focused lint, and
+  localhost book-detail geometry verification passed.
+- [x] **Phase 2 implementation — soften shared row hairlines — 2026-12-20:**
+  introduced a dedicated 7% `--44ui-row-divider` token for adjacent shared
+  list rows in both themes, leaving the 14% enclosing panel border unchanged.
+  CSS regeneration, strict typecheck, focused lint, and whitespace checks
+  passed; owner visual review remains open.
 - [x] **Phase 2 source findings — Home section parity — 2026-12-19:** mobile
   web and iOS now expose the same six Home rail tabs (Featured, Music, Videos,
   Books, Assets, Games); the Merch tab and Browse Merch shelf are removed from

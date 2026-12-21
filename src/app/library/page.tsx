@@ -1,7 +1,7 @@
-import { redirect } from 'next/navigation';
+import LibraryApp from '@/components/LibraryApp';
 
 export const dynamic = 'force-dynamic';
 
 export default function LibraryPage() {
-  redirect('/library/music');
+  return <LibraryApp />;
 }

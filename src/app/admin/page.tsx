@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { HubHero, PageShell, RouteLoading, SectionHeader } from '@/components/Ui';
 import { Ui44Panel } from '@/components/ui44/Spacing';
+import { Ui44RowChevron } from '@/components/ui44/Rows';
 import { AdminAccessBoundary } from '@/components/admin/AdminPrimitives';
 import { getAdminDashboardSummary, type AdminDashboardSummary } from '@/lib/domain/adminOperations';
 import { useTopbarBack } from '@/components/TopbarContext';
@@ -81,6 +82,6 @@ function AdminStat({ href, label, value }: { href: string; label: string; value:
 function AdminNavRow({ href, title, count, meta }: { href: string; title: string; count?: number; meta?: string }) {
   return <Link href={href} className="dashboard-list-row admin-hub-row ui44-list-row ui44-list-row-dashboard ui44-list-row-interactive">
     <span className="dashboard-row-copy"><strong className="dashboard-row-title">{title}</strong></span>
-    <span className="admin-hub-row-meta">{meta ?? (typeof count === 'number' ? count : null)}<span aria-hidden="true">›</span></span>
+    <span className="admin-hub-row-meta">{meta ?? (typeof count === 'number' ? count : null)}<Ui44RowChevron className="admin-hub-row-chevron" /></span>
   </Link>;
 }

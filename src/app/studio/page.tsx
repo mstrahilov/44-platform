@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PageShell, HubHero, EmptyMessage, RouteLoading, SectionHeader } from '@/components/Ui';
 import { Ui44Panel } from '@/components/ui44/Spacing';
+import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 import { useAuth } from '@/lib/useAuth';
 import { comparePublicCatalogItems, type Product } from '@/lib/products';
 import { getProductExperience } from '@/lib/experience';
@@ -348,14 +349,14 @@ function StudioOverviewRow({
     <span className="studio-overview-artwork" aria-hidden="true">
       {imageUrl ? <PublicArtwork className="studio-overview-artwork-image" src={imageUrl} alt="" width={56} height={56} sizes="56px" /> : <StudioRowIcon name={icon} />}
     </span>
-    <span className="studio-overview-copy">
+    <Ui44RowCopy className="studio-overview-copy">
       <span className="studio-overview-title">{title}</span>
       <span className="studio-overview-subtitle">{subtitle}</span>
       {secondary ? <span className="studio-overview-secondary">{secondary}</span> : null}
-    </span>
+    </Ui44RowCopy>
     <span className="studio-overview-trailing">
       {status ? <span className="dashboard-status-pill studio-status-pill-draft ui44-badge">{status}</span> : null}
-      <span className="studio-overview-chevron" aria-hidden="true">›</span>
+      <Ui44RowChevron className="studio-overview-chevron" />
     </span>
   </>;
   const className = "dashboard-list-row studio-overview-row ui44-list-row ui44-list-row-dashboard ui44-list-row-interactive";

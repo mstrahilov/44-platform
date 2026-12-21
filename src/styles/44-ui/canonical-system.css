@@ -19,6 +19,7 @@ body.theme-light {
   --44ui-material-paper: #ffffff;
   --44ui-material-glass: rgba(255, 255, 255, 0.26);
   --44ui-panel-border: rgba(0, 0, 0, 0.14);
+  --44ui-row-divider: rgba(0, 0, 0, 0.07);
   --44ui-interactive-hover: rgba(21, 21, 21, 0.08);
 }
 
@@ -51,6 +52,7 @@ body.theme-dark {
   --44ui-material-paper: #1c1e1b;
   --44ui-material-glass: rgba(255, 255, 255, 0.07);
   --44ui-panel-border: rgba(255, 255, 255, 0.14);
+  --44ui-row-divider: rgba(255, 255, 255, 0.07);
   --44ui-interactive-hover: rgba(255, 255, 255, 0.12);
 }
 
@@ -293,7 +295,7 @@ body.playlist-detail-route .view-hub {
 .ui44-track-copy { display: grid; align-content: center; min-width: 0; }
 .ui44-track-subtitle { overflow: hidden; color: var(--os-color-ink-secondary); font-size: var(--44ui-type-footnote-size, 13px); line-height: var(--44ui-type-footnote-line, 18px); text-overflow: ellipsis; white-space: nowrap; }
 .saved-tracks-empty { margin-top: 24px; }
-.library-item-groups .product-tile-art-book { aspect-ratio: 3 / 4; }
+.library-item-groups .product-tile-art-book { aspect-ratio: 1 / 1; }
 .library-filter-menu { position: fixed; z-index: 40; top: calc(var(--os-topbar-height) + 8px); right: 16px; min-width: 180px; }
 
 @media (max-width: 768px) {
@@ -1327,8 +1329,28 @@ body.theme-dark {
   text-align: left;
 }
 
+/* Shared trailing affordance for navigable rows. Route variants may change
+   the leading content, but chevrons keep one neutral 26px visual treatment. */
+.ui44-row-chevron {
+  display: block;
+  width: 26px;
+  height: 26px;
+  justify-self: center;
+  fill: none;
+  stroke: var(--os-color-ink-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.ui44-row-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
 .ui44-list-row + .ui44-list-row {
-  border-top: 1px solid var(--44ui-panel-border);
+  border-top: 1px solid var(--44ui-row-divider);
 }
 
 .ui44-list-row-has-leading {
@@ -1982,6 +2004,11 @@ body.theme-light {
   --44ui-page-inset: clamp(44px, 4.4vw, 72px);
   --44ui-section-gap: 48px;
   --44ui-header-content-gap: 20px;
+  /* Discover keeps its audited mobile rhythm explicit instead of inheriting
+     the generic page rhythm: 12px content/shelf gaps and 32px section gaps. */
+  --44ui-discover-section-gap: 32px;
+  --44ui-discover-content-gap: 12px;
+  --44ui-discover-shelf-gap: 12px;
   --44ui-panel-inset: 24px;
   --44ui-panel-content-gap: 20px;
   --44ui-row-x: 24px;
@@ -5057,7 +5084,9 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-art {
 .store-home-content {
   display: grid;
   min-width: 0;
-  gap: var(--os-section-gap);
+  /* Discover uses the shared 16 / 12 / 24 / 32 rhythm explicitly so its
+     shelves stay stable even if the generic page rhythm changes. */
+  gap: var(--44ui-discover-section-gap, var(--os-section-gap));
 }
 
 @media (max-width: 768px) {
@@ -5076,16 +5105,16 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-art {
   }
 
   body:is(.theme-dark, .theme-light) .store-home-content {
-    gap: 32px;
+    gap: var(--44ui-discover-section-gap, 32px);
   }
 
   body:is(.theme-dark, .theme-light) .store-home-content > .app-section {
-    gap: 12px;
+    gap: var(--44ui-discover-content-gap, 12px);
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf.app-grid {
     grid-auto-columns: calc((100% - 12px) / 2);
-    gap: 12px;
+    gap: var(--44ui-discover-shelf-gap, 12px);
   }
 }
 
@@ -6486,7 +6515,7 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
   body.theme-light,
   body.theme-dark {
     --44ui-page-inset: 16px;
-    --44ui-section-gap: 28px;
+    --44ui-section-gap: 32px;
     --44ui-header-content-gap: 16px;
     --44ui-panel-inset: 16px;
     --44ui-panel-content-gap: 16px;
@@ -7412,7 +7441,7 @@ body:is(.theme-dark, .theme-light) .ui44-list-row {
 body:is(.theme-dark, .theme-light)
   .ui44-list-row
   + .ui44-list-row {
-  border-top: 1px solid var(--44ui-panel-border);
+  border-top: 1px solid var(--44ui-row-divider);
 }
 
 body:is(.theme-dark, .theme-light) .ui44-list-row-interactive {
@@ -7540,8 +7569,8 @@ body:is(.theme-dark, .theme-light) .ui44-list-row-radio {
 }
 
 body:is(.theme-dark, .theme-light) .ui44-list-row-notification {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: 14px;
+  grid-template-columns: 44px minmax(0, 1fr) 26px;
+  gap: 16px;
 }
 
 body:is(.theme-dark, .theme-light)
@@ -7626,7 +7655,7 @@ body:is(.theme-dark, .theme-light) .notification-page-remove {
 
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .ui44-list-row {
-    gap: 14px;
+    gap: 16px;
     padding: 16px;
   }
 
@@ -7696,7 +7725,7 @@ body:is(.theme-dark, .theme-light) .notification-page-remove {
   }
 
   body:is(.theme-dark, .theme-light) .ui44-list-row-notification {
-    grid-template-columns: 40px minmax(0, 1fr) 44px;
+    grid-template-columns: 40px minmax(0, 1fr) 26px;
   }
 
   body:is(.theme-dark, .theme-light)
@@ -8626,7 +8655,7 @@ body:is(.theme-dark, .theme-light) .you-mobile-identity {
   display: grid;
   justify-items: center;
   gap: 8px;
-  padding-top: 16px;
+  padding-top: 0;
   text-align: center;
 }
 
@@ -8667,10 +8696,10 @@ body:is(.theme-dark, .theme-light) .you-navigation {
 body:is(.theme-dark, .theme-light)
   .you-navigation
   .you-navigation-row {
-  grid-template-columns: 24px minmax(0, 1fr) 24px;
-  gap: 14px;
+  grid-template-columns: 24px minmax(0, 1fr) 26px;
+  gap: 16px;
   min-height: 72px;
-  padding: 13px 16px;
+  padding: 16px;
 }
 
 body:is(.theme-dark, .theme-light) .you-navigation-icon {
@@ -8701,17 +8730,6 @@ body:is(.theme-dark, .theme-light) .you-navigation-copy span {
 
 body:is(.theme-dark, .theme-light) .you-navigation-chevron {
   color: var(--os-color-ink-muted);
-  font: 300 26px/1 var(--44ui-font-app);
-}
-
-body:is(.theme-dark, .theme-light) .you-logout-action {
-  display: flex;
-  justify-content: center;
-  padding-top: 4px;
-}
-
-body:is(.theme-dark, .theme-light) .you-logout-action .os-button {
-  min-width: 120px;
 }
 
 @media (max-width: 768px) {
@@ -12160,7 +12178,7 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
 }
 
 .library-collection-actions .page-filter-menu-external-trigger { position: static; pointer-events: none; }
-.library-sort-popover {
+.library-filter-popover {
   position: fixed;
   z-index: 90;
   top: var(--os-topbar-height, 60px);
@@ -12171,7 +12189,7 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
   border-radius: 22px;
 }
 
-body:is(.theme-dark, .theme-light) .page-filter-popover.library-sort-popover {
+body:is(.theme-dark, .theme-light) .page-filter-popover.library-filter-popover {
   position: fixed;
   top: var(--os-topbar-height, 60px);
   right: var(--os-content-inset, 16px);
@@ -12180,10 +12198,6 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-sort-popover {
   width: min(230px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
 }
-
-.library-sort-options { display: grid; gap: 2px; }
-.library-sort-options .ui44-paper-menu-item { display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; }
-.library-sort-options .ui44-paper-menu-item > span { width: 20px; flex: 0 0 20px; text-align: center; }
 
 .library-collection-actions {
   justify-content: flex-end;
@@ -12277,11 +12291,27 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
     gap: 0 !important;
   }
 
-  body:is(.theme-dark, .theme-light) main.app-page:has(> .library-opening) {
-    row-gap: 24px !important;
+  /* Toolbar-led list/card routes hide their duplicate mobile header. Their
+     first real surface should begin immediately after the toolbar, matching
+     Community's zero-opening-gap rule. */
+  body:is(.theme-dark, .theme-light)
+    :is(
+      .dashboard-page:has(> .app-header.ui44-page-header-title-only),
+      .dashboard-page:has(> .app-header.notifications-page-header),
+      .dashboard-page:has(> .app-header.studio-page-header),
+      .dashboard-page:has(> .app-header.orders-page-header),
+      .dashboard-page:has(> .app-header.admin-page-header),
+      .admin-page:has(> .app-header.admin-page-header),
+      .social-messages-shell:has(> .social-inbox-mobile-header)
+    ) {
+    padding-top: 0;
   }
 
-  body:is(.theme-dark, .theme-light) main.app-page:has(> .library-opening) > .library-item-groups {
+  body:is(.theme-dark, .theme-light) main.library-app-page {
+    row-gap: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) main.library-app-page > .library-item-groups {
     margin-top: 0 !important;
   }
 }
@@ -12826,7 +12856,7 @@ body:is(.theme-dark, .theme-light) .studio-artwork-surface {
 
 body:is(.theme-dark, .theme-light) .studio-artwork-surface-book {
   width: min(100%, 360px);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
 }
 
 body:is(.theme-dark, .theme-light) .studio-artwork-image {
@@ -12964,7 +12994,7 @@ body:is(.theme-dark, .theme-light) .studio-overview-trailing {
   display: inline-flex;
   align-items: center;
   justify-self: end;
-  gap: 9px;
+  gap: 16px;
 }
 
 body:is(.theme-dark, .theme-light) .studio-overview-status {
@@ -12975,7 +13005,7 @@ body:is(.theme-dark, .theme-light) .studio-overview-status {
 
 body:is(.theme-dark, .theme-light) .studio-overview-chevron {
   display: block;
-  color: var(--os-color-ink-secondary);
+  color: var(--os-color-ink-muted);
 }
 
 /* Public profiles follow the same spacing tokens as PublicProfileView. */
@@ -13374,8 +13404,8 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
 
 /* Achievement rows use the same art column and text alignment as social rows. */
 body:is(.theme-dark, .theme-light) .notification-page-row-achievement {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: 14px;
+  grid-template-columns: 44px minmax(0, 1fr) 26px;
+  gap: 16px;
 }
 
 body:is(.theme-dark, .theme-light) .notification-art-achievement-release {
@@ -13419,11 +13449,8 @@ body:is(.theme-dark, .theme-light) .notification-page-title-line .notification-p
 
 body:is(.theme-dark, .theme-light) .notification-page-chevron {
   display: block;
-  width: 20px;
-  height: 28px;
-  font-size: 20px;
-  line-height: 28px;
-  text-align: center;
+  width: 26px;
+  height: 26px;
   color: var(--os-color-ink-muted);
 }
 
@@ -13517,7 +13544,7 @@ body:is(.theme-dark, .theme-light)
 
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .notification-page-row-achievement {
-    grid-template-columns: 40px minmax(0, 1fr) 44px;
+    grid-template-columns: 40px minmax(0, 1fr) 26px;
   }
 
   body:is(.theme-dark, .theme-light) .notification-art-achievement-release {
@@ -14008,6 +14035,27 @@ body:is(.theme-dark, .theme-light) .library-playlist-create-art {
 /* Studio and Admin release rows use the same artwork-first component. Keep
    the 56px artwork equally inset from every edge on mobile. */
 @media (max-width: 768px) {
+  /* Summary cards are adjacent system surfaces: keep the 4px inter-card
+     rhythm and the standard 16px mobile inset inside each card. */
+  body:is(.theme-dark, .theme-light) .dashboard-page .dashboard-overview-grid {
+    gap: 4px;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page .dashboard-metric-card {
+    padding: 16px;
+  }
+
+  /* Admin routes use the same 32px major-section rhythm as Studio and the
+     rest of the mobile shell; the list heading remains a 16px local gap. */
+  body:is(.theme-dark, .theme-light)
+    :is(.dashboard-page.admin-home-page, .dashboard-page.admin-users-page) {
+    gap: 32px;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-users-page .admin-users-results {
+    gap: 16px;
+  }
+
   body:is(.theme-dark, .theme-light) .dashboard-page .studio-overview-row {
     gap: 16px;
     padding: 16px;
@@ -14016,6 +14064,8 @@ body:is(.theme-dark, .theme-light) .library-playlist-create-art {
   /* Admin user rows use the same 16px outer inset as release rows. The
      avatar remains circular; only the row geometry is being normalized. */
   body:is(.theme-dark, .theme-light) .dashboard-page .ui44-list-row.admin-user-row {
+    column-gap: 16px;
+    grid-template-columns: 48px minmax(0, 1fr) 26px;
     padding: 16px;
   }
 }

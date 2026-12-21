@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { EmptyMessage, HubHero, PageShell } from '@/components/Ui';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
+import { Ui44RowChevron } from '@/components/ui44/Rows';
 import { AdminAccessBoundary, AdminAvatar } from '@/components/admin/AdminPrimitives';
 import { listAdminPeople, type AdminPersonRow } from '@/lib/domain/adminOperations';
 import { FilterPopover } from '@/components/FilterPopover';
@@ -134,7 +135,7 @@ function PeopleDirectory() {
             : <Link key={person.profile_id} href={`/admin/people/${person.profile_id}`} className="dashboard-list-row ui44-list-row ui44-list-row-interactive admin-user-row" role="listitem">
               <AdminAvatar src={person.avatar_url} name={person.display_name || person.username} />
               <span className="admin-user-copy"><strong>{person.display_name || person.username || 'Unnamed account'}</strong><small>{person.username ? `@${person.username}` : 'No username'}</small></span>
-              <span className="admin-user-chevron" aria-hidden="true">›</span>
+              <Ui44RowChevron className="admin-user-chevron" />
             </Link>)}
         </div> : null}
         {visibleRows.length === 0 ? <EmptyMessage>No users match this view.</EmptyMessage> : null}
@@ -148,7 +149,7 @@ function PendingRequestRow({ person, previewOnly }: { person: AdminPersonRow; pr
   const content = <>
     <AdminAvatar src={person.avatar_url} name={person.display_name || person.username} />
     <span className="admin-user-copy"><strong>{person.display_name || person.username || 'Unnamed account'}</strong><small>{person.username ? `@${person.username}` : 'No username'}</small></span>
-    <span className="admin-user-request-meta"><span className="admin-user-request-pill">Pending</span><span className="admin-user-chevron" aria-hidden="true">›</span></span>
+    <span className="admin-user-request-meta"><span className="admin-user-request-pill">Pending</span><Ui44RowChevron className="admin-user-chevron" /></span>
   </>;
   return previewOnly
     ? <div className={className} role="listitem" aria-label="Pending creator request preview">{content}</div>

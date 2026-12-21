@@ -139,7 +139,7 @@ export function Topbar() {
   const [notifMenuOpen, setNotifMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [librarySortActive, setLibrarySortActive] = useState(false);
+  const [libraryFilterActive, setLibraryFilterActive] = useState(false);
   const [communityFilterActive, setCommunityFilterActive] = useState(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('filter') === 'following'
   ));
@@ -162,11 +162,11 @@ export function Topbar() {
   }, [pathname]);
 
   useEffect(() => {
-    function updateLibrarySort(event: Event) {
-      setLibrarySortActive(Boolean((event as CustomEvent<{ active?: boolean }>).detail?.active));
+    function updateLibraryFilter(event: Event) {
+      setLibraryFilterActive(Boolean((event as CustomEvent<{ active?: boolean }>).detail?.active));
     }
-    window.addEventListener('44:library-sort-state', updateLibrarySort);
-    return () => window.removeEventListener('44:library-sort-state', updateLibrarySort);
+    window.addEventListener('44:library-filter-state', updateLibraryFilter);
+    return () => window.removeEventListener('44:library-filter-state', updateLibraryFilter);
   }, []);
 
   useEffect(() => {
@@ -619,7 +619,7 @@ export function Topbar() {
       <IconCheck />
     </button>
   ) : isSavedTracksPage ? (
-    <button type="button" data-filter-popover-trigger="true" aria-pressed={librarySortActive} className={`ui44-symbol-button${librarySortActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button>
+    <button type="button" data-filter-popover-trigger="true" aria-pressed={false} className="ui44-symbol-button" aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button>
   ) : isNotificationsPage ? (
     <button type="button" data-filter-popover-trigger="true" aria-pressed={notificationFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${notificationFilterActive ? ' ui44-symbol-button-active page-filter-button-active' : ''}`} aria-label="Filter Notifications" title="Filter Notifications" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Notifications' } }))}>
       <span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span>
@@ -649,7 +649,7 @@ export function Topbar() {
       <span className="os-icon os-icon-settings os-icon-sm" aria-hidden="true" />
     </Link>
   ) : isLibraryRoot ? (
-    <button type="button" data-filter-popover-trigger="true" aria-pressed={librarySortActive} className={`ui44-symbol-button${librarySortActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Sort Library" title="Sort Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Library' } }))}><IconSort /></button>
+    <button type="button" data-filter-popover-trigger="true" aria-pressed={libraryFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${libraryFilterActive ? ' ui44-symbol-button-active page-filter-button-active' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>
   ) : isDetailRoute && overflowActions?.length ? (
     <button type="button" className="ui44-symbol-button" aria-label="More actions" title="More actions" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}>
       <IconMore />
@@ -772,8 +772,8 @@ export function Topbar() {
             </button>
           )}
         </div>
-        {isSavedTracksPage ? <button type="button" data-filter-popover-trigger="true" aria-pressed={librarySortActive} className={`ui44-symbol-button os-topbar-icon-button${librarySortActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button> : null}
-        {isLibraryRoot ? <button type="button" data-filter-popover-trigger="true" aria-pressed={librarySortActive} className={`ui44-symbol-button os-topbar-icon-button${librarySortActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Sort Library" title="Sort Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Library' } }))}><IconSort /></button>
+        {isSavedTracksPage ? <button type="button" data-filter-popover-trigger="true" aria-pressed={false} className="ui44-symbol-button os-topbar-icon-button" aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button> : null}
+        {isLibraryRoot ? <button type="button" data-filter-popover-trigger="true" aria-pressed={libraryFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button os-topbar-icon-button library-filter-desktop-trigger${libraryFilterActive ? ' ui44-symbol-button-active page-filter-button-active' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>
           : null}
         {isNotificationsPage ? <button type="button" data-filter-popover-trigger="true" aria-pressed={notificationFilterActive} className={`ui44-symbol-button os-topbar-icon-button ui44-symbol-button-filter${notificationFilterActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Filter Notifications" title="Filter Notifications" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Notifications' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button> : null}
         {isProfilePage && overflowActions?.length ? <div className="os-topbar-profile-menu">
