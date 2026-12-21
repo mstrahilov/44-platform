@@ -8,7 +8,7 @@ import { Ui44TextInput } from '@/components/ui44/Inputs';
 import { Ui44RowChevron } from '@/components/ui44/Rows';
 import { AdminAccessBoundary, AdminAvatar } from '@/components/admin/AdminPrimitives';
 import { listAdminPeople, type AdminPersonRow } from '@/lib/domain/adminOperations';
-import { FilterPopover } from '@/components/FilterPopover';
+import { OptionPopover } from '@/components/OptionPopover';
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 
 const PREVIEW_PENDING_CREATOR: AdminPersonRow = {
@@ -108,24 +108,18 @@ function PeopleDirectory() {
       <span className="os-icon os-icon-search os-icon-sm admin-users-search-icon" aria-hidden="true" />
       <Ui44TextInput surface="bare" type="search" className="admin-users-search-input" value={search} onChange={event => setSearch(event.target.value)} placeholder="Filter users" aria-label="Filter users" />
     </div>
-    <div className="admin-users-filter-anchor"><FilterPopover
+    <div className="admin-users-filter-anchor"><OptionPopover
       label="Filter Users"
+      value={role}
       active={role !== 'all'}
-      hideTrigger
-      popoverClassName="admin-users-filter-popover"
-      popoverStyle={{ position: 'fixed', zIndex: 1200, top: 'calc(var(--os-topbar-height) + 8px)', right: 'var(--os-content-inset)', left: 'auto', width: 'min(220px, calc(100vw - (var(--os-content-inset) * 2)))' }}
-    >
-      {({ close }) => <div role="menu" aria-label="Filter Users">{[
-        ['all', 'All users'], ['member', 'Members'], ['creator', 'Creators'], ['admin', 'Admins'],
-      ].map(([value, label]) => <button
-        key={value}
-        type="button"
-        role="menuitemradio"
-        aria-checked={role === value}
-        className={role === value ? 'ui44-paper-menu-item ui44-paper-menu-item-selected page-filter-option page-filter-option-active' : 'ui44-paper-menu-item page-filter-option'}
-        onClick={() => { router.push(buildHref(search.trim(), value)); close(); }}
-      >{label}</button>)}</div>}
-    </FilterPopover></div>
+      options={[
+        { value: 'all', label: 'All users' },
+        { value: 'member', label: 'Members' },
+        { value: 'creator', label: 'Creators' },
+        { value: 'admin', label: 'Admins' },
+      ]}
+      onSelect={nextRole => router.push(buildHref(search.trim(), nextRole))}
+    /></div>
     {error ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error}</div> : null}
     <section className="dashboard-section admin-users-results">
       {loading ? <div className="ui44-loading-shell" role="status" aria-label="Loading users" /> : <>

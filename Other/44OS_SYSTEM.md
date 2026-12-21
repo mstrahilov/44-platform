@@ -201,6 +201,20 @@ its row is expanded). If any filter is active, the toolbar button keeps its
 normal circular material and turns only the three filter lines accent-colored.
 There is no global “Clear Filters” action; users revert fields individually.
 
+### Standard mobile web popover families
+
+Mobile web popovers use four shared families. `FilterPopover` is the base
+portal/toggle primitive for multi-field catalog filters. `PaperMenu` owns the
+opaque paper surface and menu-item material. `OptionPopover` is the shared
+single-choice menu used by Community, Notifications, and the Admin role/artist
+filters; it uses a checkmark for the selected option and derives its width from
+the longest visible row plus the standard panel inset. `ActionPopover` is the
+shared text-action menu for contextual commands and is the migration target for
+release, track, and overflow menus. All four families use the same paper
+material, row typography, 16px panel inset, and 48px mobile row hit area; a
+surface may add a route-specific action or loading row without forking the
+surface primitive.
+
 Library format changes are contextual. A selected creator is preserved when
 that creator has a saved item in the newly selected format. If not, the
 creator resets to `All Creators` so the format can still return results.

@@ -219,6 +219,7 @@ function ProductLibraryDetail({
   const playbackSessionIdRef = useRef('');
   const [downloadingTrackId, setDownloadingTrackId] = useState<string | null>(null);
   const [playlistTrackId, setPlaylistTrackId] = useState<string | null>(null);
+  const [playlistReleaseId, setPlaylistReleaseId] = useState<string | null>(null);
 
   function currentPlaybackSessionId() {
     if (!playbackSessionIdRef.current) playbackSessionIdRef.current = crypto.randomUUID();
@@ -262,6 +263,7 @@ function ProductLibraryDetail({
       }))
   ), [inferredTrackDurations, product, row.id, tracks]);
   useTopbarOverflow(useMemo(() => [
+    ...(isMusic && tracks.length ? [{ id: 'playlist-release', label: 'Add to Playlist', mobileOnly: true, onSelect: () => setPlaylistReleaseId(product.id) }] : []),
     ...(isMusic ? [
       { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseNext(musicQueue), disabled: !musicQueue.length },
     ] : []),
@@ -275,10 +277,10 @@ function ProductLibraryDetail({
       void navigator.clipboard?.writeText(url);
       window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
     } },
-    { id: 'remove', label: 'Remove from Library', onSelect: () => {
+    { id: 'remove', label: 'Remove from Library', mobileFirst: true, onSelect: () => {
       void hideLibraryItem(userId, row.id).then(() => router.push('/library')).catch(error => alert(error instanceof Error ? error.message : 'Could not remove this item.'));
     } },
-  ], [bookContent, contentLoading, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, userId]));
+  ], [bookContent, contentLoading, isBook, isMusic, musicQueue, product, queueReleaseNext, row.id, router, runtimeKind, tracks.length, userId]));
   const overachieverAchievement = achievements.find(achievement => achievement.code === 'overachiever');
   const hasOverachieverUnlocked = Boolean(overachieverAchievement && localUnlockedAchievementIds.has(overachieverAchievement.id));
 
@@ -428,7 +430,7 @@ function ProductLibraryDetail({
 
   return (
     <>
-    {playlistTrackId ? <PlaylistPicker userId={userId} trackId={playlistTrackId} onClose={() => setPlaylistTrackId(null)} /> : null}
+    {playlistTrackId || playlistReleaseId ? <PlaylistPicker userId={userId} trackId={playlistTrackId ?? undefined} releaseItemId={playlistReleaseId ?? undefined} onClose={() => { setPlaylistTrackId(null); setPlaylistReleaseId(null); }} /> : null}
     <div className="view-detail-single library-detail-page">
 
       <ReleaseArtworkAtmosphere artworkUrl={product.cover_url || product.hero_url} />

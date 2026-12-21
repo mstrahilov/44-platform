@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { PaperMenu } from '@/components/PaperMenu';
 
 export function FilterPopover({
   label,
@@ -66,7 +67,7 @@ export function FilterPopover({
         <span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span>
       </button> : null}
       {open ? (() => {
-        const popover = <div ref={popoverRef} className={`ui44-paper-menu page-filter-popover ${popoverClassName}`.trim()} style={popoverStyle}>{children({ close: () => setOpen(false) })}</div>;
+        const popover = <PaperMenu ref={popoverRef} className={`page-filter-popover ${popoverClassName}`.trim()} style={popoverStyle}>{children({ close: () => setOpen(false) })}</PaperMenu>;
         return hideTrigger && typeof document !== 'undefined' ? createPortal(popover, document.body) : popover;
       })() : null}
     </div>

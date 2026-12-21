@@ -18,6 +18,8 @@ export type TopbarOverflowAction = {
   onSelect?: () => void;
   disabled?: boolean;
   danger?: boolean;
+  mobileFirst?: boolean;
+  mobileOnly?: boolean;
 };
 
 export type TopbarBack = { href: string; label?: string; alwaysNavigate?: boolean };

@@ -754,14 +754,14 @@ export function Topbar() {
           leading={mobileLeadingAction}
           trailing={<div className="os-mobile-toolbar-overflow">
             {mobileTrailingAction}
-            {overflowOpen && overflowActions?.length ? <div className="ui44-paper-menu os-mobile-toolbar-menu" role="menu">{overflowActions.map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.icon ? <span className="os-topbar-overflow-action-icon" aria-hidden="true">{action.icon}</span> : null}{action.label}</button>)}</div> : null}
+            {overflowOpen && overflowActions?.length ? <div className="ui44-paper-menu os-mobile-toolbar-menu" role="menu">{[...overflowActions].sort((a, b) => Number(Boolean(b.mobileFirst)) - Number(Boolean(a.mobileFirst))).map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.icon ? <span className="os-topbar-overflow-action-icon" aria-hidden="true">{action.icon}</span> : null}{action.label}</button>)}</div> : null}
           </div>}
         />
 
         <div className="os-topbar-right">
         {isRadioRoot && overflowActions?.length ? <div className="os-topbar-profile-menu os-topbar-radio-menu">
           <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Radio options" title="Radio options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}><IconMore /></button>
-          {overflowOpen ? <div className="ui44-paper-menu os-topbar-profile-menu-popover" role="menu">{overflowActions.map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.label}</button>)}</div> : null}
+          {overflowOpen ? <div className="ui44-paper-menu os-topbar-profile-menu-popover" role="menu">{overflowActions.filter(action => !action.mobileOnly).map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.label}</button>)}</div> : null}
         </div> : null}
         {isPlaylistPickerRoute ? <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label={toolbarTitle === 'New Playlist' ? 'Create playlist' : 'Create new playlist'} title={toolbarTitle === 'New Playlist' ? 'Create playlist' : 'Create playlist'} onClick={() => window.dispatchEvent(new CustomEvent('playlist-picker:primary-action'))}>{toolbarTitle === 'New Playlist' ? <IconCheck /> : <IconPlus />}</button> : null}
         {isPlaylistTrackPicker && (

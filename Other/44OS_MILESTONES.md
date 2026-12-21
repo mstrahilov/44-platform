@@ -179,6 +179,15 @@ workspace.
   at the 420px viewport) and reused `Ui44OverflowTrackTitle` so long current
   titles remain on one line and animate with the established paused marquee
   rhythm instead of pushing the artwork or overflowing the hero.
+- [x] **Phase 2 implementation — unify mobile option and Video filters — 2026-12-21:**
+  introduced shared `PaperMenu`, `OptionPopover`, and `ActionPopover` primitives
+  on top of `FilterPopover`. Discover Videos now uses the standard filter rows
+  instead of native selects; Community, Notifications, Admin Users, Admin
+  Releases, and Admin Social Media now use the shared single-option popover
+  with 16px panel insets, 48px rows, checkmarks, and content-driven width.
+  CSS regeneration, strict typecheck, focused lint on the new primitives,
+  whitespace checks, and localhost browser verification covered Videos and
+  Community. Contextual action-menu migrations remain a later pass.
 - [ ] **Phase 2 implementation — prepare artist-balanced Radio rotation — 2026-12-21:**
   added `supabase/migrations/20261221010000_radio_round_robin_rotation.sql`.
   It enrolls eligible published Music tracks, preserves Admin-disabled entries,

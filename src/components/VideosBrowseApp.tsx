@@ -10,7 +10,7 @@ import {
 } from '@/lib/domain/releaseFeatures';
 import { OS44Button } from '@/components/OS44Button';
 import { FilterPopover } from '@/components/FilterPopover';
-import { Ui44SelectInput } from '@/components/ui44/Inputs';
+import { StoreFilterSelect } from '@/components/StoreFilterSelect';
 import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
 
 type VideoSort = 'release-date' | 'recently-added';
@@ -126,19 +126,19 @@ export default function VideosBrowseApp() {
                     <label className="store-filter-group store-filter-group-inline">
                       <span className="store-filter-select-row">
                         <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
-                        <Ui44SelectInput aria-label="Sort by" value={effectiveSortBy} onChange={event => { sortWasExplicitlySelected.current = true; setSortBy(event.target.value as VideoSort); }}>
-                          {releaseDateAvailable ? <option value="release-date">Release Date</option> : null}
-                          <option value="recently-added">Recently Added</option>
-                        </Ui44SelectInput>
+                        <StoreFilterSelect ariaLabel="Sort by" value={effectiveSortBy} active={effectiveSortBy !== 'release-date'} onChange={next => { sortWasExplicitlySelected.current = true; setSortBy(next as VideoSort); }} options={[
+                          ...(releaseDateAvailable ? [{ value: 'release-date', label: 'Release Date' }] : []),
+                          { value: 'recently-added', label: 'Recently Added' },
+                        ]} />
                       </span>
                     </label>
                     <label className="store-filter-group store-filter-group-inline">
                       <span className="store-filter-select-row">
                         <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
-                        <Ui44SelectInput aria-label="Creator" value={creatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
-                          <option value="all">Any Creator</option>
-                          {creatorOptions.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
-                        </Ui44SelectInput>
+                        <StoreFilterSelect ariaLabel="Creator" value={creatorFilter} active={creatorFilter !== 'all'} onChange={setCreatorFilter} options={[
+                          { value: 'all', label: 'Any Creator' },
+                          ...creatorOptions.map(creator => ({ value: creator.id, label: creator.label })),
+                        ]} />
                       </span>
                     </label>
                   </>}

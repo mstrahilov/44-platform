@@ -14532,3 +14532,154 @@ body:is(.theme-dark, .theme-light)
     outline: none;
   }
 }
+
+/* Simple option/action popovers share the same mobile Paper geometry. Their
+   width is content-driven (the longest label plus the panel inset), while the
+   viewport cap keeps the menu usable on narrow phones. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light)
+    :is(.page-filter-popover.ui44-option-popover, .page-filter-popover.ui44-action-popover) {
+    position: fixed;
+    top: calc(var(--os-topbar-height) + 4px);
+    right: var(--os-content-inset);
+    left: auto;
+    z-index: 1200;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw - (var(--44ui-page-inset) * 2));
+    padding: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .page-filter-popover.ui44-option-popover {
+    padding: 8px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.ui44-option-popover > div, .ui44-action-popover > div) {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    gap: 4px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-item {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    grid-template-columns: max-content;
+    align-items: center;
+    justify-content: start;
+    justify-items: start;
+    column-gap: 12px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--os-color-ink);
+    font: 400 16px/21px var(--44ui-font-app);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-item > :last-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-check {
+    display: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-popover .ui44-option-menu-item:not(.ui44-paper-menu-item-selected):hover {
+    background: transparent;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-item-selected,
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-item:focus-visible,
+  body:is(.theme-dark, .theme-light)
+    .ui44-action-popover .ui44-paper-menu-item:focus-visible {
+    background: var(--44ui-interactive-hover);
+    outline: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-action-popover .ui44-paper-menu-item,
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-loading {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    min-height: 48px;
+    align-items: center;
+    padding: 0;
+    border-radius: 12px;
+    font: 400 16px/21px var(--44ui-font-app);
+    white-space: nowrap;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-action-popover .ui44-paper-menu-item {
+    background: transparent;
+    color: var(--os-color-ink);
+    text-align: left;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .ui44-option-menu-item-danger,
+  body:is(.theme-dark, .theme-light)
+    .ui44-action-popover .ui44-paper-menu-item-danger {
+    color: var(--os-color-danger, #e63946);
+  }
+}
+
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .os-mobile-toolbar-menu {
+    padding: 8px;
+  }
+
+  body:is(.theme-dark, .theme-light):has(.os-mobile-toolbar-menu)
+    .os-mobile-toolbar-menu .ui44-paper-menu-item {
+    padding-inline: 8px;
+  }
+}
+
+/* Size mobile catalog filters from the currently displayed labels. Account
+   for the rotated caret when spacing it 16px from the longest label. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-custom-select):not(:has(.store-filter-label)) {
+    width: max-content !important;
+    min-width: 0;
+    max-width: calc(100vw - (var(--os-content-inset, 16px) * 2));
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-custom-select):not(:has(.store-filter-label))
+    .store-filter-select-row > .store-filter-custom-select {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-custom-select):not(:has(.store-filter-label))
+    .store-filter-select-button {
+    padding-inline: 0 30px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-custom-select):not(:has(.store-filter-label))
+    .store-filter-select-row .ui44-select-caret {
+    right: 3px;
+  }
+}

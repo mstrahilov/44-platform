@@ -10,7 +10,7 @@ import { listAdminContent, type AdminContentRow } from '@/lib/domain/adminOperat
 import { listAdminPeople, type AdminPersonRow } from '@/lib/domain/adminOperations';
 import { PublicArtwork } from '@/components/PublicArtwork';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FilterPopover } from '@/components/FilterPopover';
+import { OptionPopover } from '@/components/OptionPopover';
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 
 export default function AdminSocialMediaApp() {
@@ -149,22 +149,20 @@ function SocialMediaDirectory() {
       <span className="os-icon os-icon-search os-icon-sm admin-users-search-icon" aria-hidden="true" />
       <Ui44TextInput surface="bare" type="search" className="admin-users-search-input" value={search} onChange={event => setSearch(event.target.value)} placeholder="Filter releases" aria-label="Filter releases" />
     </div>
-    <div className="admin-users-filter-anchor"><FilterPopover
+    <div className="admin-users-filter-anchor"><OptionPopover
       label="Filter by artist"
+      value={creatorId || 'all'}
       active={Boolean(creatorId)}
-      hideTrigger
-      popoverClassName="admin-users-filter-popover admin-social-media-artist-popover"
-      popoverStyle={{ position: 'fixed', zIndex: 1200, top: 'calc(var(--os-topbar-height) + 8px)', right: 'var(--os-content-inset)', left: 'auto', width: 'min(280px, calc(100vw - (var(--os-content-inset) * 2)))' }}
-    >
-      {({ close }) => <div role="menu" aria-label="Filter by artist">
-        <button type="button" role="menuitemradio" aria-checked={!creatorId} className={!creatorId ? 'ui44-paper-menu-item ui44-paper-menu-item-selected page-filter-option page-filter-option-active' : 'ui44-paper-menu-item page-filter-option'} onClick={() => { router.push(buildHref('')); close(); }}>All artists</button>
-        {creators.map(creator => {
-          const label = creator.display_name || creator.username || 'Unnamed artist';
-          return <button key={creator.profile_id} type="button" role="menuitemradio" aria-checked={creator.profile_id === creatorId} className={creator.profile_id === creatorId ? 'ui44-paper-menu-item ui44-paper-menu-item-selected page-filter-option page-filter-option-active' : 'ui44-paper-menu-item page-filter-option'} onClick={() => { router.push(buildHref(creator.profile_id)); close(); }}>{label}</button>;
-        })}
-        {creatorsLoading ? <span className="ui44-paper-menu-item" aria-disabled="true">Loading artists…</span> : null}
-      </div>}
-    </FilterPopover></div>
+      options={[
+        { value: 'all', label: 'All artists' },
+        ...creators.map(creator => ({
+          value: creator.profile_id,
+          label: creator.display_name || creator.username || 'Unnamed artist',
+        })),
+      ]}
+      onSelect={nextCreatorId => router.push(buildHref(nextCreatorId === 'all' ? '' : nextCreatorId))}
+      extra={creatorsLoading ? <span className="ui44-option-menu-loading" aria-disabled="true">Loading artists…</span> : undefined}
+    /></div>
     {error ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error}</div> : null}
     <section className="dashboard-section admin-users-results">
       {loading || !creatorReady ? <div className="ui44-loading-shell" role="status" aria-label="Loading releases" /> : rows.length ? <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip admin-users-list admin-releases-list" role="list" aria-label="Social media releases">

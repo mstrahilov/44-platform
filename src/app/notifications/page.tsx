@@ -6,7 +6,7 @@ import { PageShell, HubHero, RouteLoading } from '@/components/Ui';
 import { AchievementIconGlyph } from '@/components/AchievementIconGlyph';
 import { useAuth } from '@/lib/useAuth';
 import { supabase } from '@/lib/supabase';
-import { FilterPopover } from '@/components/FilterPopover';
+import { OptionPopover } from '@/components/OptionPopover';
 import {
   ACHIEVEMENT_NOTIFICATIONS_UPDATED,
   loadAchievementNotifications,
@@ -166,21 +166,22 @@ export default function NotificationsPage() {
   const notificationTools = (
     <div className="page-header-tools">
       {newIds.size > 0 && <OS44Button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => { void markAllRead(); }}>Mark all read</OS44Button>}
-      <FilterPopover label="Filter Notifications" active={activeTab !== 'all'} hideTrigger popoverClassName="notifications-filter-popover">
-        {({ close }) => <>
-          {newIds.size > 0 && <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => { void markAllRead(); close(); }}>Mark all read</button>}
-          {TABS.map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              className={activeTab === tab.id ? 'ui44-paper-menu-item ui44-paper-menu-item-selected page-filter-option page-filter-option-active' : 'ui44-paper-menu-item page-filter-option'}
-              onClick={() => { setActiveTab(tab.id); close(); }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </>}
-      </FilterPopover>
+      <OptionPopover
+        label="Filter Notifications"
+        value={activeTab}
+        active={activeTab !== 'all'}
+        options={[
+          ...(newIds.size > 0 ? [{ value: '__mark-all-read', label: 'Mark all read' }] : []),
+          ...TABS.map(tab => ({ value: tab.id, label: tab.label })),
+        ]}
+        onSelect={next => {
+          if (next === '__mark-all-read') {
+            void markAllRead();
+            return;
+          }
+          setActiveTab(next as TabId);
+        }}
+      />
     </div>
   );
 

@@ -9,7 +9,7 @@ import {
   CommunityReportDialog,
   type CommunityReportTarget,
 } from '@/components/CommunityReportDialog';
-import { FilterPopover } from '@/components/FilterPopover';
+import { OptionPopover } from '@/components/OptionPopover';
 import { SocialAvatar, SocialPostRow } from '@/components/Social';
 import { HubHero, PageShell, RouteLoading } from '@/components/Ui';
 import { OS44Button } from '@/components/OS44Button';
@@ -557,45 +557,24 @@ function CommunityPageContent() {
       >
         <span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span>
       </button>
-      <FilterPopover
+      <OptionPopover
         label="Filter Community"
+        value={postFilter}
         active={postFilter !== 'all'}
-        hideTrigger
-        popoverClassName="community-filter-popover"
-        popoverStyle={{
-          position: 'fixed',
-          zIndex: 1200,
-          top: 'calc(var(--os-topbar-height) + 8px)',
-          right: 'var(--os-content-inset)',
-          left: 'auto',
-          width: 'min(220px, calc(100vw - (var(--os-content-inset) * 2)))',
-          maxWidth: 'calc(100vw - (var(--os-content-inset) * 2))',
+        options={[
+          { value: 'all', label: 'All Posts' },
+          { value: 'saved', label: 'Saved Posts' },
+          { value: 'following', label: 'People You Follow' },
+        ]}
+        onSelect={nextFilter => {
+          const nextHref = nextFilter === 'all' ? pathname : `${pathname}?filter=${nextFilter}`;
+          if (nextFilter === 'saved' && !user) {
+            router.push(`/login?returnTo=${encodeURIComponent(nextHref)}`);
+            return;
+          }
+          router.push(nextHref);
         }}
-      >
-        {({ close }) => <>
-          {[
-            { id: 'all', label: 'All Posts', href: pathname },
-            { id: 'saved', label: 'Saved Posts', href: `${pathname}?filter=saved` },
-            { id: 'following', label: 'People You Follow', href: `${pathname}?filter=following` },
-          ].map(option => (
-            <button
-              key={option.id}
-              type="button"
-              className={postFilter === option.id ? 'ui44-paper-menu-item ui44-paper-menu-item-selected page-filter-option page-filter-option-active' : 'ui44-paper-menu-item page-filter-option'}
-              onClick={() => {
-                close();
-                if (option.id === 'saved' && !user) {
-                  router.push(`/login?returnTo=${encodeURIComponent(option.href)}`);
-                  return;
-                }
-                router.push(option.href);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </>}
-      </FilterPopover>
+      />
     </div>
   );
 

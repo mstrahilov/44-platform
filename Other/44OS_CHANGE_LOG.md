@@ -4,6 +4,15 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-21 — Size mobile filter panels to selected labels
+
+- Catalog and Library filter panels now size to the longest displayed selection,
+  with aligned carets and a target 16px label-to-caret gap. Long labels are
+  constrained by the viewport. Desktop styling remains unchanged.
+- Regenerated the surface stylesheet and passed strict typecheck and
+  `git diff --check`. The owner reviewed the mobile appearance locally.
+  No production deployment was performed.
+
 ## 2026-12-21 — Simplify Radio playback controls
 
 - Moved Radio play/stop into the shared toolbar’s leading control and replaced
@@ -24,6 +33,19 @@ and maintenance rules live in [System](44OS_SYSTEM.md).
   rhythm rather than wrapping into or pushing the artwork.
 - CSS regeneration, strict typecheck, focused lint, and whitespace checks are
   the local implementation evidence; no production deployment was performed.
+
+## 2026-12-21 — Unify mobile option and Video filters
+
+- Added shared `PaperMenu`, `OptionPopover`, and `ActionPopover` primitives on
+  top of the existing `FilterPopover` contract.
+- Replaced the old native Video sort/creator selects with the standard mobile
+  filter rows. Community, Notifications, Admin Users, Admin Releases, and
+  Admin Social Media now use the shared option popover with checkmarks,
+  16px panel insets, 48px rows, and content-driven width.
+- CSS regeneration, strict typecheck, focused lint on the new primitives,
+  whitespace checks, and localhost browser verification covered Videos and
+  Community. Contextual action menus remain a later migration; no production
+  deployment was performed.
 
 ## 2026-12-21 — Prepare artist-balanced Radio rotation
 
