@@ -146,6 +146,46 @@ workspace.
   CSS regeneration, strict typecheck, focused lint, whitespace checks, and
   localhost mobile browser verification covered toolbar visibility, zero
   opening gap, sort/format/creator filtering, and playlist behavior.
+- [x] **Phase 2 implementation — contextual Library creator/format filters and search layout — 2026-12-21:**
+  preserve a selected creator when the newly selected format still contains
+  that creator's saved item, and reset to All Creators only when the format
+  excludes the selected creator. Library search now presents one filterable
+  result grid without category headings, aligned to the same 16px opening rail
+  as the normal Library collection; focused search hides the placeholder text,
+  keeps result titles to one ellipsized line, and uses an explicit stable caret.
+  CSS regeneration, strict typecheck, focused lint, and whitespace checks
+  passed. Local browser verification remains the final evidence.
+- [x] **Phase 2 implementation — align main search toolbar and remove mobile artwork hover — 2026-12-21:**
+  included `/search` in the shared scroll-state toolbar shell so its background
+  becomes the app environment when results scroll underneath, matching Home,
+  Community, and Library. Restricted catalog artwork lift/scale hover rules to
+  desktop widths; mobile artwork remains stationary. Local browser verification
+  confirmed the scrolled toolbar class/background at a 420px viewport and no
+  mobile artwork transform.
+- [x] **Phase 2 implementation — remove Studio analytics summary — 2026-12-21:**
+  removed the Library Saves and Total Plays cards from Studio, stopped the
+  overview from querying those analytics sources, and opened the Music section
+  at a 24px toolbar-to-section gap. Local mobile browser verification confirmed
+  the Music heading position and absence of both analytics labels.
+- [x] **Phase 2 implementation — simplify Radio playback controls — 2026-12-21:**
+  moved Radio play/stop into the shared toolbar’s leading control, replaced the
+  right-side Share button with the standard three-dot context menu containing
+  Add to Playlist and Share, removed the redundant hero play button, and
+  vertically centered the artwork/title/artist group in the available mobile
+  viewport. Local 420px browser verification confirmed the toolbar labels,
+  menu actions, centered hero bounds, and absence of the old lower control.
+- [x] **Phase 2 implementation — standardize Radio hero media and title — 2026-12-21:**
+  changed the mobile artwork from a 32px to a 64px side rail (356px to 292px
+  at the 420px viewport) and reused `Ui44OverflowTrackTitle` so long current
+  titles remain on one line and animate with the established paused marquee
+  rhythm instead of pushing the artwork or overflowing the hero.
+- [ ] **Phase 2 implementation — prepare artist-balanced Radio rotation — 2026-12-21:**
+  added `supabase/migrations/20261221010000_radio_round_robin_rotation.sql`.
+  It enrolls eligible published Music tracks, preserves Admin-disabled entries,
+  and rebuilds the active playlist as shuffled one-track-per-artist rounds with
+  catalog cycling for artists who have fewer tracks. The linked project is
+  current through the prior migrations but has this migration pending; owner
+  must run the Radio-only SQL in Supabase before this is marked deployed.
 - [x] **Phase 2 implementation — standardize book artwork as square — 2026-12-20:**
   changed book cards on Home, Library, and catalog/profile surfaces to use the
   square artwork family; changed book item-detail covers and Studio book upload
@@ -3142,7 +3182,7 @@ Statuses refer to this operating snapshot and are not claims that code work has 
 - [x] The page renders current and proposed specimens with the active 14% neutral border and Glass material, lists known usages, and shows the explicit consolidation decisions.
 - [x] Route-level typecheck, targeted ESLint, `git diff --check`, and browser verification passed; no production behavior or token values are changed by the preview page.
 - [x] Applied the owner-approved mobile-web radius hierarchy to the CSS bridge: 11px artwork/media, 12px nested fields, 14px compact surfaces, 16px system surfaces, 22px content/social surfaces, 999px pills, and 50px circles.
-- [x] Matched the New Post toolbar-to-editor opening gap to the Community toolbar-to-first-post gap at 24px; CSS regeneration, strict typecheck, targeted lint, whitespace checks, and live mobile measurements passed.
+- [x] Matched the mobile New Post toolbar-to-editor opening gap to the shared 16px hub opening rail; CSS regeneration, strict typecheck, targeted lint, whitespace checks, and live mobile measurements passed.
 - [x] Normalized the New Post composer’s unfocused and focused textarea states to the same 22px content radius; image-attached caption text remains transparent inside the 22px outer surface.
 - [x] Extended the 11px artwork family to Admin Featured Release preview/history, Admin release detail, and Social Media capture; Admin user rows now use 16px outer padding while avatars remain circular. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
 - [x] Applied the mobile 16px inset cohesion pass to profile posts, Item Community empty states, detail-section rails, Admin editor/metadata interiors, Social Media capture sides, New Post image-preview spacing, Inbox conversation wrappers, and the playlist picker shell. The conversation route keeps its 16px fixed page rail without a duplicate inner horizontal inset. Full-bleed routes and compact control internals remain deliberate exceptions. Source-confirmed on 2026-12-20; owner visual acceptance remains open.
@@ -3163,6 +3203,29 @@ Statuses refer to this operating snapshot and are not claims that code work has 
 - [x] Applied the item-page vertical rhythm pass across Store and Library detail sections: 32px between major sections, 16px from section headings to content, 16px media-to-caption spacing, and 4px title-to-artist spacing. Regenerated application CSS, strict typecheck, playlist/mobile-safe-area contracts, and live localhost measurements passed; owner visual acceptance remains open.
 - [x] Added one-track-ahead buffering to the shared web `MusicPlayerProvider` for standard queues used by Store/Library item pages, Home/Discover, and playlists. A second hidden audio element warms only the immediate next track and is adopted on automatic advance; Radio remains unchanged. Source-confirmed and contract/type checks passed on 2026-12-20; owner playback acceptance remains open.
 - [x] Removed track-list hover presentation across mobile and desktop web: no hover row/paper highlight, no hover play/number swap, no hover-only overflow-title animation, and no browser title tooltip. Keyboard focus and explicit playing/selected states remain available. Regenerated application CSS; strict typecheck, playlist/mobile-safe-area contracts, ESLint, and whitespace checks passed on 2026-12-20; owner visual acceptance remains open.
+- [x] Hardened the unified web Library filter: sort, format, and creator selections persist for the browser session, Release Date remains available across format changes, invalid saved selections fall back to All, and changing a filter returns the library scroller to the collection start. Repeated localhost browser checks covered filter reopen, route revisit, release-date sorting, format/creator filtering, and visible-card counts; typecheck, targeted ESLint, and whitespace checks passed on 2026-12-20.
+- [x] Restored the compact mobile toolbar geometry to an 8px vertical rail (60px content band) with 16px horizontal insets. Home, Community, and Library retain a sticky toolbar on mobile; item-detail routes keep their existing toolbar treatment. CSS was regenerated and whitespace checks passed on 2026-12-20.
+- [x] Kept the Home/Discover, Community, and Library toolbars transparent over the fixed ambient app shell so they read as a natural continuation of the page at rest and while sticky-scrolling; Store/Library item-detail toolbars remain transparent as before. Source history and fresh localhost route checks confirmed the shared treatment.
+- [x] Added scroll-aware ambient toolbar treatment for Home/Discover, Community, and Library: the toolbar is transparent at scroll position zero, then paints the same viewport-sized ambient gradient once content moves underneath it. Browser verification confirmed both states on Community; typecheck, targeted lint, CSS regeneration, and whitespace checks passed on 2026-12-21.
+- [x] Set a 16px mobile opening rail beneath the toolbar for Community, Library, Notifications, Messages, Studio, and Admin first content surfaces. Desktop layout remains unchanged; CSS was regenerated and strict typecheck/whitespace checks passed on 2026-12-21.
+- [x] Set the mobile Studio and Admin overview-card grids to a 16px gap in both axes, replacing the cramped 4px card spacing. Desktop layout remains unchanged; CSS was regenerated and strict typecheck/whitespace checks passed on 2026-12-21.
+- [x] Set mobile Studio create/edit routes to a 16px toolbar-to-artwork opening inset across music, video, book, asset, game, and event forms; Studio’s overview-card grid now uses an 8px gap while Admin remains at 16px. Desktop layout remains unchanged; CSS was regenerated and strict typecheck/whitespace checks passed on 2026-12-21.
+- [x] Unified the mobile Home/Discover and Library filter menu to a 20px inset on all four edges and a 16px icon-to-select gap; its rows remain 48px tall. CSS was regenerated and strict typecheck/whitespace checks passed on 2026-12-21.
+- [x] Kept the mobile filter’s internal panel padding at 8px top/bottom with 48px rows and 22px icon boxes, and set a 4px trigger-to-panel gap; visible panel-edge-to-square gaps resolve to 21px while the horizontal inset remains 20px.
+- [x] Tightened the mobile filter’s top/bottom panel padding to 4px, making the visible panel-edge-to-square gap 17px while retaining 48px rows, 22px icon boxes, and 20px horizontal insets.
+- [x] Set the mobile filter select height to 48px with 12px vertical padding so labels remain fully visible and vertically centered beside their icons.
+- [x] Removed the vertical gap between mobile Home/Discover and Library filter rows while retaining the 16px system insets and control padding.
+- [x] Replaced the Home/Discover and Library filter rows’ native select sheets with an accessible in-app paper menu aligned from the icon rail to the caret rail; live localhost verification confirmed opaque rendering, aligned bounds, and a working sort selection.
+- [x] Restored the filter icons and caret after the geometry review; custom filter menus now have flat top corners with no top border and rounded lower corners.
+- [x] Aligned custom filter option labels with the selected-value text rail by adding the icon-to-text offset inside the menu.
+- [x] Expanded custom filter menus to the full parent-popover width and added an icon-rail selected-option checkbox, while preserving aligned option text and paper styling.
+- [x] Changed the selected filter indicator to a traditional checkmark and restored a straight top divider on the dropdown menu while retaining flat top corners.
+- [x] Made filter icons and carets stay white while a menu is open; only non-default selections use the accent blue indicator. Removed Clear Filters actions so each field can be reset independently, and renamed the default creator choice to “All Creators.”
+- [x] Kept the outer filter button neutral when filters are active, colored only its three filter lines, removed caret accent coloring, and widened the filter surface so “Recently Added” remains on one line.
+- [x] Made filter-popover width selection-aware: the default Release Date geometry stays narrow, while a Recently Added selection expands the shared popover and menu to the wider fit.
+- [x] Made creator/format filters contextual: changing format preserves the selected creator when matching items exist, otherwise resets only that creator selection to All Creators.
+- [x] Corrected the custom dropdown’s horizontal geometry by shifting its left edge one pixel and preserving the right-edge alignment with the parent popover.
+- [x] Aligned the mobile Studio add menu with the shared Home/Discover and Library filter: 16px regular labels at 21px line-height, a 16px icon-to-label gap, and a 4px trigger-to-popover gap. CSS was regenerated; live 420px browser verification confirmed the computed values and whitespace checks passed on 2026-12-21.
 - [ ] Owner visual acceptance remains open after reviewing the updated Community, New Post, Studio, Home/Store artwork, and form surfaces.
 
 ##### M3 — Verify and prepare the iOS 1.1 release candidate

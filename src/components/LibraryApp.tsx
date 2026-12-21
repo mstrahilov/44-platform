@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useContextMenu, type ContextMenuEntry } from '@/components/ContextMenu';
 import { FilterPopover } from '@/components/FilterPopover';
 import { OS44Button } from '@/components/OS44Button';
 import { PageShell, HubHero, EmptyMessage, RouteLoading } from '@/components/Ui';
-import { Ui44SelectInput } from '@/components/ui44/Inputs';
+import { StoreFilterSelect } from '@/components/StoreFilterSelect';
 import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { getProductExperience, productLibraryHref } from '@/lib/experience';
 import { pinDockItem } from '@/lib/dockPreferences';
@@ -23,6 +23,27 @@ type LibrarySort = 'recently-added' | 'release-date';
 const FORMAT_LABELS: Record<Exclude<LibraryFormat, 'all'>, string> = {
   music: 'Music', book: 'Books', interactive: 'Games', asset: 'Assets',
 };
+
+const LIBRARY_FILTER_STORAGE_KEY = '44os:library-filter';
+
+function readSavedLibraryFilters() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const parsed = JSON.parse(window.sessionStorage.getItem(LIBRARY_FILTER_STORAGE_KEY) || 'null') as Partial<{
+      formatFilter: LibraryFormat;
+      creatorFilter: string;
+      sortMode: LibrarySort;
+    }> | null;
+    if (!parsed) return null;
+    return {
+      formatFilter: ['all', 'music', 'book', 'interactive', 'asset'].includes(parsed.formatFilter || '') ? parsed.formatFilter as LibraryFormat : 'all',
+      creatorFilter: typeof parsed.creatorFilter === 'string' ? parsed.creatorFilter : 'all',
+      sortMode: parsed.sortMode === 'release-date' ? 'release-date' as const : 'recently-added' as const,
+    };
+  } catch {
+    return null;
+  }
+}
 
 function isBeatProduct(product: Product) {
   return product.browse_type?.slug === 'beat' || product.capability_keys?.includes('beat_licensing') || Boolean(product.beat);
@@ -57,15 +78,16 @@ function matchesFormat(product: Product, format: LibraryFormat) {
 export default function LibraryApp() {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
+  const [initialFilters] = useState(readSavedLibraryFilters);
   const [rows, setRows] = useState<LibraryRow[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [savedAlbums, setSavedAlbums] = useState<SavedMusicAlbum[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [formatFilter, setFormatFilter] = useState<LibraryFormat>('all');
-  const [creatorFilter, setCreatorFilter] = useState('all');
-  const [sortMode, setSortMode] = useState<LibrarySort>('recently-added');
+  const [formatFilter, setFormatFilter] = useState<LibraryFormat>(initialFilters?.formatFilter || 'all');
+  const [creatorFilter, setCreatorFilter] = useState(initialFilters?.creatorFilter || 'all');
+  const [sortMode, setSortMode] = useState<LibrarySort>(initialFilters?.sortMode || 'recently-added');
 
   useEffect(() => {
     if (authLoading || !userId) return;
@@ -118,19 +140,20 @@ export default function LibraryApp() {
     savedAlbums.forEach(album => { const name = creatorName(album.product); if (name) creators.add(name); });
     return [...creators].sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
   }, [rows, savedAlbums]);
+  const effectiveFormatFilter = formatFilter !== 'all' && !availableFormats.includes(formatFilter as Exclude<LibraryFormat, 'all'>) ? 'all' : formatFilter;
+  const effectiveCreatorFilter = creatorFilter !== 'all' && !availableCreators.includes(creatorFilter) ? 'all' : creatorFilter;
   const visibleRows = useMemo(() => rows.filter(row => {
     const product = row.products;
-    return Boolean(product) && matchesFormat(product!, formatFilter) && (creatorFilter === 'all' || creatorName(product!) === creatorFilter);
-  }), [creatorFilter, formatFilter, rows]);
+    return Boolean(product) && matchesFormat(product!, effectiveFormatFilter) && (effectiveCreatorFilter === 'all' || creatorName(product!) === effectiveCreatorFilter);
+  }), [effectiveCreatorFilter, effectiveFormatFilter, rows]);
   const libraryEntries = useMemo<LibraryEntry[]>(() => {
     const entries: LibraryEntry[] = [];
-    if (formatFilter === 'all' && creatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));
+    if (effectiveFormatFilter === 'all' && effectiveCreatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));
     entries.push(...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at ?? '', row })));
-    if (formatFilter === 'all' || formatFilter === 'music') entries.push(...savedAlbums.filter(album => !rowProductIds.has(album.item_id) && (creatorFilter === 'all' || creatorName(album.product) === creatorFilter)).map(album => ({ kind: 'saved-album' as const, date: album.saved_at, album })));
+    if (effectiveFormatFilter === 'all' || effectiveFormatFilter === 'music') entries.push(...savedAlbums.filter(album => !rowProductIds.has(album.item_id) && (effectiveCreatorFilter === 'all' || creatorName(album.product) === effectiveCreatorFilter)).map(album => ({ kind: 'saved-album' as const, date: album.saved_at, album })));
     return entries;
-  }, [creatorFilter, formatFilter, playlists, rowProductIds, savedAlbums, visibleRows]);
-  const releaseDateAvailable = libraryEntries.some(entry => entry.kind !== 'playlist' && (entry.kind === 'item' ? entry.row.products?.release_date : entry.album.product.release_date));
-  const activeFilters = formatFilter !== 'all' || creatorFilter !== 'all' || sortMode !== 'recently-added';
+  }, [effectiveCreatorFilter, effectiveFormatFilter, playlists, rowProductIds, savedAlbums, visibleRows]);
+  const activeFilters = effectiveFormatFilter !== 'all' || effectiveCreatorFilter !== 'all' || sortMode !== 'recently-added';
   const sortedEntries = useMemo(() => [...libraryEntries].sort((left, right) => {
     if (sortMode === 'release-date') {
       const leftDate = left.kind === 'item' ? left.row.products?.release_date : left.kind === 'saved-album' ? left.album.product.release_date : null;
@@ -142,7 +165,26 @@ export default function LibraryApp() {
     return right.date.localeCompare(left.date);
   }), [libraryEntries, sortMode]);
 
-  const mobileFilterAction = useMemo(() => <button type="button" data-filter-popover-trigger="true" aria-pressed={activeFilters} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${activeFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>, [activeFilters]);
+  useEffect(() => {
+    if (collectionLoading) return;
+    try {
+      window.sessionStorage.setItem(LIBRARY_FILTER_STORAGE_KEY, JSON.stringify({ formatFilter: effectiveFormatFilter, creatorFilter: effectiveCreatorFilter, sortMode }));
+    } catch {
+      // Storage is optional; the in-memory filter still works when unavailable.
+    }
+  }, [collectionLoading, effectiveCreatorFilter, effectiveFormatFilter, sortMode]);
+
+  const previousFilterKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (collectionLoading) return;
+    const filterKey = `${sortMode}:${effectiveFormatFilter}:${effectiveCreatorFilter}`;
+    if (previousFilterKey.current !== null && previousFilterKey.current !== filterKey) {
+      document.querySelector<HTMLElement>('.app-main-content')?.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    previousFilterKey.current = filterKey;
+  }, [collectionLoading, effectiveCreatorFilter, effectiveFormatFilter, sortMode]);
+
+  const mobileFilterAction = useMemo(() => <button type="button" data-filter-popover-trigger="true" aria-pressed={activeFilters} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${activeFilters ? ' page-filter-button-has-selection' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>, [activeFilters]);
   useTopbarMobileTrailingAction(mobileFilterAction);
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('44:library-filter-state', { detail: { active: activeFilters } }));
@@ -159,11 +201,18 @@ export default function LibraryApp() {
     setRows(current => current.filter(item => item.id !== row.id));
   }
 
-  const libraryFilterMenu = ({ close }: { close: () => void }) => <>
-    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-sort" aria-hidden="true" /><Ui44SelectInput aria-label="Sort by" value={sortMode} onChange={event => setSortMode(event.target.value as LibrarySort)}><option value="recently-added">Recently Added</option>{releaseDateAvailable ? <option value="release-date">Release Date</option> : null}</Ui44SelectInput></span></label>
-    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-format" aria-hidden="true" /><Ui44SelectInput aria-label="Format" value={formatFilter} onChange={event => { setFormatFilter(event.target.value as LibraryFormat); setCreatorFilter('all'); }}><option value="all">All Formats</option>{availableFormats.map(format => <option key={format} value={format}>{FORMAT_LABELS[format]}</option>)}</Ui44SelectInput></span></label>
-    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-creator" aria-hidden="true" /><Ui44SelectInput aria-label="Creator" value={creatorFilter} onChange={event => setCreatorFilter(event.target.value)}><option value="all">Any Creator</option>{availableCreators.map(creator => <option key={creator} value={creator}>{creator}</option>)}</Ui44SelectInput></span></label>
-    {activeFilters ? <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => { setSortMode('recently-added'); setFormatFilter('all'); setCreatorFilter('all'); close(); }}><span className="store-clear-filters">Clear filters</span></button> : null}
+  const libraryFilterMenu = () => <>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-sort" aria-hidden="true" /><StoreFilterSelect ariaLabel="Sort by" value={sortMode} active={sortMode !== 'recently-added'} onChange={next => setSortMode(next as LibrarySort)} options={[{ value: 'recently-added', label: 'Recently Added' }, { value: 'release-date', label: 'Release Date' }]} /></span></label>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-format" aria-hidden="true" /><StoreFilterSelect ariaLabel="Format" value={effectiveFormatFilter} active={effectiveFormatFilter !== 'all'} onChange={next => {
+      const nextFormat = next as LibraryFormat;
+      setFormatFilter(nextFormat);
+      if (creatorFilter !== 'all' && nextFormat !== 'all') {
+        const creatorHasSelectedFormat = rows.some(row => row.products && creatorName(row.products) === creatorFilter && matchesFormat(row.products, nextFormat))
+          || (nextFormat === 'music' && savedAlbums.some(album => creatorName(album.product) === creatorFilter));
+        if (!creatorHasSelectedFormat) setCreatorFilter('all');
+      }
+    }} options={[{ value: 'all', label: 'All Formats' }, ...availableFormats.map(format => ({ value: format, label: FORMAT_LABELS[format] }))]} /></span></label>
+    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-creator" aria-hidden="true" /><StoreFilterSelect ariaLabel="Creator" value={effectiveCreatorFilter} active={effectiveCreatorFilter !== 'all'} onChange={setCreatorFilter} options={[{ value: 'all', label: 'All Creators' }, ...availableCreators.map(creator => ({ value: creator, label: creator }))]} /></span></label>
   </>;
 
   return <PageShell><main className="app-page library-app-page"><div className="library-opening"><HubHero title="Library" /></div><FilterPopover label="Filter Library" active={activeFilters} hideTrigger popoverClassName="library-filter-popover">{libraryFilterMenu}</FilterPopover>{error ? <EmptyMessage>{error}</EmptyMessage> : !sortedEntries.length ? <EmptyMessage>Your library is empty.</EmptyMessage> : <div className="library-item-groups"><div className="app-grid ui44-catalog-grid">{sortedEntries.map(entry => entry.kind === 'playlist' ? <LibraryPlaylistCard key={`playlist-${entry.playlist.id}`} playlist={entry.playlist} /> : entry.kind === 'saved-album' ? <SavedMusicAlbumCard key={`saved-${entry.album.item_id}`} product={entry.album.product} /> : <LibraryCard key={entry.row.id} row={entry.row} onRemove={removeLibraryRow} />)}</div></div>}</main></PageShell>;

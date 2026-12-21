@@ -2971,7 +2971,7 @@ body.theme-dark .os-category-icon img {
   display: block;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
 
 .product-tile:hover .product-tile-art {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
@@ -3009,7 +3009,7 @@ body.theme-dark .os-category-icon img {
 body.theme-dark .product-tile-art {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
 body.theme-dark .product-tile:hover .product-tile-art {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
 } }
@@ -3337,6 +3337,20 @@ body.theme-dark .os-home-panel {
   justify-content: space-between;
   gap: 24px;
   flex-shrink: 0;
+}
+
+/* Hub toolbars are ambient at the top of the page. Once their content starts
+   moving underneath, paint the same viewport-sized shell gradient behind the
+   controls so the toolbar remains legible without becoming a gray block. */
+.os-topbar.os-topbar-scrolled {
+  background-color: var(--os-color-app-environment);
+  background-image:
+    radial-gradient(circle at 52% 82%, var(--theme-orb-c), transparent 44%),
+    radial-gradient(circle at 80% 16%, var(--theme-orb-b), transparent 34%),
+    radial-gradient(circle at 18% 12%, var(--theme-orb-a), transparent 36%);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100vw 100vh;
 }
 
 .os-topbar-left {
@@ -9634,8 +9648,8 @@ body.accent-violet {
    ========================================================= */
 @media (max-width: 768px) {
   :root {
-    /* Match iOS: 16pt content margins, 44pt controls, and a 60pt toolbar
-       band (leaving 8pt above and below each toolbar control). */
+    /* Match the compact mobile toolbar: 16pt horizontal margins, 44pt
+       controls, and 8pt above/below each toolbar control. */
     --os-content-inset: 16px;
     --os-detail-inset: 10px;
     --os-page-pad: 16px;
@@ -9644,8 +9658,8 @@ body.accent-violet {
     --os-app-header-pad-bottom: 22px;
     --os-type-display-size: 32px;
     --os-type-display-line: 36px;
-    /* Keep the 44px control centered with a 16px vertical rail on both sides. */
-    --os-topbar-content-height: 76px;
+    /* Keep the 44px control centered with an 8px vertical rail on both sides. */
+    --os-topbar-content-height: 60px;
     --os-topbar-pill-height: 36px;
     --os-topbar-edge-inset: 10px;
     --os-topbar-left-inset: 16px;
@@ -9666,6 +9680,17 @@ body.accent-violet {
     height: var(--os-topbar-height);
     padding: var(--os-safe-area-top) var(--os-content-inset) 0;
     gap: 8px;
+  }
+
+  /* Hub pages keep their compact toolbar available while their content
+     scrolls underneath it. Item-detail routes intentionally retain their
+     existing toolbar treatment. */
+  .app-main:has(> .app-main-content .store-home-page) > .os-topbar,
+  .app-main:has(> .app-main-content .community-app-page) > .os-topbar,
+  .app-main:has(> .app-main-content .library-app-page) > .os-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
   }
 
   .os-topbar-left {
@@ -9717,7 +9742,7 @@ body.accent-violet {
 
   .os-mobile-toolbar-menu {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 4px);
     right: 0;
     z-index: 80;
     display: grid;
@@ -9732,14 +9757,15 @@ body.accent-violet {
     -webkit-backdrop-filter: blur(22px) saturate(1.12);
   }
 
-  .os-mobile-toolbar-menu button {
+  body:is(.theme-dark, .theme-light):has(.os-mobile-toolbar-menu) .os-mobile-toolbar-menu .ui44-paper-menu-item {
     min-height: 42px;
+    gap: 16px;
     padding: 0 14px;
     border: 0;
     border-radius: 11px;
     background: transparent;
     color: var(--os-color-ink);
-    font: 600 var(--os-type-button-size)/var(--os-type-button-line) var(--os-font-app);
+    font: 400 16px/21px var(--os-font-app);
     text-align: left;
     white-space: nowrap;
   }
@@ -12384,14 +12410,6 @@ body:is(.theme-light, .theme-dark) .view-album-actions .os-button.os-button-acti
     transform-origin: center;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-
-  body:is(.theme-dark, .theme-light) :is(.product-tile:hover .product-tile-art, .app-card:hover, .os-product-card:hover, .os-category-card:hover, .os-category-icon-card:hover, .social-artifact-card:hover .social-artifact-cover) {
-    transform: scale(1.018);
-    box-shadow: var(--os-elevation-floating);
-    filter: saturate(1.035) contrast(1.01);
-  } }
-
   .music-player-controls .music-player-close-mobile { display: none !important; }
   body.theme-dark .os-popover { color: #f4f3ee; }
   body.theme-dark .os-popover :is(.os-popover-item, .os-popover-heading, .os-popover-footer-link, .os-popover-text-button) { color: #f4f3ee; }
@@ -14412,7 +14430,7 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
     /* The category rail remains in document flow below the toolbar. Anchor the
        menu below that rail so it never obscures the tab labels. */
     position: fixed !important;
-    top: calc(var(--os-topbar-height) - 8px) !important;
+    top: calc(var(--os-topbar-height) - 4px) !important;
     right: var(--os-content-inset) !important;
     left: auto !important;
   }
@@ -15170,7 +15188,7 @@ body:is(.theme-dark, .theme-light) .radio-page-content {
   height: 100%;
   min-height: 0;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 32px;
 }
 
 body:is(.theme-dark, .theme-light) .radio-hero {
@@ -15179,7 +15197,7 @@ body:is(.theme-dark, .theme-light) .radio-hero {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 0;
   width: min(100%, 640px);
   min-width: 0;
   min-height: 520px;
@@ -15225,6 +15243,8 @@ body:is(.theme-dark, .theme-light) .radio-hero-copy {
   max-width: 100%;
   min-width: 0;
   padding: 0;
+  flex-direction: column;
+  margin-top: 32px;
   text-align: center;
 }
 

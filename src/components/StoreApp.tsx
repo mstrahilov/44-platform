@@ -23,6 +23,7 @@ import { listFollowedProfileIds } from '@/lib/domain/community';
 import { FilterPopover } from '@/components/FilterPopover';
 import { Ui44SectionArrow } from '@/components/ui44/Controls';
 import { Ui44SelectInput, Ui44TextInput } from '@/components/ui44/Inputs';
+import { StoreFilterSelect } from '@/components/StoreFilterSelect';
 import { beatReviewSurfacesEnabled } from '@/lib/domain/beats';
 import { SectionTab, SectionTabs } from '@/components/SectionTabs';
 import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
@@ -359,7 +360,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       type="button"
       data-filter-popover-trigger="true"
       aria-pressed={hasActiveFacetFilters}
-      className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${hasActiveFacetFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`}
+      className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${hasActiveFacetFilters ? ' page-filter-button-has-selection' : ''}`}
       aria-label={storeFilterLabel}
       title={storeFilterLabel}
       onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}
@@ -367,26 +368,27 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   }, [hasActiveFacetFilters, showStoreFilter, storeFilterLabel]);
   useTopbarMobileTrailingAction(mobileFilterAction);
 
-  const storeFilterMenu = ({ close }: { close: () => void }) => <>
+  const storeFilterMenu = () => <>
     {selectedExperience && category !== 'beats' && <label className="store-filter-group store-filter-group-inline">
       <span className="store-filter-select-row">
         <span className="os-icon os-icon-filter-sort" aria-hidden="true" />
-        <Ui44SelectInput aria-label="Sort by" value={sortBy} onChange={event => setSortBy(event.target.value as StoreSort)}>
-          <option value="release-date">Release Date</option>
-          <option value="recently-added">Recently Added</option>
-        </Ui44SelectInput>
+        <StoreFilterSelect ariaLabel="Sort by" value={sortBy} active={sortBy !== 'release-date'} onChange={next => setSortBy(next as StoreSort)} options={[{ value: 'release-date', label: 'Release Date' }, { value: 'recently-added', label: 'Recently Added' }]} />
       </span>
     </label>}
     {selectedExperience && availableTypes.length > 1 && <label className="store-filter-group store-filter-group-inline">
       <span className="store-filter-select-row">
         <span className="os-icon os-icon-filter-format" aria-hidden="true" />
-        <Ui44SelectInput aria-label="Format" value={effectiveTypeFilter} onChange={event => {
-          setTypeFilter(event.target.value);
-          setCreatorFilter('all');
-        }}>
-          <option value="all">All Formats</option>
-          {availableTypes.map(type => <option key={type} value={type}>{type}</option>)}
-        </Ui44SelectInput>
+        <StoreFilterSelect ariaLabel="Format" value={effectiveTypeFilter} active={effectiveTypeFilter !== 'all'} onChange={next => {
+          setTypeFilter(next);
+          if (creatorFilter !== 'all' && creatorFilter !== 'following' && next !== 'all') {
+            const creatorHasSelectedType = products.some(product => (
+              matchesStoreExperience(product, selectedExperience)
+              && itemMatchesStoreType(product, next)
+              && creatorFilterKey(product) === creatorFilter
+            ));
+            if (!creatorHasSelectedType) setCreatorFilter('all');
+          }
+        }} options={[{ value: 'all', label: 'All Formats' }, ...availableTypes.map(type => ({ value: type, label: type }))]} />
       </span>
     </label>}
     {beatFiltersVisible && <>
@@ -405,21 +407,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     <label className="store-filter-group store-filter-group-inline">
       <span className="store-filter-select-row">
         <span className="os-icon os-icon-filter-creator" aria-hidden="true" />
-        <Ui44SelectInput aria-label="Creator" value={effectiveCreatorFilter} onChange={event => setCreatorFilter(event.target.value)}>
-          <option value="all">Any Creator</option>
-          {availableCreators.map(creator => <option key={creator.id} value={creator.id}>{creator.label}</option>)}
-        </Ui44SelectInput>
+        <StoreFilterSelect ariaLabel="Creator" value={effectiveCreatorFilter} active={effectiveCreatorFilter !== 'all'} onChange={setCreatorFilter} options={[{ value: 'all', label: 'All Creators' }, ...availableCreators.map(creator => ({ value: creator.id, label: creator.label }))]} />
       </span>
     </label>
-    {hasActiveFacetFilters && (
-      <button type="button" className="ui44-paper-menu-item page-filter-option" onClick={() => {
-        setSortBy('release-date');
-        setTypeFilter('all');
-        setCreatorFilter('all');
-        setBeatBpmMin(''); setBeatBpmMax(''); setBeatKey('all'); setBeatMood('all'); setBeatInstrument('all'); setBeatTier('all');
-        close();
-      }}><span className="store-clear-filters">Clear filters</span></button>
-    )}
   </>;
 
   const storeTools = (
@@ -432,7 +422,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
         type="button"
         data-filter-popover-trigger="true"
         aria-pressed={hasActiveFacetFilters}
-        className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button store-filter-desktop-trigger${hasActiveFacetFilters ? ' ui44-symbol-button-active page-filter-button-active' : ''}`}
+        className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button store-filter-desktop-trigger${hasActiveFacetFilters ? ' page-filter-button-has-selection' : ''}`}
         aria-label={storeFilterLabel}
         title={storeFilterLabel}
         onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}

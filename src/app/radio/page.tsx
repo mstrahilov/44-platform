@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageShell, HubSection, EmptyMessage } from '@/components/Ui';
 import { Ui44Panel } from '@/components/ui44/Spacing';
 import { useMusicPlayer, type MusicQueueTrack } from '@/components/MusicPlayer';
@@ -18,6 +18,7 @@ import {
   type RadioPlayableTrack,
 } from '@/lib/radio';
 import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
+import { Ui44OverflowTrackTitle } from '@/components/ui44/OverflowTrackTitle';
 
 const REFRESH_MS = 15000;
 
@@ -103,47 +104,51 @@ export default function RadioPage() {
   const isCurrentSyncedTrack = currentTrack?.id === syncedTrack?.trackId;
   const isSyncedTrackLive = isCurrentSyncedTrack && isPlaying;
 
-  const addToPlaylistAction = useMemo(() => (
+  const handlePlayLive = useCallback(() => {
+    if (!bundle || !queue.length) return;
+    const livePlayback = getSyncedRadioPlayback({ tracks: bundle.tracks, anchor: bundle.anchor });
+    if (livePlayback.index < 0) return;
+    playQueue(queue, livePlayback.index, livePlayback.offsetSeconds);
+  }, [bundle, playQueue, queue]);
+
+  const handleRadioAction = useCallback(() => {
+    if (isCurrentSyncedTrack && isPlaying) {
+      toggleRadioPlayback();
+      return;
+    }
+    handlePlayLive();
+  }, [handlePlayLive, isCurrentSyncedTrack, isPlaying, toggleRadioPlayback]);
+
+  const radioPlaybackAction = useMemo(() => (
     <button
       type="button"
       className="ui44-symbol-button os-topbar-icon-button"
-      aria-label="Add Radio track to Playlist"
-      title="Add to Playlist"
-      disabled={!user || !syncedTrack}
-      onClick={() => { if (syncedTrack) setPlaylistPickerTrackId(syncedTrack.trackId); }}
+      aria-label={isSyncedTrackLive ? 'Stop Radio' : 'Play Radio'}
+      title={isSyncedTrackLive ? 'Stop Radio' : 'Play Radio'}
+      disabled={!queue.length || playback.index < 0}
+      onClick={handleRadioAction}
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 6h10M3 11h10M3 16h5" />
-        <path d="M17 14V4l5-1v10" />
-        <circle cx="15" cy="17" r="2" />
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        {isSyncedTrackLive ? <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" /> : <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />}
       </svg>
     </button>
-  ), [syncedTrack, user]);
+  ), [handleRadioAction, isSyncedTrackLive, playback.index, queue.length]);
 
-  useTopbarLeadingAction(addToPlaylistAction);
+  useTopbarLeadingAction(radioPlaybackAction);
   // Radio uses the artwork-derived atmosphere as its page background. Keep the
   // shared toolbar over that atmosphere on mobile/PWA shells, just like the
   // profile and release detail surfaces.
   useTopbarOverlay(true);
 
   useTopbarOverflow(useMemo(() => [
+    {
+      id: 'add-to-playlist',
+      label: 'Add to Playlist',
+      disabled: !user || !syncedTrack,
+      onSelect: () => { if (syncedTrack) setPlaylistPickerTrackId(syncedTrack.trackId); },
+    },
     { id: 'share', label: 'Share', onSelect: () => { void navigator.clipboard?.writeText(window.location.href); } },
-  ], []));
-
-  function handlePlayLive() {
-    if (!bundle || !queue.length) return;
-    const livePlayback = getSyncedRadioPlayback({ tracks: bundle.tracks, anchor: bundle.anchor });
-    if (livePlayback.index < 0) return;
-    playQueue(queue, livePlayback.index, livePlayback.offsetSeconds);
-  }
-
-  function handleRadioAction() {
-    if (isCurrentSyncedTrack && isPlaying) {
-      toggleRadioPlayback();
-      return;
-    }
-    handlePlayLive();
-  }
+  ], [syncedTrack, user]));
 
   return (
     <PageShell>
@@ -195,7 +200,6 @@ export default function RadioPage() {
                 className="radio-hero"
                 aria-label="Now Playing"
               >
-                <div className="view-album-eyebrow radio-hero-eyebrow">NOW PLAYING</div>
                 {syncedTrack ? (
                   <Link href={withRadioSource(syncedTrack.releaseHref)} className="view-album-cover radio-hero-cover" aria-label={`Open ${syncedTrack.releaseTitle}`}>
                     {syncedTrack.coverUrl ? (
@@ -209,7 +213,9 @@ export default function RadioPage() {
                 <div className="view-album-copy radio-hero-copy">
                   {syncedTrack ? (
                     <Link href={withRadioSource(syncedTrack.trackHref)} className="radio-now-title-link">
-                      <h1 className="view-album-title radio-hero-title">{syncedTrack.title}</h1>
+                      <h1 className="view-album-title radio-hero-title">
+                        <Ui44OverflowTrackTitle title={syncedTrack.title} active={isSyncedTrackLive} />
+                      </h1>
                     </Link>
                   ) : (
                     <h1 className="view-album-title radio-hero-title">No track in rotation</h1>
@@ -221,21 +227,6 @@ export default function RadioPage() {
                     </Link>
                   ) : syncedTrack ? <span className="library-creator-chip radio-hero-artist">{syncedTrack.artistName}</span> : null}
 
-                  <div className="radio-hero-actions">
-                    <button
-                      type="button"
-                      className="radio-playback-button"
-                      onClick={handleRadioAction}
-                      disabled={!queue.length || playback.index < 0}
-                      aria-label={isSyncedTrackLive ? 'Stop Radio' : 'Play Radio'}
-                    >
-                      {isSyncedTrackLive ? (
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" /></svg>
-                      ) : (
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" /></svg>
-                      )}
-                    </button>
-                  </div>
                 </div>
               </section>
             </>

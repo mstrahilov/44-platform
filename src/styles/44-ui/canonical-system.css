@@ -2156,7 +2156,7 @@ body {
 
   .dashboard-editor:has(> .ui44-page-header-no-mobile-divider),
   .dashboard-page:has(> .ui44-page-header-no-mobile-divider) {
-    padding-top: 22px;
+    padding-top: 16px;
   }
 }
 
@@ -5034,7 +5034,7 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-card:focus-visible .ui44-catalo
   box-shadow: var(--44ui-elevation-raised);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
   body:is(.theme-dark, .theme-light) .ui44-catalog-card:hover .ui44-catalog-art {
     transform: scale(1.018);
     box-shadow: var(--44ui-elevation-raised);
@@ -6625,7 +6625,7 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
       .library-filter-popover
     ) {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 4px);
     right: 0;
     left: auto;
     width: max-content;
@@ -6638,6 +6638,11 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
     width: min(216px, calc(100vw - (var(--44ui-page-inset) * 2)));
     min-width: 0;
     max-width: calc(100vw - (var(--44ui-page-inset) * 2));
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-custom-select[data-value="recently-added"]) {
+    width: min(240px, calc(100vw - (var(--44ui-page-inset) * 2)));
   }
 
   body:is(.theme-dark, .theme-light)
@@ -7297,7 +7302,7 @@ body:is(.theme-dark, .theme-light) .ui44-detail-list .view-row-value {
     .dashboard-page
     .dashboard-metric-card.ui44-panel-glass {
     min-height: 112px;
-    padding: 20px;
+    padding: 4px 20px;
   }
 
   body:is(.theme-dark, .theme-light) .dashboard-page .studio-item-row {
@@ -10769,7 +10774,13 @@ body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--os-space-5) var(--os-content-inset) var(--os-space-5);
+    padding: 16px var(--os-content-inset) var(--os-space-5);
+  }
+
+  /* Library search is a filtered view of the same collection, so its first
+     result starts on the same 16px rail as the normal Library grid. */
+  .os-library-search-results .library-search-results-grid {
+    margin-top: 0;
   }
 
   body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-bar {
@@ -10821,6 +10832,11 @@ body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
     outline-offset: 0 !important;
   }
 
+  body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-field input:focus::placeholder,
+  body:is(.theme-dark, .theme-light) .library-search-page .ui44-input:focus::placeholder {
+    color: transparent;
+  }
+
   body:is(.theme-dark, .theme-light) .os-topbar-search-mobile,
   body:is(.theme-dark, .theme-light) .os-topbar-search-mobile:focus-within {
     border: 1px solid var(--44ui-panel-border) !important;
@@ -10859,14 +10875,16 @@ body:is(.theme-dark, .theme-light) .os-mobile-search-overlay {
   body:is(.theme-dark, .theme-light) .os-mobile-search-overlay-field input {
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: auto;
+    min-height: 24px;
     padding: 0;
     border: 0;
     outline: 0;
     appearance: none;
     background: transparent;
     color: var(--os-color-ink);
-    font: 500 16px/22px var(--44ui-font-app);
+    caret-color: var(--os-color-ink);
+    font: 500 16px/24px var(--44ui-font-app);
     box-shadow: none;
   }
 
@@ -12181,7 +12199,7 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
 .library-filter-popover {
   position: fixed;
   z-index: 90;
-  top: var(--os-topbar-height, 60px);
+  top: calc(var(--os-topbar-height, 60px) + 4px);
   right: var(--os-content-inset, 16px);
   width: min(230px, calc(100vw - 24px));
   padding: 7px;
@@ -12191,7 +12209,7 @@ body:is(.theme-dark, .theme-light) .community-thread-composer-gate {
 
 body:is(.theme-dark, .theme-light) .page-filter-popover.library-filter-popover {
   position: fixed;
-  top: var(--os-topbar-height, 60px);
+  top: calc(var(--os-topbar-height, 60px) + 4px);
   right: var(--os-content-inset, 16px);
   left: auto;
   z-index: 90;
@@ -12253,6 +12271,7 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-filter-popover {
 
 .library-saved-track-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-search-page .ui44-input { width: 100%; }
+.library-search-page .ui44-input:focus::placeholder { color: transparent; }
 
 .search-page {
   padding-top: var(--os-space-5);
@@ -12285,10 +12304,13 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
   }
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page {
-    /* The toolbar already supplies its 16px bottom rail. Start the first
-       Community surface immediately after that toolbar instead of adding a
-       second vertical opening gap. */
+    /* Keep the first Community surface aligned with the shared 16px mobile
+       toolbar-to-content opening rhythm. */
     gap: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page > .community-v11-content-grid {
+    margin-top: 16px;
   }
 
   /* Toolbar-led list/card routes hide their duplicate mobile header. Their
@@ -12312,7 +12334,32 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
   }
 
   body:is(.theme-dark, .theme-light) main.library-app-page > .library-item-groups {
-    margin-top: 0 !important;
+    margin-top: 16px !important;
+  }
+
+  /* The compact toolbar is the visual start of these mobile routes. Keep a
+     consistent 16px opening gap before each first content surface. */
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page:has(> .app-header.notifications-page-header)
+    > .dashboard-section:first-of-type,
+  body:is(.theme-dark, .theme-light)
+    .social-messages-shell
+    > .social-inbox,
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page:has(> .app-header.studio-page-header)
+    > .dashboard-overview-grid,
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page.admin-page:has(> .app-header.admin-page-header)
+    > .dashboard-overview-grid {
+    margin-top: 16px;
+  }
+
+  /* Studio opens on Music now that the analytics summary cards are removed;
+     preserve the same toolbar-to-first-content opening rail. */
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page:has(> .app-header.studio-page-header)
+    > .studio-catalog-sections {
+    margin-top: 24px;
   }
 }
 
@@ -13675,7 +13722,7 @@ body:is(.theme-dark, .theme-light)
     left: 0;
     height: 1px;
     background: var(--44ui-panel-border);
-    content: '';
+    content: '✓';
     pointer-events: none;
   }
 
@@ -14038,7 +14085,13 @@ body:is(.theme-dark, .theme-light) .library-playlist-create-art {
   /* Summary cards are adjacent system surfaces: keep the 4px inter-card
      rhythm and the standard 16px mobile inset inside each card. */
   body:is(.theme-dark, .theme-light) .dashboard-page .dashboard-overview-grid {
-    gap: 4px;
+    gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page:has(> .app-header.studio-page-header)
+    .dashboard-overview-grid {
+    gap: 8px;
   }
 
   body:is(.theme-dark, .theme-light) .dashboard-page .dashboard-metric-card {
@@ -14207,15 +14260,16 @@ body:is(.theme-dark, .theme-light)
   body:is(.theme-dark, .theme-light) .radio-page-content {
     height: auto;
     min-height: calc(100dvh - var(--os-mobile-dock-height) - env(safe-area-inset-bottom));
-    justify-content: flex-start;
+    justify-content: center;
     gap: 0;
-    padding: 92px 0 32px;
+    padding: 0 32px 16px;
   }
 
   body:is(.theme-dark, .theme-light) .radio-hero {
     width: 100%;
     min-height: 0;
     gap: 0;
+    min-height: 0;
   }
 
   body:is(.theme-dark, .theme-light) .radio-hero-eyebrow {
@@ -14224,7 +14278,7 @@ body:is(.theme-dark, .theme-light)
 
   body:is(.theme-dark, .theme-light) .radio-hero .radio-hero-cover,
   body:is(.theme-dark, .theme-light) .radio-hero .view-album-cover {
-    width: calc(100vw - 64px);
+    width: calc(100vw - 128px);
     max-width: none;
     height: auto;
     aspect-ratio: 1;
@@ -14235,9 +14289,26 @@ body:is(.theme-dark, .theme-light)
     margin-top: 32px;
   }
 
+  body:is(.theme-dark, .theme-light) .radio-now-title-link {
+    width: min(100%, calc(100vw - 128px));
+  }
+
   body:is(.theme-dark, .theme-light) .radio-hero-title {
+    max-width: calc(100vw - 128px);
     font-size: 22px;
     line-height: 27px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body:is(.theme-dark, .theme-light) .radio-hero-title .ui44-overflow-track-title {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: center;
   }
 
   body:is(.theme-dark, .theme-light) .radio-hero-artist {
@@ -14260,5 +14331,204 @@ body:is(.theme-dark, .theme-light)
   body:is(.theme-dark, .theme-light) .radio-playback-button svg {
     width: 24px;
     height: 24px;
+  }
+}
+
+/* Keep New Post aligned with the mobile hub opening rail; desktop retains its
+   existing composer spacing. This late rule intentionally wins over the
+   route's base composer padding. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light)
+    .community-new-page-layer
+    .community-new-composer {
+    padding-top: 16px !important;
+  }
+}
+
+/* Home/Discover and Library share one mobile filter recipe: the horizontal
+   menu inset and icon-to-control rail use the system 20px edge value. The
+   vertical rail is tuned against the 48px row hit area so visible squares sit
+   21px from the panel edges. The trigger-to-panel gap is 4px. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group) {
+    padding: 8px 20px;
+    gap: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row {
+    gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row
+    .ui44-input-select {
+    height: 48px;
+    min-height: 48px;
+    padding: 12px 40px 12px 0;
+    line-height: 20px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row
+    .ui44-select-caret {
+    right: 0;
+  }
+
+  /* Store and Library filters use a controlled menu instead of the browser's
+     native option sheet. Its bounds begin at the icon rail and end at the
+     caret rail, so the menu never floats over the row at an unrelated anchor. */
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-custom-select {
+    overflow: visible;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row:focus-within
+    > .os-icon {
+    color: var(--os-color-ink);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row:focus-within
+    .ui44-select-caret {
+    border-color: var(--os-color-ink);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row:has(.store-filter-custom-select-active)
+    > .os-icon {
+    color: var(--os-color-accent);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-row:has(.store-filter-custom-select-active)
+    .ui44-select-caret {
+    border-color: var(--os-color-ink-muted);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-button-has-selection
+    .page-filter-icon {
+    color: var(--os-color-accent);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 40px 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--os-color-ink);
+    font: inherit;
+    line-height: 20px;
+    text-align: left;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-button:focus,
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-select-button:focus-visible {
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: -59px;
+    z-index: 20;
+    display: grid;
+    width: calc(100% + 80px);
+    padding: 4px;
+    border: 1px solid var(--44ui-panel-border);
+    border-top: 1px solid var(--44ui-panel-border);
+    border-radius: 0 0 var(--44ui-radius-paper) var(--44ui-radius-paper);
+    background: var(--44ui-material-paper);
+    box-shadow: var(--44ui-elevation-raised);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    padding: 8px 12px 8px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--os-color-ink);
+    font: inherit;
+    line-height: 20px;
+    text-align: left;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option-check {
+    width: 16px;
+    height: 16px;
+    margin: 0 auto;
+    border: 0;
+    opacity: 0;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option-selected
+    .store-filter-option-check {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    opacity: 1;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option-selected
+    .store-filter-option-check::after {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    color: var(--os-color-ink);
+    content: '✓';
+    font: 600 20px/22px var(--44ui-font-app);
+    text-align: center;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option-selected,
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option:hover,
+  body:is(.theme-dark, .theme-light)
+    .page-filter-popover:has(.store-filter-group)
+    .store-filter-option:focus-visible {
+    background: var(--44ui-input-background-hover);
+    outline: none;
   }
 }

@@ -12,7 +12,7 @@ import { comparePublicCatalogItems, type Product } from '@/lib/products';
 import { getProductExperience } from '@/lib/experience';
 import { isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { STUDIO_CATALOG_SECTIONS } from '@/lib/studioCatalog';
-import { getCreatorCatalogOverview, listCreatorSubmissionStatuses, type StudioCatalogHealth, type StudioLibraryMetric, type StudioSubmissionStatus } from '@/lib/domain/studio';
+import { getCreatorCatalogOverview, listCreatorSubmissionStatuses, type StudioCatalogHealth, type StudioSubmissionStatus } from '@/lib/domain/studio';
 import { beatReviewSurfacesEnabled } from '@/lib/domain/beats';
 import { listCreatorEvents, type CreatorEvent } from '@/lib/domain/events';
 import { listCreatorUpdates, type CreatorUpdate } from '@/lib/domain/itemCommunity';
@@ -25,13 +25,10 @@ import {
   type CreatorVideoPage,
 } from '@/lib/domain/releaseFeatures';
 
-type LibraryMetricRow = StudioLibraryMetric;
 type StudioRowIconName = 'calendar' | 'calendarPlus' | 'play' | 'video' | 'music' | 'book' | 'game' | 'asset' | 'waveform';
 
 type OverviewState = {
   products: Product[];
-  libraryItems: LibraryMetricRow[];
-  totalPlays: number;
   catalogHealth: StudioCatalogHealth[];
   events: CreatorEvent[];
   submissions: StudioSubmissionStatus[];
@@ -64,8 +61,6 @@ export default function StudioPage() {
   }, [studioStatus]);
   const [overview, setOverview] = useState<OverviewState>({
     products: [],
-    libraryItems: [],
-    totalPlays: 0,
     catalogHealth: [],
     events: [],
     submissions: [],
@@ -107,8 +102,6 @@ export default function StudioPage() {
       ];
       setOverview({
         products: catalogValue?.items ?? [],
-        libraryItems: catalogValue?.libraryItems ?? [],
-        totalPlays: catalogValue?.totalPlays ?? 0,
         catalogHealth: catalogValue?.catalogHealth ?? [],
         events: events.status === 'fulfilled' ? events.value.filter(event => event.lifecycle_state !== 'removed') : [],
         submissions: submissions.status === 'fulfilled' ? submissions.value : [],
@@ -189,8 +182,6 @@ export default function StudioPage() {
     );
   }
 
-  const librarySaves = overview.libraryItems.length;
-  const totalPlays = overview.totalPlays;
   const healthByItemId = new Map(overview.catalogHealth.map(health => [health.item_id, health]));
   const pendingSubmissionByItemId = new Map(
     overview.submissions
@@ -221,11 +212,6 @@ export default function StudioPage() {
           actions={<StudioCreateMenu />}
           className="studio-page-header"
         />
-
-        <div className="dashboard-overview-grid">
-          <OverviewStatCard label="Library Saves" value={librarySaves} />
-          <OverviewStatCard label="Total Plays" value={totalPlays} />
-        </div>
 
         {studioStatus === 'submitted' && (
           <div className="dashboard-status dashboard-status-warning ui44-status ui44-status-warning studio-submission-banner" role="status">
@@ -295,17 +281,6 @@ function StudioUpdatesSection({ updates }: { updates: CreatorUpdate[] }) {
       </Link>)}
     </div>
   </section>;
-}
-
-function OverviewStatCard({ label, value }: { label: string; value: string | number }) {
-  return (
-    <Ui44Panel overflow="visible" className="dashboard-metric-card">
-      <div className="dashboard-overview-card-inner">
-        <div className="os-type-meta studio-metric-label">{label}</div>
-        <div className="os-type-page-title">{value}</div>
-      </div>
-    </Ui44Panel>
-  );
 }
 
 function StudioVideosSection({ videos }: { videos: CreatorVideoPage[] }) {
