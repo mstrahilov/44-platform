@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { CenteredMessage, PageShell } from '@/components/Ui';
@@ -9,16 +9,12 @@ import {
   CommunityReportDialog,
   type CommunityReportTarget,
 } from '@/components/CommunityReportDialog';
-import {
-  SocialPostRow,
-} from '@/components/Social';
-import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
-import { useTopbarBack, useTopbarMobileTrailingAction, useTopbarTitle } from '@/components/TopbarContext';
+import { SocialAvatar, SocialPostRow } from '@/components/Social';
+import { useTopbarBack, useTopbarTitle } from '@/components/TopbarContext';
 import { hasCommunityIdentity } from '@/lib/communityProfile';
 import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import {
   authorDisplayName,
-  authorHandle,
   likersByPost,
   type LikeRow,
   type SocialLiker,
@@ -31,7 +27,6 @@ import {
   loadDiscussionThread,
   setDiscussionLike,
   setReplyLike,
-  updateDiscussion,
   updateDiscussionReply,
   type ReplyLikeRow,
 } from '@/lib/domain/community';
@@ -41,7 +36,6 @@ import {
   inferCommunityIntent,
   removeLocalCommunityPost,
   removeLocalCommunityReply,
-  updateLocalCommunityPost,
   updateLocalCommunityReply,
   type CommunityV11Post,
   type CommunityV11Reply,
@@ -62,13 +56,10 @@ type ThreadProfileState = {
   profile: StudioProfile | null;
 };
 
-function ShareIcon() {
-  return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
-      <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-    </svg>
-  );
+function fitReplyInput(input: HTMLTextAreaElement | null) {
+  if (!input) return;
+  input.style.height = 'auto';
+  input.style.height = `${input.scrollHeight}px`;
 }
 
 function roundUp(value: number, pageSize: number) {
@@ -90,31 +81,6 @@ export default function CommunityThreadPage() {
   const userId = user?.id ?? null;
   useTopbarBack({ href: '/community', label: 'Community' });
   useTopbarTitle('Post');
-  const shareThread = useCallback(async () => {
-    const url = new URL(`/community/thread/${id}`, window.location.origin).toString();
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Post', url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
-    } catch (shareError) {
-      if (shareError instanceof DOMException && shareError.name === 'AbortError') return;
-      try {
-        await navigator.clipboard.writeText(url);
-        window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
-      } catch {
-        // Clipboard access may be unavailable in an embedded browser.
-      }
-    }
-  }, [id]);
-  const mobileShareAction = useMemo(() => (
-    <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Share post" title="Share post" onClick={() => void shareThread()}>
-      <ShareIcon />
-    </button>
-  ), [shareThread]);
-  useTopbarMobileTrailingAction(mobileShareAction);
 
   const [thread, setThread] = useState<CommunityV11Post | null>(null);
   const [replies, setReplies] = useState<CommunityV11Reply[]>([]);
@@ -122,6 +88,7 @@ export default function CommunityThreadPage() {
   const [replyLikes, setReplyLikes] = useState<ReplyLikeRow[]>([]);
   const [profileState, setProfileState] = useState<ThreadProfileState | null>(null);
   const [replyBody, setReplyBody] = useState('');
+  const [replyError, setReplyError] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -131,15 +98,12 @@ export default function CommunityThreadPage() {
   const [expandedBranchIds, setExpandedBranchIds] = useState<Set<string>>(new Set());
   const [branchLimits, setBranchLimits] = useState<Record<string, number>>({});
   const [highlightedReplyId, setHighlightedReplyId] = useState<string | null>(null);
-  const [keyboardInset, setKeyboardInset] = useState(0);
-  const [editingThread, setEditingThread] = useState(false);
-  const [threadEditBody, setThreadEditBody] = useState('');
-  const [threadEditSaving, setThreadEditSaving] = useState(false);
   const [reportTarget, setReportTarget] = useState<CommunityReportTarget | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [setupGateOpen, setSetupGateOpen] = useState(false);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const replyDrafts = useRef(new Map<string, string>());
   const replySubmissionInFlight = useRef(false);
   const pendingReplySubmission = useRef<{ signature: string; id: string } | null>(null);
 
@@ -195,20 +159,25 @@ export default function CommunityThreadPage() {
   }, [userId]);
 
   useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    function updateKeyboardInset() {
-      const inset = Math.max(0, window.innerHeight - viewport!.height - viewport!.offsetTop);
-      setKeyboardInset(inset > 80 ? Math.round(inset) : 0);
-    }
-    updateKeyboardInset();
-    viewport.addEventListener('resize', updateKeyboardInset);
-    viewport.addEventListener('scroll', updateKeyboardInset);
-    return () => {
-      viewport.removeEventListener('resize', updateKeyboardInset);
-      viewport.removeEventListener('scroll', updateKeyboardInset);
-    };
-  }, []);
+    if (!composerOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      composerRef.current?.focus({ preventScroll: true });
+      composerRef.current?.closest('form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [composerOpen, replyingTo]);
+
+  useLayoutEffect(() => {
+    if (!composerOpen) return;
+    fitReplyInput(composerRef.current);
+  }, [composerOpen, replyingTo, replyBody]);
+
+  useEffect(() => {
+    if (!composerOpen) return;
+    const resize = () => fitReplyInput(composerRef.current);
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [composerOpen]);
 
   const profile = profileState && profileState.userId === userId ? profileState.profile : null;
   const canInteract = hasCommunityIdentity(profile);
@@ -315,11 +284,15 @@ export default function CommunityThreadPage() {
 
   function focusComposer(parentReplyId: string | null) {
     requireCommunityInteraction(() => {
+      if (submitting) return;
+      if (composerOpen && replyingTo === parentReplyId) {
+        closeComposer();
+        return;
+      }
+      setReplyBody(replyDrafts.current.get(`${thread?.id}/${parentReplyId ?? 'root'}`) ?? '');
+      setReplyError('');
       setComposerOpen(true);
       setReplyingTo(parentReplyId);
-      window.requestAnimationFrame(() => {
-        composerRef.current?.focus({ preventScroll: true });
-      });
     });
   }
 
@@ -327,6 +300,7 @@ export default function CommunityThreadPage() {
     setComposerOpen(false);
     setReplyingTo(null);
     setReplyBody('');
+    setReplyError('');
     composerRef.current?.blur();
   }
 
@@ -441,6 +415,7 @@ export default function CommunityThreadPage() {
     replySubmissionInFlight.current = true;
     setSubmitting(true);
     setError('');
+    setReplyError('');
     setReplies(current => [...current, optimisticReply]);
     setHighlightedReplyId(optimisticId);
 
@@ -476,6 +451,7 @@ export default function CommunityThreadPage() {
         });
       setReplies(current => current.map(reply => reply.id === optimisticId ? created : reply));
       pendingReplySubmission.current = null;
+      replyDrafts.current.delete(`${thread.id}/${parentReplyId ?? 'root'}`);
       closeComposer();
       setHighlightedReplyId(created.id);
       window.setTimeout(() => {
@@ -485,7 +461,7 @@ export default function CommunityThreadPage() {
     } catch (insertError) {
       setReplies(current => current.filter(reply => reply.id !== optimisticId));
       setHighlightedReplyId(null);
-      setError(`${insertError instanceof Error ? insertError.message : 'Could not create this reply.'} Your draft is still here—tap Reply to retry.`);
+      setReplyError(`${insertError instanceof Error ? insertError.message : 'Could not create this reply.'} Your draft is still here. Try saving again.`);
     } finally {
       replySubmissionInFlight.current = false;
       setSubmitting(false);
@@ -506,33 +482,8 @@ export default function CommunityThreadPage() {
 
   function beginEditingThread() {
     if (!thread || !user || thread.author_id !== user.id) return;
-    setThreadEditBody(thread.body ?? '');
-    setEditingThread(true);
-  }
-
-  function cancelEditingThread() {
-    if (threadEditSaving) return;
-    setEditingThread(false);
-    setThreadEditBody('');
-  }
-
-  async function saveThreadEdit() {
-    if (!thread || !user || thread.author_id !== user.id || threadEditSaving || !threadEditBody.trim()) return;
-    setThreadEditSaving(true);
-    setError('');
-    try {
-      const updated = isLocalPost(thread)
-        ? updateLocalCommunityPost(thread.id, threadEditBody)
-        : await updateDiscussion(thread.id, user.id, threadEditBody);
-      if (!updated) throw new Error('Could not update this post.');
-      setThread(updated);
-      setEditingThread(false);
-      setThreadEditBody('');
-    } catch (editError) {
-      setError(editError instanceof Error ? editError.message : 'Could not update this post.');
-    } finally {
-      setThreadEditSaving(false);
-    }
+    const returnTo = `/community/thread/${thread.slug || thread.id}`;
+    router.push(`/community/new?edit=${encodeURIComponent(thread.id)}&returnTo=${encodeURIComponent(returnTo)}`);
   }
 
   async function editReply(reply: CommunityV11Reply, body: string) {
@@ -596,9 +547,34 @@ export default function CommunityThreadPage() {
   }
 
   const intent = inferCommunityIntent(thread);
-  const composerParent = replyingTo ? threadModel.byId.get(replyingTo) ?? null : null;
-  const composerTarget = composerParent?.authors ?? thread.creators;
-  const composerTargetName = authorHandle(composerTarget) || authorDisplayName(composerTarget);
+
+  function renderComposer(parentId: string | null) {
+    if (!composerOpen || !user || !canInteract || replyingTo !== parentId) return null;
+    return (
+      <form className="community-inline-reply-composer" onSubmit={submitReply}>
+        <div className="community-inline-reply-avatar"><SocialAvatar profile={profile} /></div>
+        <div className="community-inline-reply-author social-author-name">{authorDisplayName(profile)}</div>
+        <textarea
+          ref={composerRef}
+          value={replyBody}
+          onChange={event => {
+            setReplyBody(event.target.value);
+            replyDrafts.current.set(`${thread?.id}/${parentId ?? 'root'}`, event.target.value);
+          }}
+          placeholder="Write a reply…"
+          aria-label="Write a reply"
+          rows={1}
+          disabled={submitting}
+        />
+        {replyError ? <p className="community-inline-reply-error" role="alert">{replyError}</p> : null}
+        <div className="community-inline-reply-actions">
+          <OS44Button type="submit" className="os-button os-button-ghost os-button-compact" disabled={submitting || !replyBody.trim()}>
+            {submitting ? 'Replying…' : 'Reply'}
+          </OS44Button>
+        </div>
+      </form>
+    );
+  }
 
   return (
     <PageShell>
@@ -620,6 +596,7 @@ export default function CommunityThreadPage() {
               repliers={repliers}
               onLike={toggleLike}
               onReplyClick={() => focusComposer(null)}
+              repliesOpen={composerOpen && replyingTo === null}
               canDelete={isThreadAuthor}
               canEdit={isThreadAuthor}
               onDelete={deleteThread}
@@ -635,17 +612,12 @@ export default function CommunityThreadPage() {
               )}
               metaPlacement="actions"
               references={thread.community_references}
-              editing={editingThread}
-              editBody={threadEditBody}
-              editSaving={threadEditSaving}
-              onEditBodyChange={setThreadEditBody}
-              onSaveEdit={() => { void saveThreadEdit(); }}
-              onCancelEdit={cancelEditingThread}
             />
           </div>
 
           <div className="community-thread-reply-list" aria-live="polite">
-            {directReplies.length === 0 ? (
+            {renderComposer(null)}
+            {directReplies.length === 0 && !composerOpen ? (
               <div className="community-thread-empty">
                 <strong>Start the conversation.</strong>
                 <span>Be the first to reply.</span>
@@ -669,6 +641,8 @@ export default function CommunityThreadPage() {
                     replyLiking={replyLiking}
                     onLikeReply={toggleReplyLike}
                     onReply={focusComposer}
+                    replyingTo={replyingTo}
+                    renderComposer={renderComposer}
                     onDeleteReply={deleteReply}
                     onEditReply={editReply}
                     onReportReply={reply => openReport({ kind: 'reply', id: reply.id })}
@@ -713,42 +687,6 @@ export default function CommunityThreadPage() {
         </section>
       </main>
 
-      {composerOpen && user && canInteract && (
-        <div
-          className="community-thread-composer-shell"
-          data-keyboard-open={keyboardInset > 0 ? 'true' : 'false'}
-          style={{ '--community-keyboard-inset': `${keyboardInset}px` } as React.CSSProperties}
-        >
-          <form className="community-thread-composer" onSubmit={submitReply}>
-            <div className="community-thread-composer-context">
-              <span className="community-thread-composer-context-copy">
-                <span>Replying to </span>
-                <span className="community-thread-composer-target">@{composerTargetName}</span>
-              </span>
-              <button type="button" onClick={closeComposer} aria-label="Close reply composer">×</button>
-            </div>
-            <div className="community-thread-composer-row">
-              <textarea
-                ref={composerRef}
-                className="ui44-input ui44-textarea ui44-input-bare community-thread-composer-input"
-                rows={1}
-                value={replyBody}
-                onChange={event => setReplyBody(event.target.value)}
-                placeholder="Type your reply"
-                aria-label="Write a reply"
-              />
-              <OS44Button
-                className="os-button os-button-primary os-button-compact community-thread-composer-submit"
-                type="submit"
-                disabled={submitting || !replyBody.trim()}
-              >
-                {submitting ? 'Posting…' : error && replyBody.trim() ? 'Retry' : 'Reply'}
-              </OS44Button>
-            </div>
-          </form>
-        </div>
-      )}
-
       <CommunitySetupGate open={setupGateOpen} onClose={() => setSetupGateOpen(false)} />
       <CommunityReportDialog target={reportTarget} onClose={() => setReportTarget(null)} />
     </PageShell>
@@ -767,6 +705,8 @@ function ReplyBranch({
   replyLiking,
   onLikeReply,
   onReply,
+  replyingTo,
+  renderComposer,
   onDeleteReply,
   onEditReply,
   onReportReply,
@@ -785,6 +725,8 @@ function ReplyBranch({
   replyLiking: string;
   onLikeReply: (reply: CommunityV11Reply) => void;
   onReply: (replyId: string) => void;
+  replyingTo: string | null;
+  renderComposer: (parentId: string | null) => ReactNode;
   onDeleteReply: (reply: CommunityV11Reply) => void;
   onEditReply: (reply: CommunityV11Reply, body: string) => Promise<void>;
   onReportReply: (reply: CommunityV11Reply) => void;
@@ -807,16 +749,17 @@ function ReplyBranch({
         canDelete={Boolean(currentUserId && branch.root.author_id === currentUserId)}
         onLike={() => onLikeReply(branch.root as CommunityV11Reply)}
         onReply={() => onReply(branch.root.id)}
+        repliesOpen={replyingTo === branch.root.id}
         onDelete={() => onDeleteReply(branch.root as CommunityV11Reply)}
         onEdit={body => onEditReply(branch.root as CommunityV11Reply, body)}
         onReport={() => onReportReply(branch.root as CommunityV11Reply)}
       />
-
-      {visibleDescendants.length > 0 && (
+      {(visibleDescendants.length > 0 || replyingTo === branch.root.id) && (
         <div className="community-thread-branch-replies">
+          {replyingTo === branch.root.id ? renderComposer(branch.root.id) : null}
           {visibleDescendants.map(({ reply }) => (
+            <Fragment key={reply.id}>
             <ReplyRow
-              key={reply.id}
               threadId={threadId}
               reply={reply}
               highlighted={highlightedReplyId === reply.id}
@@ -826,10 +769,13 @@ function ReplyBranch({
               canDelete={Boolean(currentUserId && reply.author_id === currentUserId)}
               onLike={() => onLikeReply(reply as CommunityV11Reply)}
               onReply={() => onReply(reply.id)}
+              repliesOpen={replyingTo === reply.id}
               onDelete={() => onDeleteReply(reply as CommunityV11Reply)}
               onEdit={body => onEditReply(reply as CommunityV11Reply, body)}
               onReport={() => onReportReply(reply as CommunityV11Reply)}
             />
+            {replyingTo === reply.id ? renderComposer(reply.id) : null}
+            </Fragment>
           ))}
         </div>
       )}
@@ -866,6 +812,7 @@ function ReplyRow({
   canDelete,
   onLike,
   onReply,
+  repliesOpen,
   onDelete,
   onEdit,
   onReport,
@@ -879,6 +826,7 @@ function ReplyRow({
   canDelete: boolean;
   onLike: () => void;
   onReply: () => void;
+  repliesOpen: boolean;
   onDelete: () => void;
   onEdit: (body: string) => Promise<void>;
   onReport: () => void;
@@ -911,6 +859,7 @@ function ReplyRow({
       liked={liked}
       onLike={onLike}
       onReplyClick={onReply}
+      repliesOpen={repliesOpen}
       canDelete={canDelete}
       canEdit={canDelete}
       onDelete={onDelete}

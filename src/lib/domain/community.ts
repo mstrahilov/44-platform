@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { requestPushDelivery } from '@/lib/webPush';
 import {
   inferItemReferences,
+  communityItemReference,
   getLocalCommunityPost,
   listLocalCommunityPosts,
   listLocalCommunityReplies,
@@ -129,25 +130,33 @@ export async function getDiscussion(identifier: string) {
   return byId.data ? normalizeContentEntry(byId.data as unknown as ContentEntryRow) : null;
 }
 
-export async function loadCommunityFeed() {
-  const postResult = await supabase
-    .from('content_entries')
-    .select(CONTENT_ENTRY_SELECT)
-    .in('content_type', ['discussion', 'question', 'collaboration', 'creator_update'])
-    .eq('publication_status', 'published')
-    .eq('moderation_status', 'visible')
-    .order('created_at', { ascending: false })
-    .limit(80);
-  if (postResult.error) throw postResult.error;
-  const posts = ((postResult.data ?? []) as unknown as ContentEntryRow[]).map(normalizeContentEntry);
+export async function loadCommunityFeed(authorId?: string) {
+  const posts: CommunityV11Post[] = [];
+  for (let offset = 0; ; offset += 80) {
+    let query = supabase.from('content_entries')
+      .select(CONTENT_ENTRY_SELECT)
+      .in('content_type', ['discussion', 'question', 'collaboration', 'creator_update'])
+      .eq('publication_status', 'published')
+      .eq('moderation_status', 'visible')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + 79);
+    if (authorId) query = query.eq('author_id', authorId);
+    const result = await query;
+    if (result.error) throw result.error;
+    const page = ((result.data ?? []) as unknown as ContentEntryRow[]).map(normalizeContentEntry);
+    posts.push(...page);
+    if (!authorId || page.length < 80) break;
+  }
   const postIds = posts.map(post => post.id);
   if (postIds.length === 0) return { posts, replies: [] as ReplyEngagerRow[], likes: [] as LikeRow[] };
 
-  const [replyResult, likeResult] = await Promise.all([
+  const batches = Array.from({ length: Math.ceil(postIds.length / 80) }, (_, index) => postIds.slice(index * 80, (index + 1) * 80));
+  const results = await Promise.all(batches.map(ids => Promise.all([
     supabase
       .from('content_replies')
       .select('entry_id, author_id, authors:profiles!author_id(id, display_name, username, avatar_url)')
-      .in('entry_id', postIds)
+      .in('entry_id', ids)
       .is('parent_reply_id', null)
       .eq('publication_status', 'published')
       .eq('moderation_status', 'visible')
@@ -155,17 +164,17 @@ export async function loadCommunityFeed() {
     supabase
       .from('content_entry_reactions')
       .select('entry_id, profile_id, profiles:profiles!profile_id(id, display_name, username, avatar_url)')
-      .in('entry_id', postIds)
+      .in('entry_id', ids)
       .eq('reaction_type', 'like')
       .order('created_at', { ascending: false }),
-  ]);
-  const error = replyResult.error || likeResult.error;
+  ])));
+  const error = results.flat().find(result => result.error)?.error;
   if (error) throw error;
   return {
     posts,
-    replies: ((replyResult.data ?? []) as unknown as Array<Omit<ReplyEngagerRow, 'post_id'> & { entry_id: string }>)
+    replies: (results.flatMap(([result]) => result.data ?? []) as unknown as Array<Omit<ReplyEngagerRow, 'post_id'> & { entry_id: string }>)
       .map(row => ({ post_id: row.entry_id, author_id: row.author_id, authors: row.authors })),
-    likes: ((likeResult.data ?? []) as unknown as Array<Omit<LikeRow, 'post_id'> & { entry_id: string }>)
+    likes: (results.flatMap(([, result]) => result.data ?? []) as unknown as Array<Omit<LikeRow, 'post_id'> & { entry_id: string }>)
       .map(row => ({ post_id: row.entry_id, profile_id: row.profile_id, profiles: row.profiles })),
   };
 }
@@ -478,14 +487,35 @@ export async function deleteDiscussion(postId: string, ownerId: string) {
   if (result.error) throw result.error;
 }
 
-export async function updateDiscussion(postId: string, ownerId: string, body: string) {
-  const updatedAt = new Date().toISOString();
+export async function hasAdditionalDiscussionRelease(postId: string) {
+  const result = await supabase.from('content_entries')
+    .select('content_entry_items(item_id)')
+    .eq('id', postId)
+    .single();
+  if (result.error) throw result.error;
+  const row = result.data as unknown as { content_entry_items: Array<{ item_id: string }> };
+  return Boolean(row.content_entry_items?.length);
+}
+
+export async function updateDiscussion(postId: string, ownerId: string, body: string, imageUrl?: string | null, initialItemId?: string) {
+  if (initialItemId) {
+    const result = await supabase.rpc('edit_community_post_with_initial_release', {
+      target_post_id: postId,
+      target_item_id: initialItemId,
+      post_body: body,
+      post_image_url: imageUrl ?? null,
+    });
+    if (result.error) throw result.error;
+    const post = await getDiscussion(result.data);
+    if (!post) throw new Error('Could not load the updated post.');
+    return post;
+  }
   const result = await supabase
     .from('content_entries')
     .update({
       body: body.trim(),
       title: body.trim().replace(/\s+/g, ' ').slice(0, 72) || 'Post',
-      updated_at: updatedAt,
+      ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
     })
     .eq('id', postId)
     .eq('author_id', ownerId)
@@ -546,7 +576,7 @@ export async function loadDiscussionThread(identifier: string) {
   const likes = ((likeResult.data ?? []) as unknown as Array<Omit<LikeRow, 'post_id'> & { entry_id: string }>)
     .map(row => ({ post_id: row.entry_id, profile_id: row.profile_id, profiles: row.profiles }));
   const itemReferences = itemResult.data
-    ? inferItemReferences(post.body ?? '', [itemResult.data as Item])
+    ? [communityItemReference(itemResult.data as Item)]
     : [];
   const resolvedPost = itemReferences.length > 0
     ? { ...post, community_references: itemReferences }

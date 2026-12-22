@@ -27,7 +27,6 @@ import {
   listLocalCommunitySavedPostIds,
   removeLocalCommunityPost,
   setLocalCommunityPostSaved,
-  updateLocalCommunityPost,
   type CommunityCatalogItem,
   type CommunityIntent,
   type CommunityReference,
@@ -42,7 +41,6 @@ import {
   searchCommunityReferences,
   setCommunityPostSaved,
   setDiscussionLike,
-  updateDiscussion,
   type CommunityReferenceOption,
 } from '@/lib/domain/community';
 import { listCommunityReferenceItems } from '@/lib/domain/catalog';
@@ -70,7 +68,7 @@ type FollowingState = {
 };
 
 type IntentView = 'all' | CommunityIntent;
-type CommunityPostFilter = 'all' | 'following' | 'saved';
+type CommunityPostFilter = 'all' | 'mine' | 'following' | 'saved';
 
 const INTENT_TABS: Array<{ id: IntentView; label: string; href: string }> = [
   { id: 'all', label: 'All', href: '/community' },
@@ -157,9 +155,6 @@ function CommunityPageContent() {
   const [mentionOptions, setMentionOptions] = useState<CommunityReferenceOption[]>([]);
   const [mentionAnchor, setMentionAnchor] = useState<{ left: number; top: number; width: number } | null>(null);
   const [selectedReferences, setSelectedReferences] = useState<CommunityReference[]>([]);
-  const [editingPostId, setEditingPostId] = useState('');
-  const [editBody, setEditBody] = useState('');
-  const [editSaving, setEditSaving] = useState(false);
   const [reportTarget, setReportTarget] = useState<CommunityReportTarget | null>(null);
   const [error, setError] = useState('');
   const [setupGateOpen, setSetupGateOpen] = useState(false);
@@ -178,11 +173,10 @@ function CommunityPageContent() {
             : pathname === '/community/updates'
               ? 'update'
               : 'all';
-  const postFilter: CommunityPostFilter = searchParams.get('filter') === 'following'
-    ? 'following'
-    : searchParams.get('filter') === 'saved'
-      ? 'saved'
-      : 'all';
+  const filterParam = searchParams.get('filter');
+  const postFilter: CommunityPostFilter = filterParam === 'following' || filterParam === 'saved' || filterParam === 'mine'
+    ? filterParam : 'all';
+  const myPostsAuthorId = postFilter === 'mine' ? userId : null;
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('44:community-filter-state', { detail: { active: postFilter !== 'all' } }));
@@ -205,7 +199,7 @@ function CommunityPageContent() {
       setPostsLoading(true);
       setError('');
       try {
-        const feed = await loadCommunityFeed();
+        const feed = await loadCommunityFeed(myPostsAuthorId ?? undefined);
         if (!alive) return;
         const localPosts = communityV11LocalPreviewEnabled ? listLocalCommunityPosts() : [];
         const localReplyRows = localPosts.flatMap(post => listLocalCommunityReplies(post.id).map(reply => ({
@@ -231,7 +225,7 @@ function CommunityPageContent() {
     }
     void fetchCommunity();
     return () => { alive = false; };
-  }, []);
+  }, [myPostsAuthorId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -302,10 +296,11 @@ function CommunityPageContent() {
   }, [likes, user]);
   const visiblePosts = useMemo(() => posts.filter(post => {
     if (activeIntent !== 'all' && inferCommunityIntent(post) !== activeIntent) return false;
+    if (postFilter === 'mine' && (!userId || post.author_id !== userId)) return false;
     if (postFilter === 'following' && !(post.author_id && followingIds.has(post.author_id))) return false;
     if (postFilter === 'saved' && !savedPostIds.has(post.id)) return false;
     return true;
-  }), [activeIntent, followingIds, postFilter, posts, savedPostIds]);
+  }), [activeIntent, followingIds, postFilter, posts, savedPostIds, userId]);
   function requireCommunityAction(action: () => void) {
     if (!user) {
       router.push('/login');
@@ -488,33 +483,9 @@ function CommunityPageContent() {
 
   function beginEditingPost(post: CommunityV11Post) {
     if (!user || post.author_id !== user.id) return;
-    setEditingPostId(post.id);
-    setEditBody(post.body ?? '');
-  }
-
-  function cancelEditingPost() {
-    if (editSaving) return;
-    setEditingPostId('');
-    setEditBody('');
-  }
-
-  async function savePostEdit(post: CommunityV11Post) {
-    if (!user || post.author_id !== user.id || editSaving || !editBody.trim()) return;
-    setEditSaving(true);
-    setError('');
-    try {
-      const updated = post.local_only
-        ? updateLocalCommunityPost(post.id, editBody)
-        : await updateDiscussion(post.id, user.id, editBody);
-      if (!updated) throw new Error('Could not update this post.');
-      setPosts(current => current.map(item => item.id === post.id ? updated : item));
-      setEditingPostId('');
-      setEditBody('');
-    } catch (editError) {
-      setError(editError instanceof Error ? editError.message : 'Could not update this post.');
-    } finally {
-      setEditSaving(false);
-    }
+    const query = searchParams.toString();
+    const returnTo = `${pathname}${query ? `?${query}` : ''}`;
+    router.push(`/community/new?edit=${encodeURIComponent(post.id)}&returnTo=${encodeURIComponent(returnTo)}`);
   }
 
   function openPostReport(post: CommunityV11Post) {
@@ -563,12 +534,13 @@ function CommunityPageContent() {
         active={postFilter !== 'all'}
         options={[
           { value: 'all', label: 'All Posts' },
+          { value: 'mine', label: 'My Posts' },
           { value: 'saved', label: 'Saved Posts' },
           { value: 'following', label: 'People You Follow' },
         ]}
         onSelect={nextFilter => {
           const nextHref = nextFilter === 'all' ? pathname : `${pathname}?filter=${nextFilter}`;
-          if (nextFilter === 'saved' && !user) {
+          if ((nextFilter === 'saved' || nextFilter === 'mine') && !user) {
             router.push(`/login?returnTo=${encodeURIComponent(nextHref)}`);
             return;
           }
@@ -654,7 +626,9 @@ function CommunityPageContent() {
               <div className="dashboard-empty ui44-state ui44-state-loading" role="status" aria-live="polite">Loading posts...</div>
             ) : visiblePosts.length === 0 ? (
               <div className="dashboard-empty">
-                {postFilter === 'following'
+                {postFilter === 'mine'
+                  ? 'You haven’t posted yet.'
+                  : postFilter === 'following'
                   ? 'No posts from people you follow yet.'
                   : postFilter === 'saved'
                     ? 'No saved posts yet.'
@@ -683,14 +657,8 @@ function CommunityPageContent() {
                       canEdit={Boolean(user && post.author_id === user.id)}
                       disabled={likingId === post.id}
                       references={referencesForPost(post)}
-                      editing={editingPostId === post.id}
                       rowClassName="community-post-card"
                       showAuthorHandle={false}
-                      editBody={editingPostId === post.id ? editBody : post.body ?? ''}
-                      editSaving={editSaving && editingPostId === post.id}
-                      onEditBodyChange={setEditBody}
-                      onSaveEdit={() => { void savePostEdit(post); }}
-                      onCancelEdit={cancelEditingPost}
                     />
                   </div>
                 );

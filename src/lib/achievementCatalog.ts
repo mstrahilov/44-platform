@@ -4,7 +4,6 @@ export const V1_ACHIEVEMENT_CODES = [
   'nightbird',
   'heavy_rotation',
   'joined_the_orbit',
-  'left_your_mark',
   'signal_boost',
   'overachiever',
 ] as const;

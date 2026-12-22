@@ -3,6 +3,49 @@
 import { Ui44SelectInput } from '@/components/ui44/Inputs';
 import { COMMUNITY_INTENT_LABELS, COMMUNITY_POST_TAG_OPTIONS, type CommunityCatalogItem, type CommunityIntent } from '@/lib/communityV11';
 import { useEffect, useId, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+
+export function MentionPickerScreen({ title, searchLabel, query, onQueryChange, onClose, children }: {
+  title: string;
+  searchLabel: string;
+  query: string;
+  onQueryChange: (query: string) => void;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeRef.current();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+  return (
+    <div className="community-mention-picker-screen" role="dialog" aria-label={title}>
+      <header className="community-mention-picker-screen-header">
+        <button type="button" className="community-mention-picker-close" aria-label="Close picker" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+        <h2>{title}</h2><span aria-hidden="true" />
+      </header>
+      <div className="community-mention-picker-screen-content">
+        <label className="community-mention-picker-search library-search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+          <input autoFocus type="search" value={query} onChange={event => onQueryChange(event.target.value)}
+            placeholder={searchLabel} aria-label={searchLabel} />
+        </label>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function CommunityPostTagSelect({
   value,
@@ -64,20 +107,12 @@ export function CommunityMentionSelect({
 
   useEffect(() => {
     if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const handlePointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
     document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
     };
   }, [open]);
 
@@ -121,26 +156,7 @@ export function CommunityMentionSelect({
           {canClearSelection ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg> : <span aria-hidden="true" />}
         </button>
         {open ? (
-          <div className="community-mention-picker-screen" role="dialog" aria-label="Select a release">
-            <header className="community-mention-picker-screen-header">
-              <button type="button" className="community-mention-picker-close" aria-label="Close release picker" onClick={() => setOpen(false)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
-              </button>
-              <h2>Select Release</h2>
-              <span aria-hidden="true" />
-            </header>
-            <div className="community-mention-picker-screen-content">
-              <label className="community-mention-picker-search library-search-field">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-                <input
-                  autoFocus
-                  type="search"
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                  placeholder="Search releases"
-                  aria-label="Search releases"
-                />
-              </label>
+          <MentionPickerScreen title="Select Release" searchLabel="Search releases" query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
               <div className="community-mention-picker-list" role="listbox" aria-label="Releases">
               {lockedLabel && !hasValueOption ? (
                 <button type="button" className="community-mention-picker-row" onClick={() => { onChange(''); setOpen(false); }}>
@@ -170,8 +186,7 @@ export function CommunityMentionSelect({
               })}
               {!filteredItems.length && !(lockedLabel && !hasValueOption) ? <p className="community-mention-picker-empty">No releases found.</p> : null}
               </div>
-            </div>
-          </div>
+          </MentionPickerScreen>
         ) : null}
       </div>
     </div>

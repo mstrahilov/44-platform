@@ -23,6 +23,7 @@ import {
 import { getMobileTopbarState, getMobileTopbarTitle } from '@/lib/osApps';
 import { MobileSearchOverlay } from '@/components/MobileSearchOverlay';
 import { MobileToolbar } from '@/components/MobileToolbar';
+import { ContextualPopover } from '@/components/ContextualPopover';
 import {
   deliverNewDesktopNotifications,
   primeDesktopNotificationRows,
@@ -447,15 +448,19 @@ export function Topbar() {
   const backLabel = labelForPath(previousPath?.split('?')[0]) ?? back?.label ?? 'Back';
   const mobileTopbarState = getMobileTopbarState(pathname);
   const isNewCommunityPost = pathname === '/community/new';
+  const communityComposerParams = new URLSearchParams(searchKey);
+  const isEditingCommunityPost = isNewCommunityPost && communityComposerParams.has('edit');
+  const communityComposerReturn = communityComposerParams.get('returnTo');
+  const communityComposerCancelHref = communityComposerReturn?.startsWith('/') && !communityComposerReturn.startsWith('//') ? communityComposerReturn : '/community';
   const isNewPlaylist = pathname === '/library/playlists/new';
   const isPlaylistTrackPicker = /^\/library\/playlists\/[^/]+\/add$/.test(pathname);
   const isPlaylistPickerRoute = pathname === '/library/add-to-playlist';
   const isSavedTracksPage = pathname === '/library/music/saved-tracks';
   const isPlaylistDetailPage = /^\/library\/playlists\/[^/]+$/.test(pathname) && !isNewPlaylist;
   const playlistTrackPickerHref = back?.href ?? '/library';
-  const mobileTopbarTitle = isPlaylistDetailPage || isSavedTracksPage || pathname === '/radio' ? '' : toolbarTitle ?? (isNewCommunityPost ? 'New Post' : isNewPlaylist ? 'New Playlist' : isPlaylistTrackPicker ? 'Add Track' : getMobileTopbarTitle(pathname));
+  const mobileTopbarTitle = isPlaylistDetailPage || isSavedTracksPage || pathname === '/radio' ? '' : toolbarTitle ?? (isNewCommunityPost ? (isEditingCommunityPost ? 'Edit Post' : 'New Post') : isNewPlaylist ? 'New Playlist' : isPlaylistTrackPicker ? 'Add Track' : getMobileTopbarTitle(pathname));
   const isCommunityRoot = pathname === '/community';
-  const isCommunitySurface = pathname === '/community' || (pathname.startsWith('/community/') && pathname !== '/community/new');
+  const isCommunitySurface = pathname === '/community' || (pathname.startsWith('/community/') && pathname !== '/community/new' && !pathname.startsWith('/community/thread/'));
   const isAccountRoot = pathname === '/you';
   const isSignupRoute = pathname === '/signup';
   const isLoginRoute = pathname === '/login';
@@ -584,7 +589,7 @@ export function Topbar() {
       <IconClose />
     </button>
   ) : isNewCommunityPost ? (
-    <button type="button" className="ui44-symbol-button" aria-label="Cancel new post" title="Cancel" onClick={() => router.push('/community')}>
+    <button type="button" className="ui44-symbol-button" aria-label={isEditingCommunityPost ? 'Cancel edit post' : 'Cancel new post'} title="Cancel" onClick={() => router.push(communityComposerCancelHref)}>
       <IconClose />
     </button>
   ) : isNewPlaylist ? (
@@ -625,7 +630,7 @@ export function Topbar() {
       <IconMore />
     </button>
   ) : isNewCommunityPost ? (
-    <button type="button" className="ui44-symbol-button" aria-label="Post" title="Post" onClick={() => window.dispatchEvent(new CustomEvent('community:new-post-submit'))}>
+    <button type="button" className="ui44-symbol-button" aria-label={isEditingCommunityPost ? 'Save post' : 'Post'} title={isEditingCommunityPost ? 'Save' : 'Post'} onClick={() => window.dispatchEvent(new CustomEvent('community:new-post-submit'))}>
       <IconCheck />
     </button>
   ) : isNewPlaylist ? (
@@ -754,7 +759,12 @@ export function Topbar() {
           leading={mobileLeadingAction}
           trailing={<div className="os-mobile-toolbar-overflow">
             {mobileTrailingAction}
-            {overflowOpen && overflowActions?.length ? <div className="ui44-paper-menu os-mobile-toolbar-menu" role="menu">{[...overflowActions].sort((a, b) => Number(Boolean(b.mobileFirst)) - Number(Boolean(a.mobileFirst))).map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.icon ? <span className="os-topbar-overflow-action-icon" aria-hidden="true">{action.icon}</span> : null}{action.label}</button>)}</div> : null}
+            {overflowOpen && overflowActions?.length ? <ContextualPopover
+              label="More actions"
+              className="os-mobile-toolbar-menu"
+              actions={[...overflowActions].sort((a, b) => Number(Boolean(b.mobileFirst)) - Number(Boolean(a.mobileFirst)))}
+              onClose={() => setOverflowOpen(false)}
+            /> : null}
           </div>}
         />
 

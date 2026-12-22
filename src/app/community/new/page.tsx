@@ -14,7 +14,8 @@ import {
   type CommunityCatalogItem,
   type CommunityReference,
 } from '@/lib/communityV11';
-import { createCommunityPost } from '@/lib/domain/community';
+import { createCommunityPost, getDiscussion, hasAdditionalDiscussionRelease, updateDiscussion } from '@/lib/domain/community';
+import { updateLocalCommunityPost } from '@/lib/communityV11';
 import { listCommunityReferenceItems } from '@/lib/domain/catalog';
 import { getCatalogItem } from '@/lib/domain/itemDetails';
 import { getCreatorVideo, type CreatorVideoPage } from '@/lib/domain/releaseFeatures';
@@ -34,6 +35,7 @@ function NewCommunityThreadContent() {
   const searchParams = useSearchParams();
   const contextItemId = searchParams.get('itemId');
   const contextVideoId = searchParams.get('videoId');
+  const editId = searchParams.get('edit');
   const returnToParam = searchParams.get('returnTo');
   const returnTo = returnToParam?.startsWith('/') && !returnToParam.startsWith('//') ? returnToParam : '/community';
   const { user, loading } = useAuth();
@@ -46,6 +48,9 @@ function NewCommunityThreadContent() {
   const [lockedVideo, setLockedVideo] = useState<CreatorVideoPage | null>(null);
   const [contextLoading, setContextLoading] = useState(Boolean(contextItemId || contextVideoId));
   const [contextError, setContextError] = useState('');
+  const [editLoading, setEditLoading] = useState(Boolean(editId));
+  const [editReady, setEditReady] = useState(false);
+  const [existingRelease, setExistingRelease] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [imageName, setImageName] = useState('');
   const [imageUploading, setImageUploading] = useState(false);
@@ -63,6 +68,33 @@ function NewCommunityThreadContent() {
     if (!user) return;
     loadStudioProfile(user.id).then(result => setProfile(result.profile));
   }, [user]);
+
+  useEffect(() => {
+    if (!editId || !user) return;
+    let live = true;
+    void (async () => {
+      try {
+        const post = await getDiscussion(editId);
+        if (!post || post.author_id !== user.id) throw new Error('This post is unavailable for editing.');
+        const hasRelease = Boolean(post.item_id || ('community_references' in post && post.community_references?.some(reference => reference.kind === 'item')))
+          || (!('local_only' in post && post.local_only) && await hasAdditionalDiscussionRelease(post.id));
+        const item = post.item_id ? await getCatalogItem(post.item_id) : null;
+        if (!live) return;
+        setExistingRelease(hasRelease);
+        setBody(post.body ?? '');
+        setImageUrl(post.image_url ?? '');
+        setImageName('');
+        setLockedItem(item);
+        setSelectedReferences(item ? [communityItemReference(item)] : ('community_references' in post ? post.community_references ?? [] : []));
+        setEditReady(true);
+      } catch (reason) {
+        if (live) setContextError(reason instanceof Error ? reason.message : 'Could not load this post.');
+      } finally {
+        if (live) setEditLoading(false);
+      }
+    })();
+    return () => { live = false; };
+  }, [editId, user]);
 
   useEffect(() => {
     function submitFromToolbar() {
@@ -137,7 +169,7 @@ function NewCommunityThreadContent() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!user) return;
+    if (!user || imageUploading || saving || (editId && !editReady)) return;
     if (contextLoading || contextError || (contextItemId && !lockedItem) || (contextVideoId && !lockedVideo)) return;
     if (!hasCommunityIdentity(profile)) {
       setSetupGateOpen(true);
@@ -152,6 +184,15 @@ function NewCommunityThreadContent() {
     setError('');
 
     try {
+      if (editId) {
+        const initialReference = !existingRelease ? selectedReferences.find(reference => reference.kind === 'item') : undefined;
+        const updated = editId.startsWith('local-community-')
+          ? updateLocalCommunityPost(editId, body, imageUrl || null, initialReference)
+          : await updateDiscussion(editId, user.id, body, imageUrl || null, initialReference?.id);
+        if (!updated) throw new Error('Could not update this post.');
+        router.push(`/community/thread/${updated.slug || updated.id}`);
+        return;
+      }
       const created = await createCommunityPost({
         body: lockedVideo ? `@${lockedVideo.title} ${body.trim()}` : body.trim(),
         intent: 'general',
@@ -162,12 +203,12 @@ function NewCommunityThreadContent() {
       router.push(`/community/thread/${created.slug || created.id}`);
     } catch (insertError) {
       setSaving(false);
-      setError(insertError instanceof Error ? insertError.message : 'Could not create this post.');
+      setError(insertError instanceof Error ? insertError.message : editId ? 'Could not update this post.' : 'Could not create this post.');
       return;
     }
   }
 
-  if (loading || !user || contextLoading) {
+  if (loading || !user || contextLoading || editLoading) {
     return <PageShell><div className="ui44-loading-shell" role="status" aria-label="Loading" /></PageShell>;
   }
 
@@ -177,8 +218,8 @@ function NewCommunityThreadContent() {
         <form id="community-new-form" className="community-v11-composer community-new-composer ui44-panel ui44-panel-glass" onSubmit={handleSubmit} aria-labelledby="community-new-title">
           <div className="community-v11-composer-heading">
             <OS44Button className="community-v11-composer-cancel" onClick={() => router.push(returnTo)}>Cancel</OS44Button>
-            <h1 id="community-new-title">New Post</h1>
-            <OS44Button type="submit" className="community-v11-composer-post" disabled={saving || Boolean(contextError) || !body.trim()}>{saving ? 'Posting…' : 'Post'}</OS44Button>
+            <h1 id="community-new-title">{editId ? 'Edit Post' : 'New Post'}</h1>
+            <OS44Button type="submit" className="community-v11-composer-post" disabled={saving || imageUploading || Boolean(contextError) || Boolean(editId && !editReady) || !body.trim()}>{saving ? (editId ? 'Saving…' : 'Posting…') : editId ? 'Save' : 'Post'}</OS44Button>
           </div>
 
           <input id={imageInputId} className="ui44-file-input-hidden" type="file" accept="image/*" onChange={handleImageChange} disabled={imageUploading || saving} />
@@ -225,8 +266,8 @@ function NewCommunityThreadContent() {
           <CommunityMentionSelect
             items={items ?? []}
             value={selectedReferences.find(reference => reference.kind === 'item')?.id ?? ''}
-            disabled={Boolean(lockedItem || lockedVideo)}
-            lockedLabel={lockedItem?.title ?? lockedVideo?.title}
+            disabled={Boolean((editId && (!editReady || existingRelease)) || lockedItem || lockedVideo)}
+            lockedLabel={lockedItem?.title ?? lockedVideo?.title ?? (existingRelease ? 'Release already mentioned' : undefined)}
             onChange={itemId => {
               const item = items?.find(candidate => candidate.id === itemId);
               setSelectedReferences(item ? [communityItemReference(item)] : []);

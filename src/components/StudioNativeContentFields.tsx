@@ -76,7 +76,7 @@ export function StudioBookFields({ userId, previewUrl, onPreviewUrlChange, total
   );
 }
 
-export function StudioAudioUploadField({ userId, value, folder, storage = 'public', audioAssetId, displayName, onChange, onAudioAssetChange, onFileNameChange, onAudioMetadata, onAudioAnalysis, onUploadingChange }: {
+export function StudioAudioUploadField({ userId, value, folder, storage = 'public', audioAssetId, displayName, onChange, onAudioAssetChange, onFileNameChange, onAudioMetadata, onAudioAnalysis, onUploadingChange, compact = false }: {
   userId: string;
   value: string;
   folder: string;
@@ -89,9 +89,18 @@ export function StudioAudioUploadField({ userId, value, folder, storage = 'publi
   onAudioMetadata?: (durationSeconds: number) => void;
   onAudioAnalysis?: (analysis: { durationSeconds: number | null; waveformPeaks: number[]; mimeType: string; fileSizeBytes: number }) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  compact?: boolean;
 }) {
   const [uploadedFileName, setUploadedFileName] = useState('');
   const fileName = uploadedFileName || displayName || value.split('/').pop() || '';
+
+  if (compact) return <UploadField
+    label="Audio" folder={folder} userId={userId} value={value} storage={storage}
+    audioAssetId={audioAssetId} accept={AUDIO_UPLOAD_ACCEPT} buttonLabel="Upload audio"
+    compactAudio displayName={displayName} onChange={onChange}
+    onAudioAssetChange={onAudioAssetChange} onFileNameChange={onFileNameChange}
+    onAudioMetadata={onAudioMetadata} onAudioAnalysis={onAudioAnalysis} onUploadingChange={onUploadingChange}
+  />;
 
   return (
     <div className="studio-audio-upload-field">

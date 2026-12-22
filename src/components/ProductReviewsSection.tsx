@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
 import { creatorHref } from '@/lib/platform';
-import { trackProductAchievementTrigger } from '@/lib/achievementTracking';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/Ui';
 import { SocialTrashIcon } from '@/components/Social';
@@ -82,12 +81,6 @@ export function ProductReviewsSection({
 
     setSaving(false);
     setComposerOpen(false);
-    await trackProductAchievementTrigger({
-      userId: user.id,
-      productId,
-      triggerType: 'review_created',
-      metadata: { source: 'product_review' },
-    });
     await loadReviews();
   }
 

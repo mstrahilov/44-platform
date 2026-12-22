@@ -1,0 +1,97 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px;
+  border: 1px solid var(--44ui-panel-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--os-color-ink) 9%, transparent);
+  color: var(--os-color-ink-secondary);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: 400 16px/21px var(--44ui-font-app);
+}
+
+label.content, button.content { cursor: pointer; }
+
+.leading {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.leading > svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.leading :global(.social-avatar) {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.leading :global(.social-avatar img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filled .copy { color: var(--os-color-ink); font-weight: 600; }
+.copy strong, .copy small, .copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.copy strong { font: inherit; }
+.copy small { color: var(--os-color-ink-secondary); font: 400 14px/19px var(--44ui-font-app); }
+
+.remove {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-color-ink-secondary);
+  cursor: pointer;
+  font: 400 24px/1 var(--44ui-font-app);
+  line-height: 34px;
+}

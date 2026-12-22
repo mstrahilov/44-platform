@@ -51,6 +51,7 @@ export interface Creator {
 export type ProfileLinkTarget = Pick<Profile, 'slug' | 'username'>;
 
 export interface Track {
+  collaborator_ids?: string[] | null;
   id: string;
   item_id: string;
   number: number;

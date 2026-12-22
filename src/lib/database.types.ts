@@ -6269,6 +6269,7 @@ export type Database = {
       }
       item_submission_tracks: {
         Row: {
+          collaborator_ids: string[] | null
           audio_url: string | null
           download_url: string | null
           duration_seconds: number | null
@@ -6278,6 +6279,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          collaborator_ids?: string[] | null
           audio_url?: string | null
           download_url?: string | null
           duration_seconds?: number | null
@@ -6287,6 +6289,7 @@ export type Database = {
           title: string
         }
         Update: {
+          collaborator_ids?: string[] | null
           audio_url?: string | null
           download_url?: string | null
           duration_seconds?: number | null
@@ -8881,6 +8884,7 @@ export type Database = {
       }
       tracks: {
         Row: {
+          collaborator_ids: string[]
           audio_url: string | null
           created_at: string
           download_url: string | null
@@ -8891,6 +8895,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          collaborator_ids?: string[]
           audio_url?: string | null
           created_at?: string
           download_url?: string | null
@@ -8901,6 +8906,7 @@ export type Database = {
           title: string
         }
         Update: {
+          collaborator_ids?: string[]
           audio_url?: string | null
           created_at?: string
           download_url?: string | null
@@ -9837,6 +9843,15 @@ export type Database = {
           discussion_slug: string
           discussion_title: string
           target_item_id?: string
+        }
+        Returns: string
+      }
+      edit_community_post_with_initial_release: {
+        Args: {
+          target_post_id: string
+          target_item_id: string
+          post_body: string
+          post_image_url: string | null
         }
         Returns: string
       }

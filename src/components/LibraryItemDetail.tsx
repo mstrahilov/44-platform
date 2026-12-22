@@ -21,6 +21,8 @@ import type { ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import type { BookContent, SamplePackFile } from '@/lib/domain/nativeContent';
 import { SamplePackExperience } from '@/components/SamplePackExperience';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
+import { CreatorCarousel } from '@/components/CreatorCarousel';
+import { useTrackCollaborators } from '@/lib/useTrackCollaborators';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
 import { hideLibraryItem } from '@/lib/domain/library';
 import type { BeatLicenseGrant } from '@/lib/domain/beats';
@@ -195,6 +197,7 @@ function ProductLibraryDetail({
   onRetry: () => void;
 }) {
   const product = row.products!;
+  const { profiles: collaborators, linksFor } = useTrackCollaborators(tracks);
   const baseAction = getProductLibraryPrimaryAction(product);
   const includedFile = assets.find(asset => asset.file_url && !['bonus_content', 'bonus_achievement'].includes(asset.asset_type ?? ''));
   const action = includedFile?.file_url ? {
@@ -458,6 +461,7 @@ function ProductLibraryDetail({
             title: track.title,
             artist: creatorDisplayName,
             artistHref: creatorHref(product.creators ?? product.creator),
+            collaborators: linksFor(track, creatorHref(product.creators ?? product.creator)),
             playable: Boolean(track.audio_url),
             active: selectedTrackId === track.id || active,
             playing: active && isPlaying,
@@ -480,6 +484,10 @@ function ProductLibraryDetail({
         })} />
       </div>}
 
+      {isMusic && collaborators.length > 0 && <section className="view-section">
+        <h2 className="view-section-title">Collaborators</h2>
+        <CreatorCarousel creators={collaborators} releaseId={product.id} />
+      </section>}
       {isMusic && <LibraryVideosSection videos={videos} title="Visuals" />}
       {isMusic && achievements.length > 0 && <LibraryAchievementsSection achievements={achievements} unlockedAchievementIds={localUnlockedAchievementIds} />}
 

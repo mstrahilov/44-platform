@@ -2,6 +2,7 @@ import type { Database } from '@/lib/database.types';
 import { newestPublishedMusicPerCreator, type Product } from '@/lib/products';
 import type { CommunityCatalogItem } from '@/lib/communityV11';
 import { supabase } from '@/lib/supabase';
+import { isMissingColumnError } from '@/lib/schemaCompat';
 import { beatReviewSurfacesEnabled, loadBeatCatalogSummaries } from '@/lib/domain/beats';
 import { hydratePaidSalesStatus } from '@/lib/domain/paidSalesStatus';
 import { localMaskPreviewEnabled, localMaskProduct } from '@/lib/localMaskPreview';
@@ -9,7 +10,7 @@ import { localMaskPreviewEnabled, localMaskProduct } from '@/lib/localMaskPrevie
 export type PlayableTrack = Pick<
   Database['public']['Tables']['tracks']['Row'],
   'id' | 'title' | 'number' | 'duration_seconds' | 'audio_url'
->;
+> & { collaborator_ids?: string[] | null };
 
 export type DiscoveryCreator = Pick<
   Database['public']['Tables']['profiles']['Row'],
@@ -192,9 +193,15 @@ async function fetchStoreDiscoveryCatalog(limit: number, reviewOwnerId: string |
 export async function listPlayableItemTracks(itemId: string) {
   const result = await supabase
     .from('tracks')
-    .select('id,title,number,duration_seconds,audio_url')
+    .select('id,title,number,duration_seconds,audio_url,collaborator_ids')
     .eq('item_id', itemId)
     .order('number');
+
+  if (isMissingColumnError(result.error)) {
+    const legacy = await supabase.from('tracks').select('id,title,number,duration_seconds,audio_url').eq('item_id', itemId).order('number');
+    if (legacy.error) throw legacy.error;
+    return (legacy.data ?? []) as PlayableTrack[];
+  }
 
   if (result.error) throw result.error;
   return (result.data ?? []) as PlayableTrack[];

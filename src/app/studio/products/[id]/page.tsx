@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { PageShell, HubHero, SectionHeader } from '@/components/Ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { StudioCreateCancel } from '@/components/StudioCreateCancel';
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { UploadField } from '@/components/UploadField';
 import { TagMultiSelect } from '@/components/TagMultiSelect';
@@ -39,11 +40,13 @@ import {
   updateStudioItem,
 } from '@/lib/domain/studioPublishing';
 import { audioPipelineEnabled } from '@/lib/audioUploads';
+import { studioAudioDisplayName } from '@/lib/audioFileName';
 import type { Database } from '@/lib/database.types';
 import { ExternalLinksEditor } from '@/components/ExternalLinksEditor';
 import { activeExternalLinkDrafts, listExternalLinkPlatforms, materializeExternalLinkDrafts, replaceOwnedItemExternalLinks, validateExternalLinkDrafts, type ExternalLinkDraft, type ExternalLinkPlatform } from '@/lib/domain/externalLinks';
 import { replaceStudioSampleFiles, saveStudioBookContent } from '@/lib/domain/nativeContent';
 import { StudioAudioUploadField, StudioSamplePreviewFields, validateStudioBookMetadata, type DraftSamplePreview } from '@/components/StudioNativeContentFields';
+import { StudioTrackCollaborators } from '@/components/StudioTrackCollaborators';
 import { clearStudioFormRecovery, readStudioFormRecovery, writeStudioFormRecovery } from '@/lib/studioFormRecovery';
 import { loadCreatorPaidSalesState, type CreatorPaidSalesState } from '@/lib/domain/creatorCommerce';
 import { normalizeOptionalReleaseDate, releaseYear } from '@/lib/releaseDates';
@@ -61,6 +64,7 @@ import { getInteractiveBuild, type InteractiveBuild } from '@/lib/domain/interac
 import { removePrivateItemFile } from '@/lib/uploads';
 
 type DraftTrack = {
+  collaboratorIds?: string[];
   id?: string;
   title: string;
   durationSeconds: string;
@@ -160,6 +164,7 @@ export default function EditProductPage() {
   const [releaseDate, setReleaseDate] = useState('');
   const [trackCount, setTrackCount] = useState('1');
   const [tracks, setTracks] = useState<DraftTrack[]>([createDraftTrack()]);
+  const [savedTracks, setSavedTracks] = useState<DraftTrack[]>([]);
   const [featureState, setFeatureState] = useState(() => createReleaseFeatureState('music'));
   const [attachedVideos, setAttachedVideos] = useState<CreatorVideoPage[]>([]);
   const [externalLinks, setExternalLinks] = useState<ExternalLinkDraft[]>([]);
@@ -315,14 +320,16 @@ export default function EditProductPage() {
       const audioAssetByTrack = new Map(editor.audioAssets.map(asset => [asset.track_id, asset]));
       const resolvedTracks = trackRows.map(track => ({
         id: track.id,
+        collaboratorIds: (track as typeof track & { collaborator_ids?: string[] }).collaborator_ids ?? [],
         title: track.title ?? '',
         durationSeconds: track.duration_seconds ? String(track.duration_seconds) : '',
         audioUrl: track.audio_url ?? '',
         initialAudioUrl: track.audio_url ?? '',
         audioAssetId: audioAssetByTrack.get(track.id)?.id ?? '',
-        audioFileName: audioAssetByTrack.get(track.id)?.original_filename ?? '',
+        audioFileName: studioAudioDisplayName(audioAssetByTrack.get(track.id)?.original_filename, track.audio_url ?? ''),
       }));
       const nextTracks = resolvedTracks.length ? resolvedTracks : [createDraftTrack()];
+      setSavedTracks(resolvedTracks);
       setTracks(nextTracks);
       setTrackCount(String(Math.min(30, nextTracks.length)));
       const recovered = readStudioFormRecovery<EditItemRecovery>(recoveryKey);
@@ -400,7 +407,7 @@ export default function EditProductPage() {
     if (section.id === 'assets') router.replace(`/studio/assets/${id}`);
   }, [id, router, section.id]);
 
-  useTopbarBack({ href: section.href, label: section.label });
+  useTopbarBack(isMusicProduct ? undefined : { href: section.href, label: section.label });
   const editUsesStudioForm = isMusicProduct || isBookProduct || isGameProduct;
   const mobileSaveAction = useMemo(() => editUsesStudioForm ? (
     <button type="submit" form="studio-edit-product-form" className="ui44-symbol-button studio-music-publish-action" aria-label="Save changes" title="Save changes" disabled={!userId || saving || activeUploadCount > 0}>
@@ -424,6 +431,16 @@ export default function EditProductPage() {
 
   function updateTrack(index: number, patch: Partial<DraftTrack>) {
     setTracks(current => current.map((track, trackIndex) => (trackIndex === index ? { ...track, ...patch } : track)));
+  }
+
+  function restoreTrackAudio(index: number, saved: DraftTrack) {
+    updateTrack(index, {
+      audioUrl: saved.audioUrl,
+      audioAssetId: saved.audioAssetId,
+      audioFileName: saved.audioFileName,
+      durationSeconds: saved.durationSeconds,
+      initialAudioUrl: saved.initialAudioUrl,
+    });
   }
 
   function handleUploadActivity(uploading: boolean) {
@@ -625,6 +642,7 @@ export default function EditProductPage() {
       const trackRows = visibleTracks.map((track, index) => ({
           id: track.id,
           item_id: id,
+          collaborator_ids: track.collaboratorIds ?? [],
           number: index + 1,
           title: track.title.trim(),
           duration_seconds: track.durationSeconds ? Number(track.durationSeconds) : null,
@@ -790,6 +808,7 @@ export default function EditProductPage() {
 
   return (
     <PageShell>
+      {isMusicProduct ? <StudioCreateCancel dirty recoveryKey={recoveryKey} href={section.href} /> : null}
       <div className="dashboard-editor">
         <HubHero
           title={section.editTitle}
@@ -1048,18 +1067,24 @@ export default function EditProductPage() {
                           </label>
 
                           <StudioAudioUploadField
+                            compact
                             folder="tracks/audio"
                             userId={user.id}
                             value={track.audioUrl}
                             displayName={track.audioFileName}
                             storage={audioPipelineEnabled() ? 'audio-track' : 'public'}
                             audioAssetId={track.audioAssetId}
-                            onChange={nextValue => updateTrack(index, { audioUrl: nextValue })}
+                            onChange={nextValue => updateTrack(index, { audioUrl: nextValue, ...(!nextValue ? { durationSeconds: '' } : {}) })}
                             onAudioAssetChange={audioAssetId => updateTrack(index, { audioAssetId })}
                             onFileNameChange={audioFileName => updateTrack(index, { audioFileName })}
                             onUploadingChange={handleUploadActivity}
                             onAudioMetadata={durationSeconds => updateTrack(index, { durationSeconds: String(durationSeconds) })}
                           />
+                          {!track.audioUrl && track.id ? (() => {
+                            const saved = savedTracks.find(entry => entry.id === track.id && entry.audioUrl);
+                            return saved ? <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => restoreTrackAudio(index, saved)}>Restore saved audio</button> : null;
+                          })() : null}
+                          <StudioTrackCollaborators ids={track.collaboratorIds ?? []} ownerId={user.id} onChange={collaboratorIds => updateTrack(index, { collaboratorIds })} />
                         </div>
                       </div>
                     ))}

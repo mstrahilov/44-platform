@@ -25,6 +25,7 @@ import { ExternalLinksEditor } from '@/components/ExternalLinksEditor';
 import { activeExternalLinkDrafts, listExternalLinkPlatforms, materializeExternalLinkDrafts, replaceOwnedItemExternalLinks, validateExternalLinkDrafts, type ExternalLinkDraft, type ExternalLinkPlatform } from '@/lib/domain/externalLinks';
 import { saveStudioBookContent, replaceStudioSampleFiles } from '@/lib/domain/nativeContent';
 import { StudioAudioUploadField, StudioSamplePreviewFields, type DraftSamplePreview } from '@/components/StudioNativeContentFields';
+import { StudioTrackCollaborators } from '@/components/StudioTrackCollaborators';
 import { Ui44CheckboxInput, Ui44SelectInput, Ui44TextInput, Ui44Textarea } from '@/components/ui44/Inputs';
 import { clearStudioFormRecovery, readStudioFormRecovery, writeStudioFormRecovery } from '@/lib/studioFormRecovery';
 import { loadCreatorPaidSalesState, type CreatorPaidSalesState } from '@/lib/domain/creatorCommerce';
@@ -49,6 +50,7 @@ function buildSlug(title: string) {
 }
 
 type DraftTrack = {
+  collaboratorIds?: string[];
   title: string;
   durationSeconds: string;
   audioUrl: string;
@@ -503,6 +505,7 @@ function NewProductContent() {
     if (isMusicProduct) {
       const trackRows = visibleTracks.map((track, index) => ({
         item_id: insertedProductId,
+        collaborator_ids: track.collaboratorIds ?? [],
         number: index + 1,
         title: track.title.trim(),
         duration_seconds: track.durationSeconds ? Number(track.durationSeconds) : null,
@@ -977,18 +980,20 @@ function NewProductContent() {
                           </label>
 
                           <StudioAudioUploadField
+                            compact
                             folder="tracks/audio"
                             userId={user.id}
                             value={track.audioUrl}
                             displayName={track.audioFileName}
                             storage={audioPipelineEnabled() ? 'audio-track' : 'public'}
                             audioAssetId={track.audioAssetId}
-                            onChange={nextValue => updateTrack(index, { audioUrl: nextValue })}
+                            onChange={nextValue => updateTrack(index, { audioUrl: nextValue, ...(!nextValue ? { durationSeconds: '' } : {}) })}
                             onAudioAssetChange={audioAssetId => updateTrack(index, { audioAssetId })}
                             onFileNameChange={audioFileName => updateTrack(index, { audioFileName })}
                             onAudioMetadata={durationSeconds => updateTrack(index, { durationSeconds: String(durationSeconds) })}
                             onUploadingChange={handleUploadActivity}
                           />
+                          <StudioTrackCollaborators ids={track.collaboratorIds ?? []} ownerId={user.id} onChange={collaboratorIds => updateTrack(index, { collaboratorIds })} />
                         </div>
                       </div>
                     ))}

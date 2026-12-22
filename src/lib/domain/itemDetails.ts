@@ -4,6 +4,7 @@ import { getProductExperience } from '@/lib/experience';
 import { comparePublicCatalogProducts, type Product } from '@/lib/products';
 import type { ProductAchievement, Track, UserAchievement } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
+import { isMissingColumnError } from '@/lib/schemaCompat';
 import { COMMERCE_PAUSED, FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
 import { getPublicNativeContent } from '@/lib/domain/nativeContent';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
@@ -83,9 +84,15 @@ export async function getLibraryItemBundle(userId: string, libraryEntryId: strin
   const [trackResult, achievementBundle, assetResult, downloadEntitlementResult, videos, nativeContent, beatLicenses] = await Promise.all([
     supabase
       .from('tracks')
-      .select('id,item_id,number,title,duration_seconds,audio_url,download_url')
+      .select('id,item_id,number,title,duration_seconds,audio_url,download_url,collaborator_ids')
       .eq('item_id', row.item_id)
-      .order('number').then(result => {
+      .order('number').then(async result => {
+        if (isMissingColumnError(result.error)) {
+          const legacy = await supabase.from('tracks').select('id,item_id,number,title,duration_seconds,audio_url,download_url').eq('item_id', row.item_id).order('number');
+          if (legacy.error) throw legacy.error;
+          onTracks?.((legacy.data ?? []) as Track[]);
+          return legacy;
+        }
         if (result.error) throw result.error;
         onTracks?.((result.data ?? []) as Track[]);
         return result;

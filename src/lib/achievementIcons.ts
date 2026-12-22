@@ -4,7 +4,6 @@ export const ACHIEVEMENT_ICON_PATHS: Record<string, string> = {
   nightbird: '/achivements/Nightbird.png',
   heavy_rotation: '/achivements/Heavy%20Rotation.png',
   joined_the_orbit: '/achivements/Joined%20the%20Orbit.png',
-  left_your_mark: '/achivements/Left%20Your%20Mark.png',
   signal_boost: '/achivements/Signal%20Boost.png',
   overachiever: '/achivements/Overachiever.png',
 };

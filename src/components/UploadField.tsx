@@ -4,6 +4,8 @@ import { useId, useState, type ChangeEvent } from 'react';
 import { getUploadErrorMessage, uploadPrivateItemFile, uploadPublicFile } from '@/lib/uploads';
 import { uploadProcessedAudio } from '@/lib/audioUploads';
 import { Ui44FileInput } from '@/components/ui44/Inputs';
+import { studioAudioDisplayName } from '@/lib/audioFileName';
+import { StudioTrackField } from '@/components/StudioTrackField';
 
 export const AUDIO_UPLOAD_ACCEPT = 'audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/flac,audio/aiff,audio/x-aiff,audio/alac,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff';
 
@@ -29,6 +31,9 @@ type UploadFieldProps = {
   onUploadingChange?: (uploading: boolean) => void;
   artworkSurface?: boolean;
   artworkAspectRatio?: 'square' | 'book';
+  compactAudio?: boolean;
+  displayName?: string;
+  onRemove?: () => void;
 };
 
 export function UploadField({
@@ -52,6 +57,9 @@ export function UploadField({
   onUploadingChange,
   artworkSurface = false,
   artworkAspectRatio = 'square',
+  compactAudio = false,
+  displayName,
+  onRemove,
 }: UploadFieldProps) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
@@ -103,6 +111,26 @@ export function UploadField({
       onUploadingChange?.(false);
       event.target.value = '';
     }
+  }
+
+  if (compactAudio) {
+    return (
+      <div className="studio-track-controls">
+        <StudioTrackField
+          leading={<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 8l10-2" /><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2" /><ellipse cx="16.5" cy="16.5" rx="2.5" ry="2" /></svg>}
+          filled={Boolean(value) && !uploading}
+          htmlFor={!value && !uploading ? inputId : undefined}
+          removeLabel="Remove audio"
+          onRemove={value && !uploading ? () => {
+            onChange(''); onAudioAssetChange?.(''); onFileNameChange?.(''); onRemove?.(); setMessage('');
+          } : undefined}
+        >
+          <span role={uploading ? 'status' : undefined}>{uploading ? 'Uploading audio…' : value ? displayName || studioAudioDisplayName(undefined, value) || 'Uploaded audio' : buttonLabel}</span>
+        </StudioTrackField>
+        <Ui44FileInput id={inputId} accept={accept} onChange={handleFileChange} disabled={uploading} className="ui44-file-input-hidden" />
+        {messageTone === 'error' && message ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{message}</div> : null}
+      </div>
+    );
   }
 
   if (artworkSurface) {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useContextMenu, type ContextMenuEntry } from '@/components/ContextMenu';
+import { ContextualPopover } from '@/components/ContextualPopover';
 import { authorDisplayName, authorHandle, authorHref, compactDate, initials, type SocialAuthor, type SocialLiker, type SocialPost, type SocialReply } from '@/lib/social';
 import { communityThreadHref } from '@/lib/platform';
 import { pinDockItem } from '@/lib/dockPreferences';
@@ -256,13 +257,22 @@ export function SocialMoreButton({
   entries: ContextMenuEntry[];
 }) {
   const { openContextMenu } = useContextMenu();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   return (
+    <>
     <button
       type="button"
       className="social-more-button"
       aria-label={label}
       aria-haspopup="menu"
       onClick={event => {
+        if (window.matchMedia('(max-width: 768px)').matches) {
+          event.preventDefault();
+          event.stopPropagation();
+          const button = event.currentTarget;
+          setAnchor(current => current ? null : button);
+          return;
+        }
         const rect = event.currentTarget.getBoundingClientRect();
         openContextMenu({
           preventDefault: () => event.preventDefault(),
@@ -278,6 +288,8 @@ export function SocialMoreButton({
         <circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none" />
       </svg>
     </button>
+    {anchor ? <ContextualPopover label={label} actions={entries} anchor={anchor} onClose={() => setAnchor(null)} /> : null}
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
+import { CreatorCarousel } from '@/components/CreatorCarousel';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageShell, ProductCard, ProductGrid, HubHero, HubSection, EmptyMessage, RouteLoading } from '@/components/Ui';
@@ -580,13 +580,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
                     </HubSection>
                   )}
                   {newCreators.length > 0 && <HubSection title="New Creators">
-                    <div className="discover-creator-shelf">
-                      {newCreators.map(creator => <DiscoveryCreatorCard
-                        key={creator.id}
-                        creator={creator}
-                        preferredTab={preferredCreatorContentTab(creator.id, products)}
-                      />)}
-                    </div>
+                    <CreatorCarousel creators={newCreators} preferredTabForCreator={id => preferredCreatorContentTab(id, products)} />
                   </HubSection>}
                   {homeVideoPreviews.length > 0 && <HomeVideoShelf videos={homeVideoPreviews} onBrowse={() => router.push('/videos')} />}
                   {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
@@ -645,20 +639,6 @@ function preferredCreatorContentTab(creatorId: string, products: Product[]) {
   if (creatorProducts.some(product => getProductExperience(product) === 'interactive')) return 'games';
   if (creatorProducts.some(product => getProductExperience(product) === 'physical')) return 'merch';
   return null;
-}
-
-function DiscoveryCreatorCard({ creator, preferredTab }: { creator: DiscoveryCreator; preferredTab: string | null }) {
-  const name = creator.display_name || creator.username || 'Creator';
-  const profilePath = `/profile/${creator.username || creator.slug || creator.id}`;
-  const profileHref = preferredTab ? `${profilePath}?tab=${preferredTab}` : profilePath;
-  return <Link href={profileHref} className="discover-creator-card" aria-label={`View ${name}'s profile`}>
-    <span className="discover-creator-main">
-      <span className="discover-creator-avatar">
-        <Image src={creator.avatar_url || ''} alt="" width={132} height={132} unoptimized />
-      </span>
-      <strong>{name}</strong>
-    </span>
-  </Link>;
 }
 
 function HomeVideoShelf({ videos, onBrowse }: { videos: HomeVideoPreview[]; onBrowse: () => void }) {

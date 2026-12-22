@@ -7,6 +7,26 @@ for completed significant work.
 
 ## Current focus
 
+- [ ] **Track collaborator credits:** Web Studio now supports per-track creator
+  selection using the release-mention picker and compact audio controls. The
+  Studio-only fields use aligned 52px controls, locally reviewed in the open
+  Edit Music page on 2026-12-21. Typecheck and production build passed. The
+  migration validates credits and preserves them through review snapshots.
+  Local rollback fixture tests passed. Public Store and Library track credits,
+  profile navigation, and the shared creator carousel are implemented locally.
+  Store display and link navigation were checked in the browser. Mobile shows
+  two Home cards and three collaborator cards per view. Release 0001 has a
+  display-order override. Legacy portrait framing now matches Community.
+  Production release verification remains open. The owner reported successful production
+  migration execution. A read-only query confirmed track 4 retained its audio;
+  the open local draft was restored and the name-only rows were verified.
+
+- [x] **Implement review achievement retirement:** Web templates and server migration
+  remove Left Your Mark, its unlocks and notifications, and recompute Trophy
+  eligibility. Local fixture tests passed with rollback, including unlock removal
+  and Trophy award. The owner reported successful production SQL execution.
+  Independent production verification and web deployment identity remain unconfirmed.
+
 There are exactly two active milestones, in order:
 
 1. [44OS 1.1 Mobile](#44os-11-mobile) — finish mobile web and native iOS together.
@@ -188,6 +208,34 @@ workspace.
   CSS regeneration, strict typecheck, focused lint on the new primitives,
   whitespace checks, and localhost browser verification covered Videos and
   Community. Contextual action-menu migrations remain a later pass.
+- [ ] **Phase 2 review — Community post editing in composer — 2026-12-21:**
+  Source-confirmed on web. Local browser verification opened Edit Post and its
+  release picker on an unreferenced post. Owner review and save verification
+  after applying the two forward migrations remain pending. Replies are unchanged.
+  Mobile composer gaps are 8px. Local browser verification confirmed the My
+  Posts option and filtered feed; owner review remains pending.
+  The mobile thread now uses a 16px opening gap and connected panels. Local
+  browser inspection confirmed the corners, divider and toolbar controls.
+  The text-only reply composer now appears inline after its target. Local
+  mobile browser inspection confirmed root placement and styling. Submission
+  and nested reply review remain pending.
+  The composer now uses a plain 16px-inset row with cancel/save circles and a
+  divider before the next reply. Local browser verification confirmed the row.
+  The latest row shows the author, an auto-growing one-line field and a Reply
+  button. Owner review and submission verification remain pending.
+  Mobile nested composers now include the avatar connector.
+  Connector endpoints, nested spacing and transparent button padding were
+  refined in source. Owner review remains pending.
+  The connector now uses the row-divider color and Reply has a border and
+  white text.
+  Reply now uses the mention card’s material, border and compact radius.
+  The connector now uses the post divider’s width and tint.
+  Its width is now 2px, retaining the post divider’s tint.
+- [x] **Phase 2 implementation — share mobile contextual menus — 2026-12-21:**
+  `ContextualPopover` now renders mobile toolbar, track, and Community post
+  actions. Local mobile Community verification confirmed the menu and its
+  Share, Edit Post, and Delete Post actions. Owner review of other surfaces
+  remains open.
 - [ ] **Phase 2 implementation — prepare artist-balanced Radio rotation — 2026-12-21:**
   added `supabase/migrations/20261221010000_radio_round_robin_rotation.sql`.
   It enrolls eligible published Music tracks, preserves Admin-disabled entries,

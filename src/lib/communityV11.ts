@@ -171,7 +171,7 @@ export function removeLocalCommunityPost(postId: string) {
   writeLocalArray(LOCAL_REPLIES_KEY, listLocalCommunityReplies().filter(reply => reply.post_id !== postId));
 }
 
-export function updateLocalCommunityPost(postId: string, body: string) {
+export function updateLocalCommunityPost(postId: string, body: string, imageUrl?: string | null, initialReference?: CommunityReference) {
   const updatedAt = new Date().toISOString();
   let updated: CommunityV11Post | null = null;
   writeLocalArray(
@@ -182,6 +182,9 @@ export function updateLocalCommunityPost(postId: string, body: string) {
         ...post,
         title: body.trim().replace(/\s+/g, ' ').slice(0, 72) || post.title,
         body: body.trim(),
+        ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
+        ...(initialReference && !post.item_id && !post.community_references?.some(reference => reference.kind === 'item')
+          ? { community_references: [...(post.community_references ?? []), initialReference] } : {}),
         updated_at: updatedAt,
       };
       return updated;

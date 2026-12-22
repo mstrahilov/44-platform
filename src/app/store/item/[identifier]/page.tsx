@@ -31,6 +31,8 @@ import {
 import { getPublicNativeContent, type SamplePackFile } from '@/lib/domain/nativeContent';
 import { SamplePackExperience } from '@/components/SamplePackExperience';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
+import { CreatorCarousel } from '@/components/CreatorCarousel';
+import { useTrackCollaborators } from '@/lib/useTrackCollaborators';
 import { beatReviewSurfacesEnabled, loadBeatCatalogSummaries } from '@/lib/domain/beats';
 import { listActiveMerchVariants, type MerchVariant } from '@/lib/domain/merchVariants';
 import { listPublicMerchImages, type MerchProductImage } from '@/lib/domain/merchImages';
@@ -41,6 +43,7 @@ import { OS44Button } from '@/components/OS44Button';
 import { ReleaseArtworkAtmosphere } from '@/components/ReleaseArtworkAtmosphere';
 
 type ProductTrack = {
+  collaborator_ids?: string[] | null;
   id: string;
   title: string;
   number?: number | null;
@@ -79,6 +82,7 @@ function ProductStoreDetail({
   const { openContextMenu } = useContextMenu();
   const [product, setProduct] = useState<Product | null>(null);
   const [tracks, setTracks] = useState<ProductTrack[]>([]);
+  const { profiles: collaborators, linksFor } = useTrackCollaborators(tracks);
   const [toast, setToast] = useState<AchievementToastData | null>(null);
   const [owned, setOwned] = useState(false);
   const [ownedLibraryItemId, setOwnedLibraryItemId] = useState<string | null>(null);
@@ -325,7 +329,7 @@ function ProductStoreDetail({
       return;
     }
     if (product?.id) setPlaylistReleaseId(product.id);
-  }, [product?.id, router, user]);
+  }, [product, router, user]);
   const isMusicRelease = Boolean(product && getProductExperience(product) === 'music');
   const playableTracks: MusicQueueTrack[] = useMemo(() => product ? tracks.filter(track => track.audio_url).map(track => ({
     id: track.id,
@@ -528,6 +532,7 @@ function ProductStoreDetail({
                 title: track.title,
                 artist: product?.creators?.display_name || product?.creator || '44 Creator',
                 artistHref: creatorHref(product?.creators ?? product?.creator),
+                collaborators: linksFor(track, creatorHref(product?.creators ?? product?.creator)),
                 playable: Boolean(track.audio_url),
                 active: selectedTrackId === track.id || active,
                 playing: active && isPlaying,
@@ -559,6 +564,11 @@ function ProductStoreDetail({
           />
         ) : null}
       </div> : null}
+
+      {isReleasePage && collaborators.length > 0 ? <section className="view-section">
+        <h2 className="view-section-title">Collaborators</h2>
+        <CreatorCarousel creators={collaborators} releaseId={product.id} />
+      </section> : null}
 
       {isReleasePage ? <LibraryVideosSection videos={videos} title="Visuals" /> : null}
 

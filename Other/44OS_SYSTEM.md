@@ -49,6 +49,31 @@ changes, update this document and Milestones in the same paired work.
 
 ## Product model
 
+Music tracks can carry ordered collaborator credits referencing published creator
+profiles. Creator and admin roles both qualify through their publishing access.
+Credits are attribution only and grant no editing, ownership, or revenue rights.
+Studio preserves existing audio when editing credits. Public Store and Library
+track lists display linked collaborator names after the primary artist. The
+Collaborators carousel deduplicates profiles and follows first appearance in
+track order unless a release has a display-order override. It shares the Home
+creator carousel, with two Home cards and three collaborator cards visible on
+mobile. Display ordering leaves track credits unchanged. Community and creator carousels show profile
+photos with the same top-centered square framing for legacy portrait uploads.
+
+Studio audio and collaborator fields share a compact 52px control with an 8px
+inset around the avatar and trailing remove control. Their leading icon rail
+aligns filenames and collaborator names. Filled labels use primary text and
+empty prompts use secondary text. Collaborator fields display the name only.
+Music editing offers an explicit cancel action that discards the local draft.
+Other Studio inputs retain their own sizing.
+Collaborator avatars are circular and follow the mention-row layout.
+Studio displays the original audio filename when available and removes legacy
+upload timestamp prefixes for display.
+
+Music achievements exclude review-based triggers. Studio and server sync accept
+only supported achievement codes. Trophy requires all remaining enabled
+achievements, and retired achievements do not contribute to progress counts.
+
 44OS is a creative operating system for discovering, collecting, publishing,
 listening to, reading, and discussing independent work. The parent company is
 **forty four**; the software product is **44OS**.
@@ -208,9 +233,10 @@ portal/toggle primitive for multi-field catalog filters. `PaperMenu` owns the
 opaque paper surface and menu-item material. `OptionPopover` is the shared
 single-choice menu used by Community, Notifications, and the Admin role/artist
 filters; it uses a checkmark for the selected option and derives its width from
-the longest visible row plus the standard panel inset. `ActionPopover` is the
-shared text-action menu for contextual commands and is the migration target for
-release, track, and overflow menus. All four families use the same paper
+the longest visible row plus the standard panel inset. `ContextualPopover` is
+the shared command menu for mobile toolbar, track, and community post actions.
+It uses `PaperMenu` and supports anchored viewport-clamped placement or inline
+toolbar placement. All four families use the same paper
 material, row typography, 16px panel inset, and 48px mobile row hit area; a
 surface may add a route-specific action or loading row without forking the
 surface primitive.
@@ -310,6 +336,28 @@ Admin catalog surfaces follow the same artwork family: Featured Release
 previews and history thumbnails, Admin release detail, and Social Media capture
 artwork use 11px; Admin release rows use the shared 16px row inset. Admin user
 avatars remain circular and are not reclassified as artwork media.
+
+Web post editing reuses the New Post composer with an Edit Post toolbar.
+Authors can change text and the image, and can add a release when the post has
+none. An existing release remains fixed. Replies retain their separate editor.
+The initial-release RPC checks authorship and rejects posts with an existing
+primary or additional release. Image edits remain subject to content RLS.
+The mobile New Post and Edit Post forms use 8px between their editor and
+attachment/mention controls. Community’s My Posts filter sits below All Posts
+and loads the signed-in author’s published, visible posts across pages.
+The mobile post thread opens 16px below the toolbar. Its root post and reply
+panel share a straight divider and square adjoining corners. Sharing remains
+available in the post’s contextual menu.
+Web replies open an inline text-only composer immediately after the target
+post or reply. It uses the thread row’s 16px inset and displays the current
+author’s avatar and name. The text field starts at one line and grows with
+its content. A Reply button submits it, and the target’s speech bubble toggles
+the composer and keeps its icon and count in the accent color while open.
+On mobile, a 2px connector joins the outside edges of the target reply and
+composer avatars using the post-divider color. Nested replies have compact
+spacing. The Reply button uses the mention card’s glass material, panel border
+and compact radius, with 8px vertical and 16px horizontal padding. A divider separates
+the composer from the next reply where applicable.
 
 The web app is Next.js App Router with React, strict TypeScript, and Supabase.
 Vercel hosts the application at `https://app.44os.com`; `https://44os.com` is

@@ -4,6 +4,104 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-21 — Display public track collaborators
+
+- Renamed the section Collaborators. Mobile Home shows two cards and release
+  collaborators show three. Release 0001 prioritizes 4LAYM3, TELLALI and Talia
+  in the carousel while retaining other credits in track order.
+- Added linked, comma-separated collaborator names to Store and Library track
+  lists and a shared creator carousel ordered by first track appearance.
+- Mobile Home and Featured Collaborators carousels show three cards per view.
+  Unified Community and carousel photo framing for legacy portrait uploads.
+- Locally verified Store credits and profile links in the browser. Inspected
+  Community and Home image geometry. Production deployment remains unverified.
+
+## 2026-12-21 — Refine Studio music editing
+
+- Removed usernames from selected collaborator fields and aligned remove icons.
+- Replaced the Edit Music back control with a discard action and added restoration
+  of previously saved track audio to the draft. The owner’s open editor was
+  restored for track 4. A read-only query confirmed its stored audio remained
+  present. No production audio was changed.
+- The owner reported successful execution of the collaborator migration in
+  Supabase. Independent production migration verification remains open.
+
+## 2026-12-21 — Align Studio fields and collaborator artwork
+
+- Kept standard Studio inputs at their existing heights. Added a Studio-only
+  52px audio/collaborator field with 8px insets, aligned text rails, and primary
+  text for filled values. Collaborator avatars use the circular mention layout.
+- Replaced the waveform icon with a music note icon and removed legacy
+  timestamp prefixes from displayed audio filenames. Legacy sanitized names
+  retain their available spelling.
+
+## 2026-12-21 — Studio track collaborator credits
+
+- Added compact audio upload controls and a shared release-mention picker for
+  per-track creator credits, including eligible creator admins.
+- Set 8px between track fields and 16px below the collaborator field.
+- Added a migration for ordered credits, validation and review snapshots.
+  Local rollback fixture tests passed. Production migration and deployment
+  remain pending. Public track-list credits are planned separately.
+
+## 2026-12-21 — Retire the review achievement
+
+- Removed Left Your Mark from web Studio and the supported achievement catalog.
+- Added a migration to remove its definitions, unlocks, notifications and
+  submission snapshots, prevent recreation, and award newly eligible Trophies.
+- Local Supabase fixture tests passed with rollback. The owner reported successful
+  execution in the production SQL Editor. Production data was not independently
+  queried. Native Studio already excludes the review achievement.
+
+## 2026-12-21 — Place reply composer in the thread
+
+- Replaced the fixed bottom reply bar with a rounded inline text composer
+  beneath its target, with a circular save control and cancel action.
+- Local mobile browser inspection confirmed root placement and 22px corners.
+  No reply was submitted during verification.
+- Refined the composer into a borderless row with a 16px inset, opposing
+  circular controls and a divider before the next reply. Local browser checks
+  confirmed the inset, divider and controls.
+- Updated the row to show the author’s avatar and name, an expanding single-line
+  text field and a compact Reply button. The speech bubble toggles the composer
+  and drafts are retained while switching targets.
+- Connected the target reply avatar to the composer avatar on mobile.
+- Kept the open reply control and count accented during hover.
+- Matched mobile connector width to avatar borders without overlap, tightened
+  nested reply spacing and made the Reply button transparent with 8px vertical
+  and 16px horizontal padding.
+- Matched connector color to the row-divider token and added a border and
+  white text to the Reply button.
+- Matched the Reply button’s material, border and radius to the mention card.
+- Matched the mobile avatar connector to the post divider’s 1px panel-border tint.
+- Increased the mobile avatar connector width to 2px at the owner’s request.
+
+## 2026-12-21 — Edit Community posts in the composer
+
+- Reused the New Post composer for editing text and images, with an Edit Post
+  toolbar and save/cancel controls. Existing release mentions stay fixed, and
+  unreferenced posts can add one release when saved.
+- Added forward migrations for image updates and author-checked initial release
+  assignment. Local browser verification confirmed the edit form and release
+  picker. Production migration and save verification remain pending.
+- Reduced mobile composer control gaps to 8px and added My Posts below All
+  Posts, with author-scoped paginated loading. The local menu and filtered feed
+  were checked in the browser.
+- Matched the mobile thread opening inset to Community, squared the adjoining
+  panel corners, removed the stray divider checkmark and toolbar Share action.
+  Local browser inspection confirmed the 16px gap and 22px outer corners.
+
+## 2026-12-21 — Share mobile contextual popovers
+
+- Replaced the unused `ActionPopover` with `ContextualPopover`, used by mobile
+  toolbar actions, track menus, and community post menus. Store, Library,
+  Radio, and profile toolbar actions share the same mobile surface.
+- Menus size to their contents and use the shared paper material, 8px panel
+  and row insets, and 48px targets. Anchored menus clamp to the viewport.
+- Regenerated the stylesheet and verified the Community menu on localhost.
+  Desktop toolbar menus and right-click menus retain their existing behavior.
+  No production deployment was performed.
+
 ## 2026-12-21 — Size mobile filter panels to selected labels
 
 - Catalog and Library filter panels now size to the longest displayed selection,
