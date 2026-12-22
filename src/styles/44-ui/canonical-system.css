@@ -2014,6 +2014,7 @@ body.theme-light {
   --44ui-row-x: 24px;
   --44ui-row-y: 20px;
   --44ui-target: 44px;
+  --44ui-toolbar-symbol-size: 24px;
   --44ui-avatar-inline: 34px;
   /* Artwork is split by layout context so each family can be tuned without
      changing unrelated media. They intentionally share 11px for now. */
@@ -2231,6 +2232,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
 }
 
 /* Final-system examples use the same canonical tokens as production. */
@@ -4103,13 +4105,13 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
     border: 1px solid var(--44ui-panel-border) !important;
     border-radius: 22px !important;
     background: var(--44ui-material-glass) !important;
-    box-shadow: var(--44ui-elevation-flat) !important;
+    box-shadow: none !important;
     overflow: hidden !important;
   }
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-feed-panel.ui44-panel > .social-feed-post > .social-row.community-post-card {
     min-height: 0 !important;
-    padding: 16px !important;
+    padding: 15px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -4158,6 +4160,12 @@ body:is(.theme-dark, .theme-light) .community-v11-composer-picker-empty {
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-feed-panel > .social-feed-post > .social-row.community-post-card {
     grid-template-columns: 32px minmax(0, 1fr) !important;
     column-gap: 10px !important;
+    row-gap: 16px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-author-line,
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .social-row-meta {
+    height: 32px;
   }
 
   body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-feed-panel > .social-feed-post > .social-row.community-post-card > .ui44-community-copy {
@@ -12277,6 +12285,17 @@ body:is(.theme-dark, .theme-light) .page-filter-popover.library-filter-popover {
   padding-top: var(--os-space-5);
 }
 
+@media (max-width: 700px) {
+  .search-page.search-live-results {
+    display: grid;
+    gap: var(--os-space-7);
+  }
+
+  .search-page > .app-section {
+    gap: var(--os-space-3);
+  }
+}
+
 body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-app-page.community-v11-page .social-feed-panel.ui44-panel {
   width: 100%;
   max-width: 100%;
@@ -12595,6 +12614,16 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subti
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Keep circular profile photos framed consistently across web surfaces. */
+.sidebar-account-avatar img,
+.os-topbar-avatar img,
+img.admin-avatar,
+.team-creator-card > img,
+.studio-collaborator-option img {
   object-fit: cover;
   object-position: center top;
 }
@@ -14917,4 +14946,198 @@ body:is(.theme-dark, .theme-light) .studio-track-controls {
 body:is(.theme-dark, .theme-light) .studio-collaborator-option img,
 body:is(.theme-dark, .theme-light) .studio-collaborator-option .community-mention-picker-artwork {
   border-radius: 50%;
+}
+
+/* Circular toolbar controls use a consistent symbol frame. */
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button > :is(svg:not(.toolbar-more-symbol), .os-icon),
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .os-topbar-icon-wrapper > .os-icon {
+  width: var(--44ui-toolbar-symbol-size);
+  height: var(--44ui-toolbar-symbol-size);
+  flex-shrink: 0;
+}
+
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon,
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon i:first-child {
+  width: var(--44ui-toolbar-symbol-size);
+}
+
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon {
+  gap: calc(var(--44ui-toolbar-symbol-size) * .2);
+}
+
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon i {
+  height: calc(var(--44ui-toolbar-symbol-size) * .075);
+}
+
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon i:nth-child(2) {
+  width: 70%;
+}
+
+body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-symbol-button .page-filter-icon i:nth-child(3) {
+  width: 45%;
+}
+
+/* Match the native Discover tab indicator. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .store-home-page .section-tab[aria-current="page"]::after {
+    height: 3px;
+  }
+}
+/* Mobile navigation uses the same neutral text colors as the tab rail. */
+@media (max-width: 768px) {
+  .sidebar-nav-mobile .mobile-dock-item {
+    gap: 5px;
+    color: var(--os-color-ink-secondary);
+  }
+
+  .sidebar-nav-mobile .mobile-dock-item.mobile-dock-item-active {
+    color: var(--os-color-ink);
+  }
+
+  .sidebar-nav-mobile .mobile-dock-symbol {
+    display: block;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+  }
+
+  .sidebar-nav-mobile .mobile-dock-symbol[data-symbol="store"] {
+    transform: scale(1.22);
+    transform-origin: center;
+  }
+
+  .sidebar-nav-mobile .mobile-dock-symbol[data-symbol="you"] {
+    transform: translateY(-0.7px) scale(1.38);
+    transform-origin: center;
+  }
+
+  .sidebar-nav-mobile .mobile-dock-symbol:is([data-symbol="radio"], [data-symbol="library"]) {
+    transform: scale(1.48, 1.22);
+    transform-origin: center;
+  }
+
+  .sidebar-nav-mobile .mobile-dock-symbol[data-symbol="community"] {
+    transform: scale(1.48, 1.22);
+    transform-origin: center;
+  }
+
+  .sidebar-nav-mobile .mobile-dock-item-active .mobile-dock-label {
+    font-weight: 600;
+  }
+}
+
+/* Radio artwork uses the native press scale and release duration. */
+.radio-hero .radio-artwork-control {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.radio-hero .radio-artwork-control[data-pressed="true"] {
+  transform: scale(0.97);
+}
+
+.radio-hero .radio-artwork-control:focus-visible {
+  outline: 2px solid var(--os-color-accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-hero .radio-artwork-control {
+    transition: opacity 150ms ease-out;
+  }
+
+  .radio-hero .radio-artwork-control[data-pressed="true"] {
+    transform: none;
+    opacity: 0.85;
+  }
+}
+
+/* Alternate action symbols are used only by the mobile Community feed. */
+.chat-bubble-community-mobile,
+.heart-community-mobile,
+.bookmark-community-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-feed-panel > .social-feed-post > .social-row.community-post-card {
+    grid-template-columns: 32px minmax(0, 1fr) !important;
+    column-gap: 10px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-content {
+    gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .community-post-image,
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .social-attached-item-card {
+    margin-block: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-actions {
+    margin-top: -6px;
+    margin-bottom: -6px;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .social-action-like
+    :is(.social-action-like-hit, .social-action-count) {
+    position: relative;
+    left: 6px;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .social-action-count {
+    font: 400 17px/22px var(--44ui-font-app);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-avatar-link,
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-avatar-link .social-avatar {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .ui44-community-avatar-link .social-avatar {
+    border: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .social-attached-item-title {
+    font: 600 15px/20px var(--44ui-font-app);
+  }
+
+  .community-app-page.community-v11-page .community-post-card :is(.chat-bubble-default, .heart-default, .bookmark-default) {
+    display: none;
+  }
+
+  .community-app-page.community-v11-page .community-post-card :is(.chat-bubble-community-mobile, .heart-community-mobile, .bookmark-community-mobile) {
+    display: initial;
+  }
+
+  .community-app-page.community-v11-page .community-post-card .social-action-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .community-app-page.community-v11-page .community-post-card
+    :is(.heart-community-mobile, .chat-bubble-community-mobile, .bookmark-community-mobile) {
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-app-page.community-v11-page .community-post-card .social-more-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    margin-block: -6px;
+    margin-right: 0;
+    color: #fff !important;
+  }
+
+  .community-app-page.community-v11-page .community-post-card .social-more-button circle {
+    r: 2.1px;
+  }
 }

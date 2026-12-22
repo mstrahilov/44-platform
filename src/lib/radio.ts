@@ -1,5 +1,6 @@
 import { creatorHref } from '@/lib/platform';
 import { supabase } from '@/lib/supabase';
+import { radioClockPosition, type RadioClockAnchor } from '@/lib/radioClock';
 
 export type RadioPlayableTrack = {
   playlistEntryId: string;
@@ -20,7 +21,7 @@ export type RadioPlayableTrack = {
   sortOrder: number;
 };
 
-export type RadioAnchor = { trackId: string; offsetSeconds: number; receivedAt: number };
+export type RadioAnchor = RadioClockAnchor;
 export type RadioBundle = {
   tracks: RadioPlayableTrack[];
   rotationKey: string;
@@ -76,7 +77,9 @@ export function loadRadioStation(force = false): Promise<RadioBundle> {
 }
 
 async function fetchStation(): Promise<RadioBundle> {
+  const requestStartedAt = Date.now();
   const result = await supabase.rpc('get_radio_station_snapshot_v1');
+  const receivedAt = (requestStartedAt + Date.now()) / 2;
   if (result.error) throw result.error;
   const station = result.data as unknown as StationPayload;
   if (station?.contract_version !== 1 || !station.rotation_version || !Array.isArray(station.upcoming_queue)
@@ -94,12 +97,15 @@ async function fetchStation(): Promise<RadioBundle> {
     tracks: current ? [current, ...upcoming].map(radioTrackFromPayload) : [],
     rotationKey: station.rotation_version, requiresSetup: false, status: '',
     rotationComplete: false,
-    anchor: current ? { trackId: current.id, offsetSeconds: station.playback_offset, receivedAt: Date.now() } : undefined,
+    anchor: current ? {
+      trackId: current.id, playlistEntryId: current.playlist_entry_id,
+      offsetSeconds: station.playback_offset, receivedAt,
+    } : undefined,
   };
 }
 
-export function loadRadioBundle(): Promise<RadioBundle> {
-  if (radioBundleCache && radioBundleCache.expiresAt > Date.now()) return radioBundleCache.promise;
+export function loadRadioBundle(force = false): Promise<RadioBundle> {
+  if (!force && radioBundleCache && radioBundleCache.expiresAt > Date.now()) return radioBundleCache.promise;
   const request: RequestCache = { expiresAt: Infinity, promise: loadRadioBundleUncached() };
   radioBundleCache = request;
   void request.promise.then(() => {
@@ -142,23 +148,9 @@ export async function enrichRadioArtists(bundle: RadioBundle): Promise<RadioBund
 export function getSyncedRadioPlayback(args: {
   tracks: RadioPlayableTrack[]; now?: Date; anchorAt?: Date; anchor?: RadioAnchor;
 }) {
-  const { tracks, now = new Date(), anchorAt = new Date('2026-01-01T00:00:00.000Z'), anchor } = args;
-  if (!tracks.length) return { index: -1, offsetSeconds: 0, elapsedSeconds: 0 };
-  const totalDuration = tracks.reduce((sum, track) => sum + track.durationSeconds, 0);
-  if (totalDuration <= 0) return { index: 0, offsetSeconds: 0, elapsedSeconds: 0 };
-  const anchorIndex = anchor ? tracks.findIndex(track => track.trackId === anchor.trackId) : -1;
-  const elapsedSeconds = anchor && anchorIndex >= 0
-    ? tracks.slice(0, anchorIndex).reduce((sum, track) => sum + track.durationSeconds, 0)
-      + anchor.offsetSeconds + Math.max(0, (now.getTime() - anchor.receivedAt) / 1000)
-    : Math.max(0, Math.floor((now.getTime() - anchorAt.getTime()) / 1000));
-  const loopedSeconds = elapsedSeconds % totalDuration;
-  let cursor = 0;
-  for (let index = 0; index < tracks.length; index += 1) {
-    const nextCursor = cursor + tracks[index].durationSeconds;
-    if (loopedSeconds < nextCursor) return { index, offsetSeconds: loopedSeconds - cursor, elapsedSeconds };
-    cursor = nextCursor;
-  }
-  return { index: 0, offsetSeconds: 0, elapsedSeconds };
+  return radioClockPosition(args.tracks.map(track => ({
+    id: track.trackId, playlistEntryId: track.playlistEntryId, durationSeconds: track.durationSeconds,
+  })), args.anchor, (args.now ?? new Date()).getTime(), args.anchorAt?.getTime());
 }
 
 export function radioArtistHref(track: Pick<RadioPlayableTrack, 'artistProfileSlug'>) {

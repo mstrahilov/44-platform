@@ -202,7 +202,13 @@ function HeartIcon({ filled }: { filled?: boolean }) {
   return (
     <svg className="social-action-icon ui44-row-action-icon" viewBox="0 0 24 24" aria-hidden="true">
       <path
+        className="heart-default"
         d="M12 20.5s-7.5-4.35-9.5-9.4C1.2 7.9 3.3 5 6.4 5c1.9 0 3.5 1.1 4.4 2.7l1.2.1C12.9 6.1 14.5 5 16.4 5c3.1 0 5.2 2.9 3.9 6.1-2 5.05-9.5 9.4-9.5 9.4z"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+      <path
+        className="heart-community-mobile"
+        d="M12 21S2 14.7 2 8.6C2 5.2 4.3 3 7.3 3c2 0 3.7 1.1 4.7 3 1-1.9 2.7-3 4.7-3C19.7 3 22 5.2 22 8.6 22 14.7 12 21 12 21z"
         fill={filled ? 'currentColor' : 'none'}
       />
     </svg>
@@ -217,10 +223,11 @@ function LikeActionContent({ filled }: { filled: boolean }) {
   );
 }
 
-function ChatBubbleIcon() {
+function ChatBubbleIcon({ filled = false }: { filled?: boolean }) {
   return (
     <svg className="social-action-icon ui44-row-action-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.2 0-2.3-.2-3.3-.7L4 20l1-4.2C4.4 14.7 4 13.4 4 12z" />
+      <path className="chat-bubble-default" d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8c-1.2 0-2.3-.2-3.3-.7L4 20l1-4.2C4.4 14.7 4 13.4 4 12z" />
+      <path className="chat-bubble-community-mobile" d="M7 3.5h10a4.5 4.5 0 0 1 4.5 4.5v6.2a4.5 4.5 0 0 1-4.5 4.5h-6L6 22v-3.5A4.5 4.5 0 0 1 2.5 14V8A4.5 4.5 0 0 1 7 3.5z" fill={filled ? 'currentColor' : 'none'} />
     </svg>
   );
 }
@@ -228,7 +235,8 @@ function ChatBubbleIcon() {
 function BookmarkIcon({ saved }: { saved: boolean }) {
   return (
     <svg className="social-action-icon ui44-row-action-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 4.5h14v15.2L12 16l-7 3.7z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="bookmark-default" d="M5 4.5h14v15.2L12 16l-7 3.7z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="bookmark-community-mobile" d="M6.4 3.5h11.2a2.25 2.25 0 0 1 2.25 2.25v15.5L12 17.2l-7.85 4.05V5.75A2.25 2.25 0 0 1 6.4 3.5z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -610,14 +618,14 @@ export function SocialPostRow({
               aria-label={`${replyCount} replies`}
               aria-expanded={repliesOpen}
             >
-              <ChatBubbleIcon />
+              <ChatBubbleIcon filled={replyCount > 0} />
               {replyActionLabel
                 ? <span className="social-action-label">{replyActionLabel}</span>
                 : replyCount > 0 && <span className="social-action-count">{replyCount}</span>}
             </button>
           ) : (
             <Link href={href} className="social-action social-action-icon-only ui44-row-action" aria-label={`${replyCount} replies`} onClick={stopRowNavigation}>
-              <ChatBubbleIcon />
+              <ChatBubbleIcon filled={replyCount > 0} />
               {replyCount > 0 && <span className="social-action-count">{replyCount}</span>}
             </Link>
           )}

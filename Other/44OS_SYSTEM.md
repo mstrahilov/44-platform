@@ -57,8 +57,10 @@ track lists display linked collaborator names after the primary artist. The
 Collaborators carousel deduplicates profiles and follows first appearance in
 track order unless a release has a display-order override. It shares the Home
 creator carousel, with two Home cards and two collaborator cards visible on
-mobile. Display ordering leaves track credits unchanged. Community and creator carousels show profile
-photos with the same top-centered square framing for legacy portrait uploads.
+mobile. Display ordering leaves track credits unchanged. Circular profile
+avatars use cover framing anchored at the top center on web and iOS. Square
+uploads retain the crop selected by the member. Legacy portrait uploads use
+the top-centered square portion. Profile hero artwork remains separate.
 
 Studio audio and collaborator fields share a compact 52px control with an 8px
 inset around the avatar and trailing remove control. Their leading icon rail
@@ -118,7 +120,9 @@ Document shared design language by semantic role rather than repeated raw
 values. Record token purpose and constraints for color, typography, spacing,
 shape, motion, and layering; link detailed inventories such as
 [typography research](44OS_MILESTONES.md#typography-research) rather than copying
-large source scans into this document. For a component contract, describe its
+large source scans into this document. The owner requested a
+[mobile design values reference](44OS_MOBILE_DESIGN_VALUES.md) for reviewing
+web measurements during iOS work. It is a dated source snapshot. For a component contract, describe its
 anatomy, inputs/content, actions, states, accessibility requirements, and
 platform-specific presentation. Include loading, empty, signed-out, disabled,
 pending, success, failure, retry, and permission-denied states when relevant.
@@ -345,6 +349,9 @@ primary or additional release. Image edits remain subject to content RLS.
 The mobile New Post and Edit Post forms use 8px between their editor and
 attachment/mention controls. Community’s My Posts filter sits below All Posts
 and loads the signed-in author’s published, visible posts across pages.
+The mobile Community feed loads 80 posts initially and 50 per subsequent
+page. Audience filters retain access to older matching posts. Community feed
+avatars are 32pt/px with 10pt/px to the author text and no visible web border.
 The mobile post thread opens 16px below the toolbar. Its root post and reply
 panel share a straight divider and square adjoining corners. Sharing remains
 available in the post’s contextual menu.
@@ -596,6 +603,15 @@ Web Radio uses the same bounded station snapshot and versioned full-rotation
 RPCs as iOS. Snapshot playback remains usable while the full rotation loads.
 Stored positive durations determine eligibility. Browser audio metadata probes
 are outside the startup path.
+
+Both Radio clients follow the server station clock using the playlist-entry
+identity, including when a track occurs more than once. They estimate the
+snapshot time at the request midpoint, check active playback every two seconds,
+and refresh the station every 30 seconds. Playback rejoins the live position
+after a stop or interruption when resumed. Synchronization is best effort
+because network buffering, device clocks and platform audio policies vary.
+The Radio artwork toggles Play/Stop on both platforms. Track titles link to
+the release and artists link to their profiles where available.
 
 The web Library separates Music and Playlists into top-level categories while
 preserving existing Books, Games, and Assets behavior. On the hosted schema,

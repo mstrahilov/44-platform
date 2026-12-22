@@ -1,4 +1,4 @@
-import VideosBrowseApp from '@/components/VideosBrowseApp';
+import { redirect } from 'next/navigation';
 import { buildPageMetadata } from '@/lib/metadata';
 
 export function generateMetadata() {
@@ -6,5 +6,5 @@ export function generateMetadata() {
 }
 
 export default function VideosPage() {
-  return <VideosBrowseApp />;
+  redirect('/?tab=videos');
 }

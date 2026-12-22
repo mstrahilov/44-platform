@@ -17,6 +17,12 @@ export type DiscoveryCreator = Pick<
   'id' | 'slug' | 'username' | 'display_name' | 'avatar_url' | 'bio' | 'created_at'
 >;
 
+function isVisibleInNewCreators(profile: DiscoveryCreator) {
+  const reserved = new Set(['44', '44os', 'fortyfour', 'fortyfouros']);
+  return Boolean(profile.avatar_url?.trim()) && [profile.slug, profile.username, profile.display_name]
+    .every(value => !reserved.has((value ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')));
+}
+
 export async function listNewDiscoveryCreators(): Promise<DiscoveryCreator[]> {
   const creators = new Map<string, DiscoveryCreator>();
   const pageSize = 200;
@@ -32,7 +38,7 @@ export async function listNewDiscoveryCreators(): Promise<DiscoveryCreator[]> {
     if (result.error) throw result.error;
     const rows = (result.data ?? []) as DiscoveryCreator[];
     for (const profile of rows) {
-      if (profile.avatar_url?.trim()) creators.set(profile.id, profile);
+      if (isVisibleInNewCreators(profile)) creators.set(profile.id, profile);
     }
     if (rows.length < pageSize) break;
     const last = rows[rows.length - 1];

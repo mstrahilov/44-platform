@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { isSavedMusicContractMissing, listSavedMusicTracks, listVisibleLibraryItems } from '@/lib/domain/library';
 import { listPlaylists } from '@/lib/domain/playlists';
 import { searchLibraryCollection, type LibrarySearchCollection } from '@/lib/librarySearch';
@@ -11,6 +12,7 @@ import { CatalogCard, ProductGrid } from '@/components/Ui';
 type SearchState = { owner: string; collection: LibrarySearchCollection } | { owner: string; error: string };
 
 export function LibrarySearchResults({ query, onOpen }: { query: string; onOpen?: () => void }) {
+  const mobile = useMobileViewport();
   const { user, loading } = useAuth();
   const userId = user?.id;
   const [state, setState] = useState<SearchState | null>(null);
@@ -34,8 +36,8 @@ export function LibrarySearchResults({ query, onOpen }: { query: string; onOpen?
   const current = state?.owner === userId ? state : null;
   const collection = current && 'collection' in current ? current.collection : null;
   const results = useMemo(
-    () => (collection ? searchLibraryCollection(collection, query).flatMap(group => group.results) : []),
-    [collection, query],
+    () => (collection ? searchLibraryCollection(collection, query).filter(group => !mobile || group.id !== 'games').flatMap(group => group.results) : []),
+    [collection, mobile, query],
   );
 
   if (!query.trim()) return null;

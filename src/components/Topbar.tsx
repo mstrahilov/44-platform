@@ -24,6 +24,7 @@ import { getMobileTopbarState, getMobileTopbarTitle } from '@/lib/osApps';
 import { MobileSearchOverlay } from '@/components/MobileSearchOverlay';
 import { MobileToolbar } from '@/components/MobileToolbar';
 import { ContextualPopover } from '@/components/ContextualPopover';
+import { CalendarToolbarSymbol } from '@/components/CalendarToolbarSymbol';
 import {
   deliverNewDesktopNotifications,
   primeDesktopNotificationRows,
@@ -32,18 +33,17 @@ import {
 export type { TopbarTab } from './TopbarContext';
 
 const IconBell = () => <span className="os-icon os-icon-notifications os-icon-sm" aria-hidden="true" />;
+const IconToolbarSearch = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="7.5" />
+    <path d="m16 16 5 5" />
+  </svg>
+);
 const IconCart = () => (
   <svg width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 4h2.4l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h7.2a1.6 1.6 0 0 0 1.6-1.2L19.5 7H6.2" />
     <circle cx="9.2" cy="18.4" r="1.2" />
     <circle cx="16.8" cy="18.4" r="1.2" />
-  </svg>
-);
-
-const IconCalendar = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-    <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17" />
   </svg>
 );
 
@@ -67,8 +67,8 @@ const IconNewPost = () => (
   </svg>
 );
 
-const IconMore = () => (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+const IconMore = ({ size = 19 }: { size?: number }) => (
+  <svg className="toolbar-more-symbol" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <circle cx="5" cy="12" r="1.7" />
     <circle cx="12" cy="12" r="1.7" />
     <circle cx="19" cy="12" r="1.7" />
@@ -570,7 +570,7 @@ export function Topbar() {
 
   const mobileSearchAction = isLibraryRoot ? (
     <button type="button" className="ui44-symbol-button ui44-symbol-button-search os-topbar-icon-button" aria-label="Search Library" aria-expanded={mobileSearchOpen} onClick={openMobileSearch}>
-      <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
+      <IconToolbarSearch />
     </button>
   ) : isDiscoverSurface ? (
     <button
@@ -580,7 +580,7 @@ export function Topbar() {
       aria-expanded={mobileSearchOpen}
       onClick={openMobileSearch}
     >
-      <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
+      <IconToolbarSearch />
     </button>
   ) : null;
 
@@ -613,7 +613,7 @@ export function Topbar() {
     </Link>
   ) : isRadioRoot ? null : isLibraryRoot ? (
     <button type="button" className="ui44-symbol-button" aria-label="Search Library" title="Search Library" onClick={openMobileSearch}>
-      <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
+      <IconToolbarSearch />
     </button>
   ) : mobileSearchAction);
 
@@ -623,7 +623,7 @@ export function Topbar() {
     </button>
   ) : isRadioRoot && overflowActions?.length ? (
     <button type="button" className="ui44-symbol-button" aria-label="Radio options" title="Radio options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}>
-      <IconMore />
+      <IconMore size={24} />
     </button>
   ) : isProfilePage && overflowActions?.length ? (
     <button type="button" className="ui44-symbol-button" aria-label="Profile options" title="Profile options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}>
@@ -653,7 +653,7 @@ export function Topbar() {
     </button>
   ) : showHomeCalendarAction ? (
     <Link href="/calendar" className="ui44-symbol-button" aria-label="Calendar" title="Calendar">
-      <IconCalendar />
+      <CalendarToolbarSymbol />
     </Link>
   ) : isCommunityRoot ? (
     <Link href="/community/new" className="ui44-symbol-button" aria-label="New Post" title="New Post">
@@ -761,7 +761,7 @@ export function Topbar() {
             {mobileTrailingAction}
             {overflowOpen && overflowActions?.length ? <ContextualPopover
               label="More actions"
-              className="os-mobile-toolbar-menu"
+              className={`os-mobile-toolbar-menu${isRadioRoot ? ' os-radio-options-popover' : ''}`}
               actions={[...overflowActions].sort((a, b) => Number(Boolean(b.mobileFirst)) - Number(Boolean(a.mobileFirst)))}
               onClose={() => setOverflowOpen(false)}
             /> : null}
@@ -770,7 +770,7 @@ export function Topbar() {
 
         <div className="os-topbar-right">
         {isRadioRoot && overflowActions?.length ? <div className="os-topbar-profile-menu os-topbar-radio-menu">
-          <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Radio options" title="Radio options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}><IconMore /></button>
+          <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Radio options" title="Radio options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}><IconMore size={24} /></button>
           {overflowOpen ? <div className="ui44-paper-menu os-topbar-profile-menu-popover" role="menu">{overflowActions.filter(action => !action.mobileOnly).map((action: TopbarOverflowAction) => <button key={action.id} className={`ui44-paper-menu-item${action.danger ? ' os-topbar-overflow-danger' : ''}`} type="button" role="menuitem" disabled={action.disabled} onClick={() => { setOverflowOpen(false); action.onSelect?.(); }}>{action.label}</button>)}</div> : null}
         </div> : null}
         {isPlaylistPickerRoute ? <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label={toolbarTitle === 'New Playlist' ? 'Create playlist' : 'Create new playlist'} title={toolbarTitle === 'New Playlist' ? 'Create playlist' : 'Create playlist'} onClick={() => window.dispatchEvent(new CustomEvent('playlist-picker:primary-action'))}>{toolbarTitle === 'New Playlist' ? <IconCheck /> : <IconPlus />}</button> : null}
@@ -799,7 +799,7 @@ export function Topbar() {
               setSearchOpen(true);
               setNotifMenuOpen(false);
             }}>
-              <span className="os-icon os-icon-search os-icon-sm" aria-hidden="true" />
+              <IconToolbarSearch />
             </button>
           )}
         </div>

@@ -60,13 +60,13 @@ export function SectionHeader({
   );
 }
 
-export function ProductCard({ product, owned: ownedProp, singleLineTitle = false }: { product: Product; owned: boolean; singleLineTitle?: boolean }) {
+export function ProductCard({ product, owned: ownedProp, singleLineTitle = false, subtitleOverride }: { product: Product; owned: boolean; singleLineTitle?: boolean; subtitleOverride?: string }) {
   const { openContextMenu } = useContextMenu();
   const { user } = useAuth();
   const cart = useCart();
   const href = productBrowseHref(product);
   const image = product.cover_url || product.hero_url;
-  const creatorLabel = product.creators?.display_name || product.creator || '44 Creator';
+  const creatorLabel = subtitleOverride ?? (product.creators?.display_name || product.creator || '44 Creator');
   const experience = getProductExperience(product);
   // Book artwork follows the same square media family as the other digital
   // catalog items. Physical products retain their portrait presentation.

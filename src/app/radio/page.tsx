@@ -19,11 +19,12 @@ import {
 } from '@/lib/radio';
 import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 import { Ui44OverflowTrackTitle } from '@/components/ui44/OverflowTrackTitle';
+import { RadioArtworkButton } from '@/components/RadioArtworkButton';
 
 const REFRESH_MS = 15000;
 
 export default function RadioPage() {
-  const { playQueue, updateRadioQueue, currentTrack, isPlaying, toggleRadioPlayback } = useMusicPlayer();
+  const { playRadio, updateRadioQueue, currentTrack, isPlaying, toggleRadioPlayback } = useMusicPlayer();
   const { user } = useAuth();
   const [bundle, setBundle] = useState<RadioBundle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -89,27 +90,35 @@ export default function RadioPage() {
     () => (bundle ? getSyncedRadioPlayback({ tracks: bundle.tracks, now, anchor: bundle.anchor }) : { index: -1, offsetSeconds: 0 }),
     [bundle, now],
   );
+  useEffect(() => {
+    if (!bundle?.tracks.length) return;
+    const live = getSyncedRadioPlayback({ tracks: bundle.tracks, anchor: bundle.anchor, now });
+    const duration = bundle.tracks[live.index]?.durationSeconds;
+    if (!duration) return;
+    const remainingMs = (duration - live.offsetSeconds) * 1000 - (Date.now() - now.getTime());
+    const timer = window.setTimeout(() => setNow(new Date()), Math.max(50, remainingMs + 20));
+    return () => window.clearTimeout(timer);
+  }, [bundle, now]);
 
   const queue = useMemo<MusicQueueTrack[]>(
     () => (bundle?.tracks ?? []).map(track => toQueueTrack(track)),
     [bundle?.tracks],
   );
   useEffect(() => {
-    if (bundle?.rotationComplete) updateRadioQueue(queue);
-  }, [bundle?.rotationComplete, queue, updateRadioQueue]);
+    if (bundle?.rotationComplete) updateRadioQueue(queue, bundle.anchor);
+  }, [bundle?.rotationComplete, bundle?.anchor, queue, updateRadioQueue]);
 
   const syncedTrack = playback.index >= 0 ? bundle?.tracks[playback.index] ?? null : null;
   const heroImage = syncedTrack?.coverUrl ?? null;
   const ambientStyle = heroImage ? { backgroundImage: artworkBackdrop(heroImage) } : undefined;
-  const isCurrentSyncedTrack = currentTrack?.id === syncedTrack?.trackId;
+  const isCurrentSyncedTrack = Boolean(syncedTrack && currentTrack?.playbackMode === 'radio'
+    && currentTrack.playlistEntryId === syncedTrack.playlistEntryId);
   const isSyncedTrackLive = isCurrentSyncedTrack && isPlaying;
 
   const handlePlayLive = useCallback(() => {
     if (!bundle || !queue.length) return;
-    const livePlayback = getSyncedRadioPlayback({ tracks: bundle.tracks, anchor: bundle.anchor });
-    if (livePlayback.index < 0) return;
-    playQueue(queue, livePlayback.index, livePlayback.offsetSeconds);
-  }, [bundle, playQueue, queue]);
+    playRadio(queue, bundle.anchor);
+  }, [bundle, playRadio, queue]);
 
   const handleRadioAction = useCallback(() => {
     if (isCurrentSyncedTrack && isPlaying) {
@@ -128,8 +137,8 @@ export default function RadioPage() {
       disabled={!queue.length || playback.index < 0}
       onClick={handleRadioAction}
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        {isSyncedTrackLive ? <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" /> : <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />}
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        {isSyncedTrackLive ? <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /> : <path d="M7 6.3c0-1.1 1.2-1.7 2.1-1.1l10 5.7c.9.5.9 1.7 0 2.2l-10 5.7c-.9.6-2.1 0-2.1-1.1V6.3Z" fill="currentColor" />}
       </svg>
     </button>
   ), [handleRadioAction, isSyncedTrackLive, playback.index, queue.length]);
@@ -201,11 +210,11 @@ export default function RadioPage() {
                 aria-label="Now Playing"
               >
                 {syncedTrack ? (
-                  <Link href={withRadioSource(syncedTrack.releaseHref)} className="view-album-cover radio-hero-cover" aria-label={`Open ${syncedTrack.releaseTitle}`}>
+                  <RadioArtworkButton playing={isSyncedTrackLive} onActivate={handleRadioAction}>
                     {syncedTrack.coverUrl ? (
                       <PublicArtwork src={syncedTrack.coverUrl} alt="" sizes={DETAIL_ARTWORK_SIZES} loading="eager" fetchPriority="high" />
                     ) : null}
-                  </Link>
+                  </RadioArtworkButton>
                 ) : (
                   <div className="view-album-cover radio-hero-cover radio-hero-cover-empty" aria-hidden="true" />
                 )}
@@ -244,6 +253,7 @@ function withRadioSource(href: string) {
 function toQueueTrack(track: RadioPlayableTrack): MusicQueueTrack {
   return {
     id: track.trackId,
+    playlistEntryId: track.playlistEntryId,
     title: track.title,
     artist: track.artistName,
     releaseTitle: track.releaseTitle,

@@ -130,9 +130,11 @@ export async function getDiscussion(identifier: string) {
   return byId.data ? normalizeContentEntry(byId.data as unknown as ContentEntryRow) : null;
 }
 
-export async function loadCommunityFeed(authorId?: string) {
+export async function loadCommunityFeed(authorId?: string, pageRequest?: { offset: number; limit: number }) {
   const posts: CommunityV11Post[] = [];
-  for (let offset = 0; ; offset += 80) {
+  let nextOffset: number | null = null;
+  for (let offset = pageRequest?.offset ?? 0; ; offset += 80) {
+    const limit = pageRequest?.limit ?? 80;
     let query = supabase.from('content_entries')
       .select(CONTENT_ENTRY_SELECT)
       .in('content_type', ['discussion', 'question', 'collaboration', 'creator_update'])
@@ -140,16 +142,20 @@ export async function loadCommunityFeed(authorId?: string) {
       .eq('moderation_status', 'visible')
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
-      .range(offset, offset + 79);
+      .range(offset, offset + limit - 1);
     if (authorId) query = query.eq('author_id', authorId);
     const result = await query;
     if (result.error) throw result.error;
     const page = ((result.data ?? []) as unknown as ContentEntryRow[]).map(normalizeContentEntry);
     posts.push(...page);
+    if (pageRequest) {
+      nextOffset = page.length === limit ? offset + limit : null;
+      break;
+    }
     if (!authorId || page.length < 80) break;
   }
   const postIds = posts.map(post => post.id);
-  if (postIds.length === 0) return { posts, replies: [] as ReplyEngagerRow[], likes: [] as LikeRow[] };
+  if (postIds.length === 0) return { posts, replies: [] as ReplyEngagerRow[], likes: [] as LikeRow[], nextOffset };
 
   const batches = Array.from({ length: Math.ceil(postIds.length / 80) }, (_, index) => postIds.slice(index * 80, (index + 1) * 80));
   const results = await Promise.all(batches.map(ids => Promise.all([
@@ -172,6 +178,7 @@ export async function loadCommunityFeed(authorId?: string) {
   if (error) throw error;
   return {
     posts,
+    nextOffset,
     replies: (results.flatMap(([result]) => result.data ?? []) as unknown as Array<Omit<ReplyEngagerRow, 'post_id'> & { entry_id: string }>)
       .map(row => ({ post_id: row.entry_id, author_id: row.author_id, authors: row.authors })),
     likes: (results.flatMap(([, result]) => result.data ?? []) as unknown as Array<Omit<LikeRow, 'post_id'> & { entry_id: string }>)

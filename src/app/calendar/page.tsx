@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { HubHero, PageShell } from '@/components/Ui';
+import { CalendarToolbarSymbol } from '@/components/CalendarToolbarSymbol';
 import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { browserTimeZone, formatEventDate } from '@/lib/eventTime';
 import { loadCalendarFeed, loadCalendarReleaseEntries, type CalendarEntry } from '@/lib/domain/events';
 
 const mobileListPageSize = 20;
 const mobileCalendarQuery = '(max-width: 700px)';
+const calendarWeekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 function subscribeToCalendarViewport(listener: () => void) {
   const media = window.matchMedia(mobileCalendarQuery);
@@ -60,22 +62,20 @@ function sortEntries(entries: CalendarEntry[]) {
 
 function calendarToggleIcon(isListView: boolean) {
   return isListView ? (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
-    </svg>
+    <CalendarToolbarSymbol />
   ) : (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="5" cy="6" r="1" fill="currentColor" stroke="none" />
-      <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
-      <circle cx="5" cy="18" r="1" fill="currentColor" stroke="none" />
-      <path d="M10 6h10M10 12h10M10 18h10" />
+      <circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none" />
+      <circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none" />
+      <path d="M8 6h13M8 12h13M8 18h13" />
     </svg>
   );
 }
 
 export default function CalendarPage() {
   const now = new Date();
+  const todayKey = localDayKey(now);
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const [selectedDay, setSelectedDay] = useState(() => localDayKey(now));
   const [isListView, setIsListView] = useState(false);
@@ -182,7 +182,7 @@ export default function CalendarPage() {
 
   const monthDays = useMemo(() => {
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
-    const leadingBlanks = first.getDay();
+    const leadingBlanks = (first.getDay() + 6) % 7;
     const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
     return [
       ...Array<Date | null>(leadingBlanks).fill(null),
@@ -226,11 +226,11 @@ export default function CalendarPage() {
             <>
               <div className="calendar-mobile-month-heading">
                 <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>
-                  <span aria-hidden="true">‹</span>
+                  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
                 </button>
                 <h2 aria-live="polite">{monthLabel(month)}</h2>
                 <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>
-                  <span aria-hidden="true">›</span>
+                  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
                 </button>
               </div>
               {mobileError || error ? (
@@ -241,8 +241,8 @@ export default function CalendarPage() {
                 <>
                   <div className="calendar-mobile-grid" role="grid" aria-label={`${monthLabel(month)} calendar`}>
                     <div className="calendar-mobile-weekdays" role="row">
-                      {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
-                        <span role="columnheader" aria-label={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][index]} key={`${day}-${index}`}>{day}</span>
+                      {calendarWeekdays.map(day => (
+                        <span role="columnheader" aria-label={day} key={day}>{day[0]}</span>
                       ))}
                     </div>
                     <div className="calendar-mobile-days">
@@ -256,9 +256,10 @@ export default function CalendarPage() {
                             type="button"
                             role="gridcell"
                             key={dayKey}
-                            className={`calendar-mobile-day${isSelected ? ' is-selected' : ''}`}
+                            className={`calendar-mobile-day${isSelected ? ' is-selected' : ''}${dayKey === todayKey ? ' is-today' : ''}`}
                             aria-label={day.toLocaleDateString(undefined, { dateStyle: 'full' })}
                             aria-selected={isSelected}
+                            aria-current={dayKey === todayKey ? 'date' : undefined}
                             onClick={() => setSelectedDay(dayKey)}
                           >
                             <span>{day.getDate()}</span>
@@ -316,17 +317,18 @@ export default function CalendarPage() {
             <>
               <div className="calendar-month ui44-calendar-month" role="grid" aria-label={`${monthLabel(month)} calendar`}>
                 <div className="calendar-weekdays ui44-calendar-weekdays" role="row">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                    <span role="columnheader" key={day}>{day}</span>
+                  {calendarWeekdays.map(day => (
+                    <span role="columnheader" aria-label={day} key={day}>{day.slice(0, 3)}</span>
                   ))}
                 </div>
                 <div className="calendar-days ui44-calendar-days">
                   {monthDays.map((day, index) => (
                     <div
                       role="gridcell"
-                      className={`calendar-day ui44-calendar-day ${day ? '' : 'calendar-day-empty'}`}
+                      className={`calendar-day ui44-calendar-day ${day ? '' : 'calendar-day-empty'}${day && localDayKey(day) === todayKey ? ' is-today' : ''}`}
                       key={day ? localDayKey(day) : `blank-${index}`}
                       aria-label={day ? `${month.toLocaleDateString(undefined, { month: 'long' })} ${day.getDate()}` : undefined}
+                      aria-current={day && localDayKey(day) === todayKey ? 'date' : undefined}
                     >
                       {day ? (
                         <>

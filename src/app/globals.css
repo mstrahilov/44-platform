@@ -14244,10 +14244,11 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
 .calendar-day:nth-child(7n) { border-right: 0; }
 .calendar-day-empty { background: color-mix(in srgb, var(--os-color-ink) 3%, transparent); }
 .calendar-day-number { display: block; margin-bottom: 6px; font-size: 12px; }
+.calendar-day.is-today .calendar-day-number { font-weight: 700; }
 .calendar-entry { min-width: 0; }
 .calendar-entry > a { display: flex; flex-direction: column; gap: 3px; color: inherit; text-decoration: none; }
 .calendar-month .calendar-entry { border-left: 3px solid var(--os-color-accent); padding: 5px 6px; margin-bottom: 5px; background: var(--os-material-paper); border-radius: 6px; font-size: 12px; }
-.calendar-entry strong { overflow: hidden; text-overflow: ellipsis; }
+.calendar-entry strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .calendar-entry-source { color: var(--os-color-ink-secondary); font-size: 11px; }
 .calendar-entry-cancelled { opacity: .62; }
 .calendar-entry-cancelled strong { text-decoration: line-through; }
@@ -14268,7 +14269,8 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
   .calendar-mobile-view {
     display: grid;
     gap: 24px;
-    padding: 20px var(--os-content-inset, 16px) 32px;
+    /* The surrounding view-hub already supplies the 16px page inset. */
+    padding: 16px 0 32px;
   }
   .calendar-mobile-month-heading {
     display: grid;
@@ -14293,8 +14295,6 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
     border: 0;
     border-radius: 999px;
     background: transparent;
-    font-size: 34px;
-    line-height: 1;
     cursor: pointer;
   }
   .calendar-mobile-month-heading button:active { background: color-mix(in srgb, var(--os-color-ink-secondary) 12%, transparent); }
@@ -14334,6 +14334,7 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
     color: var(--os-color-accent);
     background: color-mix(in srgb, var(--os-color-accent) 16%, transparent);
   }
+  .calendar-mobile-day.is-today > span { font-weight: 700; }
   .calendar-mobile-day i {
     display: block;
     width: 5px;
@@ -14378,14 +14379,14 @@ body:is(.theme-light, .theme-dark) .store-shelf-action.os-button:focus-visible {
   .calendar-mobile-row-placeholder { background: color-mix(in srgb, var(--os-color-ink-secondary) 8%, transparent); }
   .calendar-mobile-row-copy { display: grid; gap: 4px; min-width: 0; }
   .calendar-mobile-row-copy strong {
-    display: -webkit-box;
+    display: block;
     overflow: hidden;
     color: var(--os-color-ink);
     font-size: 16px;
     line-height: 1.35;
     font-weight: 650;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .calendar-mobile-row-copy > span {
     overflow: hidden;
@@ -15401,4 +15402,17 @@ body:is(.theme-dark, .theme-light) .studio-date-input-control .studio-date-input
   justify-content: center !important;
   border-top: 0 !important;
   background: transparent !important;
+}
+
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .os-radio-options-popover {
+    width: max-content;
+    min-width: 0;
+    padding: 8px;
+  }
+
+  body:is(.theme-dark, .theme-light):has(.os-radio-options-popover)
+    .os-radio-options-popover .ui44-paper-menu-item {
+    padding-inline: 8px;
+  }
 }

@@ -13,6 +13,7 @@ import { pinDockItem } from '@/lib/dockPreferences';
 import type { Product } from '@/lib/products';
 import { creatorHref } from '@/lib/platform';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { hideLibraryItem, isSavedMusicContractMissing, listSavedMusicAlbums, listVisibleLibraryItems, type SavedMusicAlbum } from '@/lib/domain/library';
 import { listPlaylists, type Playlist } from '@/lib/domain/playlists';
 import { CATALOG_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
@@ -76,6 +77,7 @@ function matchesFormat(product: Product, format: LibraryFormat) {
 }
 
 export default function LibraryApp() {
+  const mobile = useMobileViewport();
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
   const [initialFilters] = useState(readSavedLibraryFilters);
@@ -122,6 +124,7 @@ export default function LibraryApp() {
   const collectionLoading = loading || loadedUserId !== userId;
   const rowProductIds = useMemo(() => new Set(rows.flatMap(row => row.products ? [row.products.id] : [])), [rows]);
   const availableFormats = useMemo(() => {
+    if (mobile) return ['music', 'asset', 'book'] as Array<Exclude<LibraryFormat, 'all'>>;
     const formats = new Set<Exclude<LibraryFormat, 'all'>>();
     for (const row of rows) {
       if (!row.products) continue;
@@ -133,19 +136,19 @@ export default function LibraryApp() {
     }
     if (savedAlbums.some(album => !rowProductIds.has(album.item_id))) formats.add('music');
     return [...formats];
-  }, [rowProductIds, rows, savedAlbums]);
+  }, [mobile, rowProductIds, rows, savedAlbums]);
   const availableCreators = useMemo(() => {
     const creators = new Set<string>();
-    rows.forEach(row => { if (row.products) { const name = creatorName(row.products); if (name) creators.add(name); } });
+    rows.forEach(row => { if (row.products && (!mobile || getProductExperience(row.products) !== 'interactive')) { const name = creatorName(row.products); if (name) creators.add(name); } });
     savedAlbums.forEach(album => { const name = creatorName(album.product); if (name) creators.add(name); });
     return [...creators].sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
-  }, [rows, savedAlbums]);
+  }, [mobile, rows, savedAlbums]);
   const effectiveFormatFilter = formatFilter !== 'all' && !availableFormats.includes(formatFilter as Exclude<LibraryFormat, 'all'>) ? 'all' : formatFilter;
   const effectiveCreatorFilter = creatorFilter !== 'all' && !availableCreators.includes(creatorFilter) ? 'all' : creatorFilter;
   const visibleRows = useMemo(() => rows.filter(row => {
     const product = row.products;
-    return Boolean(product) && matchesFormat(product!, effectiveFormatFilter) && (effectiveCreatorFilter === 'all' || creatorName(product!) === effectiveCreatorFilter);
-  }), [effectiveCreatorFilter, effectiveFormatFilter, rows]);
+    return Boolean(product) && (!mobile || getProductExperience(product!) !== 'interactive') && matchesFormat(product!, effectiveFormatFilter) && (effectiveCreatorFilter === 'all' || creatorName(product!) === effectiveCreatorFilter);
+  }), [effectiveCreatorFilter, effectiveFormatFilter, mobile, rows]);
   const libraryEntries = useMemo<LibraryEntry[]>(() => {
     const entries: LibraryEntry[] = [];
     if (effectiveFormatFilter === 'all' && effectiveCreatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));

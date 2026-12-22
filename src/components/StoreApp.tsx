@@ -9,6 +9,7 @@ import { getProductExperience, type ProductExperience } from '@/lib/experience';
 import { comparePublicCatalogProducts, newestPublishedMusicPerCreator, type Product } from '@/lib/products';
 import type { StoreCategory } from '@/lib/storeRoutes';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import {
   listHomeFeaturedItemIds,
   listNewDiscoveryCreators,
@@ -29,6 +30,7 @@ import { SectionTab, SectionTabs } from '@/components/SectionTabs';
 import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { PublicArtwork } from '@/components/PublicArtwork';
 import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
+import VideosBrowseApp from '@/components/VideosBrowseApp';
 
 const CATEGORY_EXPERIENCE: Partial<Record<StoreCategory, ProductExperience>> = {
   music: 'music',
@@ -100,9 +102,9 @@ const MOBILE_DISCOVER_CATEGORIES: Array<{
 }> = [
   { category: 'all', filter: 'all', label: 'Featured', href: '/' },
   { category: 'music', filter: 'music', label: 'Music', href: '/store/music' },
-  { category: 'videos', filter: 'all', label: 'Videos', href: '/videos' },
-  { category: 'books', filter: 'book', label: 'Books', href: '/store/books' },
+  { category: 'videos', filter: 'all', label: 'Videos', href: '/?tab=videos' },
   { category: 'sample-packs', filter: 'asset', label: 'Assets', href: '/store/sample-packs' },
+  { category: 'books', filter: 'book', label: 'Books', href: '/store/books' },
   { category: 'games', filter: 'interactive', label: 'Games', href: '/store/games' },
 ];
 
@@ -127,6 +129,7 @@ function compareRecentlyAddedProducts(a: Product, b: Product) {
 
 export default function StoreApp({ category, frontDoor = false }: { category: StoreCategory; frontDoor?: boolean }) {
   const router = useRouter();
+  const mobile = useMobileViewport();
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
   const viewerId = userId ?? null;
@@ -143,11 +146,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<StoreFilter>(() => {
-    if (!frontDoor || category !== 'all' || typeof window === 'undefined') return 'all';
-    const requestedTab = new URLSearchParams(window.location.search).get('tab');
-    return MOBILE_DISCOVER_CATEGORIES.find(item => item.category === requestedTab && item.category !== 'videos')?.filter ?? 'all';
-  });
+  const [activeFilter, setActiveFilter] = useState<StoreFilter>('all');
+  const [videoTab, setVideoTab] = useState(false);
+  const [videoFilterActive, setVideoFilterActive] = useState(false);
   const [sortBy, setSortBy] = useState<StoreSort>('release-date');
   const [typeFilter, setTypeFilter] = useState('all');
   const [urlFilterReady, setUrlFilterReady] = useState(false);
@@ -165,6 +166,30 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     .find(Boolean) ?? products.filter(product => getProductExperience(product) === 'music' && !isBeatProduct(product))
       .sort(comparePublicCatalogProducts)[0] ?? null, [featuredItemIds, products]);
   const featuredProductId = featuredProduct?.id ?? null;
+
+  useEffect(() => {
+    if (!mobile) return;
+    if (category === 'games') { router.replace('/'); return; }
+    if (frontDoor && activeFilter === 'interactive') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tab');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  }, [activeFilter, category, frontDoor, mobile, router]);
+
+  useEffect(() => {
+    if (!frontDoor || category !== 'all') return;
+    function syncDiscoverTab() {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      const option = MOBILE_DISCOVER_CATEGORIES.find(item => item.category === tab);
+      setVideoTab(tab === 'videos');
+      setActiveFilter(option?.filter ?? 'all');
+    }
+    queueMicrotask(syncDiscoverTab);
+    window.addEventListener('popstate', syncDiscoverTab);
+    return () => window.removeEventListener('popstate', syncDiscoverTab);
+  }, [category, frontDoor]);
 
   useEffect(() => {
     if (authLoading || loading || category !== 'all') return;
@@ -347,25 +372,26 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     || effectiveFilter !== 'all'
     || hasActiveFacetFilters
     || Boolean(query.trim());
-  const showStoreFilter = !frontDoor || effectiveFilter !== 'all' || hasActiveFacetFilters;
+  const showStoreFilter = videoTab || !frontDoor || effectiveFilter !== 'all' || hasActiveFacetFilters;
   const copy = CATEGORY_COPY[category];
   const pageTitle = 'Discover';
   const surfaceName = frontDoor
     ? effectiveFilter === 'all' ? 'Home' : browsingBeats ? 'Beats' : STORE_FILTER_LABELS[effectiveFilter]
     : category === 'sample-packs' ? 'Assets' : category === 'beats' ? 'Beats' : copy.title.replace('Browse ', '');
-  const storeFilterLabel = `Filter ${surfaceName}`;
+  const storeFilterLabel = videoTab ? 'Filter Videos' : `Filter ${surfaceName}`;
+  const filterIsActive = videoTab ? videoFilterActive : hasActiveFacetFilters;
   const mobileFilterAction = useMemo(() => {
     if (!showStoreFilter) return undefined;
     return <button
       type="button"
       data-filter-popover-trigger="true"
-      aria-pressed={hasActiveFacetFilters}
-      className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${hasActiveFacetFilters ? ' page-filter-button-has-selection' : ''}`}
+      aria-pressed={filterIsActive}
+      className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${filterIsActive ? ' page-filter-button-has-selection' : ''}`}
       aria-label={storeFilterLabel}
       title={storeFilterLabel}
       onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}
     ><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>;
-  }, [hasActiveFacetFilters, showStoreFilter, storeFilterLabel]);
+  }, [filterIsActive, showStoreFilter, storeFilterLabel]);
   useTopbarMobileTrailingAction(mobileFilterAction);
 
   const storeFilterMenu = () => <>
@@ -421,13 +447,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       {showStoreFilter && <button
         type="button"
         data-filter-popover-trigger="true"
-        aria-pressed={hasActiveFacetFilters}
-        className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button store-filter-desktop-trigger${hasActiveFacetFilters ? ' page-filter-button-has-selection' : ''}`}
+        aria-pressed={filterIsActive}
+        className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button store-filter-desktop-trigger${filterIsActive ? ' page-filter-button-has-selection' : ''}`}
         aria-label={storeFilterLabel}
         title={storeFilterLabel}
         onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: storeFilterLabel } }))}
       ><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>}
-      {showStoreFilter && <FilterPopover label={storeFilterLabel} active={hasActiveFacetFilters} hideTrigger popoverClassName="store-filter-popover">{storeFilterMenu}</FilterPopover>}
+      {showStoreFilter && !videoTab && <FilterPopover label={storeFilterLabel} active={hasActiveFacetFilters} hideTrigger popoverClassName="store-filter-popover">{storeFilterMenu}</FilterPopover>}
     </div>
   );
 
@@ -438,6 +464,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   );
 
   function browseCategory(filter: StoreFilter, nextSort: StoreSort = 'release-date') {
+    setVideoTab(false);
     setActiveFilter(filter);
     setSortBy(nextSort);
     setTypeFilter('all');
@@ -456,12 +483,14 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     document.querySelector<HTMLElement>('.app-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function browseBeats() {
-    setActiveFilter('music');
-    setSortBy('release-date');
-    setTypeFilter('Beat');
-    setCreatorFilter('all');
+  function browseVideos() {
+    setVideoTab(true);
+    setActiveFilter('all');
     setQuery('');
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', 'videos');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
     document.querySelector<HTMLElement>('.app-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -477,9 +506,10 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     return <RouteLoading label="Loading Discover" />;
   }
 
-  const discoverOptions = MOBILE_DISCOVER_CATEGORIES;
+  const discoverOptions = mobile ? MOBILE_DISCOVER_CATEGORIES.filter(option => option.category !== 'games') : MOBILE_DISCOVER_CATEGORIES;
   function discoverOptionSelected(option: (typeof MOBILE_DISCOVER_CATEGORIES)[number]) {
-    if (option.category === 'videos') return false;
+    if (option.category === 'videos') return videoTab;
+    if (videoTab) return false;
     return category === 'all'
       ? option.category === 'music'
           ? effectiveFilter === 'music' && !browsingBeats
@@ -489,9 +519,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const discoverTopbarTabs = discoverOptions.map(option => ({
     id: option.category,
     label: option.label,
-    href: category === 'all' && option.category !== 'videos' ? undefined : option.href,
-    onClick: category === 'all' && option.category !== 'videos'
-      ? () => browseCategory(option.filter)
+    href: category === 'all' && frontDoor ? undefined : option.href,
+    onClick: category === 'all' && frontDoor
+      ? () => option.category === 'videos' ? browseVideos() : browseCategory(option.filter)
       : undefined,
     active: discoverOptionSelected(option),
     variant: 'section' as const,
@@ -502,14 +532,14 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     <SectionTabs ariaLabel="Discover categories" dockToTopbar toolbarSpacing topbarTabs={discoverTopbarTabs}>
       {discoverOptions.map(option => {
         const selected = discoverOptionSelected(option);
-        if (option.category === 'videos') {
+        if (option.category === 'videos' && (category !== 'all' || !frontDoor)) {
           return <SectionTab key={option.category} href={option.href} active={selected}>{option.label}</SectionTab>;
         }
         return category === 'all' ? (
           <SectionTab
             key={option.category}
             active={selected}
-            onClick={() => browseCategory(option.filter)}
+            onClick={() => option.category === 'videos' ? browseVideos() : browseCategory(option.filter)}
           >
             {option.label}
           </SectionTab>
@@ -532,6 +562,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
       {mobileDiscoverRail}
     </div>
   );
+
+  if (frontDoor && videoTab) {
+    return <PageShell><main className="app-page store-app-page store-home-page">
+      {storeOpening}
+      <VideosBrowseApp onFilterActiveChange={setVideoFilterActive} />
+    </main></PageShell>;
+  }
 
   if (category === 'all') {
     const musicProducts = products.filter(product => getProductExperience(product) === 'music' && !isBeatProduct(product));
@@ -583,9 +620,9 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
                     <CreatorCarousel creators={newCreators} preferredTabForCreator={id => preferredCreatorContentTab(id, products)} />
                   </HubSection>}
                   {homeVideoPreviews.length > 0 && <HomeVideoShelf videos={homeVideoPreviews} onBrowse={() => router.push('/videos')} />}
-                  {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
                   {assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}
-                  {gameShelf.length > 0 && <HomeProductShelf title="Browse Games" products={gameShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('interactive')} singleLineTitles={frontDoor} />}
+                  {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
+                  {!mobile && gameShelf.length > 0 && <HomeProductShelf title="Browse Games" products={gameShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('interactive')} singleLineTitles={frontDoor} />}
                 </div>
               </>}
             </>
@@ -661,6 +698,14 @@ function HomeProductShelf({ title, products, ownedProductIds, onBrowse, singleLi
   singleLineTitles: boolean;
 }) {
   return <HubSection title={title} action={<Ui44SectionArrow label={`Open ${title}`} onClick={onBrowse} />}>
-    <ProductGrid className="store-mobile-shelf">{products.map(product => <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle={singleLineTitles} />)}</ProductGrid>
+    <ProductGrid className="store-mobile-shelf">{products.map(product => <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle={singleLineTitles} subtitleOverride={homeShelfTypeLabel(product)} />)}</ProductGrid>
   </HubSection>;
+}
+
+function homeShelfTypeLabel(product: Product) {
+  if (getProductExperience(product) === 'interactive') return 'Interactive Experience';
+  const label = product.browse_type?.label?.trim() || product.item_type?.trim() || 'Item';
+  if (/^sample packs?$/i.test(label)) return 'Sample Pack';
+  if (/^instrumental$/i.test(label)) return 'Beat';
+  return label;
 }

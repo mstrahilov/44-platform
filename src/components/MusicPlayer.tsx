@@ -6,6 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, us
 import { recordItemPlay } from '@/lib/domain/playAnalytics';
 import { Ui44RangeInput } from '@/components/ui44/Inputs';
 import { artworkBackdrop, DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
+import { radioClockPosition, type RadioClockAnchor } from '@/lib/radioClock';
+import { loadRadioBundle, loadRadioStation } from '@/lib/radio';
 
 export type MusicQueueTrack = {
   id: string;
@@ -19,6 +21,7 @@ export type MusicQueueTrack = {
   artistHref?: string | null;
   releaseHref?: string | null;
   playbackMode?: 'standard' | 'radio';
+  playlistEntryId?: string;
 };
 
 export const MUSIC_TRACK_STARTED_EVENT = '44:music-track-started';
@@ -46,7 +49,8 @@ type MusicPlayerContextValue = {
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
   playQueue: (tracks: MusicQueueTrack[], index?: number, startTimeSeconds?: number) => void;
-  updateRadioQueue: (tracks: MusicQueueTrack[]) => void;
+  playRadio: (tracks: MusicQueueTrack[], anchor?: RadioClockAnchor) => void;
+  updateRadioQueue: (tracks: MusicQueueTrack[], anchor?: RadioClockAnchor) => void;
   toggleTrack: (tracks: MusicQueueTrack[], index: number) => void;
   queueNext: (track: MusicQueueTrack) => void;
   queueReleaseNext: (tracks: MusicQueueTrack[]) => void;
@@ -274,6 +278,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const preloadedAudioRef = useRef<HTMLAudioElement | null>(null);
   const queueRef = useRef<MusicQueueTrack[]>([]);
+  const radioStationRef = useRef<{ tracks: MusicQueueTrack[]; anchor?: RadioClockAnchor } | null>(null);
   const currentIndexRef = useRef(-1);
   const startTrackRef = useRef<StartTrack>(() => {});
   const restoreTimeRef = useRef<number | null>(null);
@@ -363,6 +368,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       const completedIndex = currentIndexRef.current;
       const completedTrack = queueRef.current[completedIndex];
       if (completedTrack) emitMusicTrackEvent(MUSIC_TRACK_COMPLETED_EVENT, completedTrack, completedIndex, 'auto');
+      if (completedTrack?.playbackMode === 'radio' && radioStationRef.current) {
+        const station = radioStationRef.current;
+        const live = radioClockPosition(station.tracks, station.anchor, Date.now() + 150);
+        if (live.index >= 0) startTrackRef.current(station.tracks, live.index, 'auto', live.offsetSeconds);
+        return;
+      }
       const nextIndex = currentIndexRef.current + 1;
       const nextTrack = queueRef.current[nextIndex];
       if (nextTrack) {
@@ -705,7 +716,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     const playable = nextQueue.filter(track => track.audioUrl);
     if (!playable.length) return;
 
-    const requestedIndex = requestedTrack ? playable.findIndex(track => track.id === requestedTrack.id) : -1;
+    const requestedIndex = requestedTrack ? playable.findIndex(track => requestedTrack.playlistEntryId
+      ? track.playlistEntryId === requestedTrack.playlistEntryId : track.id === requestedTrack.id) : -1;
     const nextIndex = requestedIndex >= 0
       ? requestedIndex
       : Math.max(0, Math.min(index, playable.length - 1));
@@ -744,13 +756,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   });
 
   function playQueue(nextQueue: MusicQueueTrack[], index = 0, startTimeSeconds = 0) {
+    radioStationRef.current = null;
     startTrack(nextQueue, index, 'queue', startTimeSeconds);
   }
 
-  const updateRadioQueue = useCallback((nextQueue: MusicQueueTrack[]) => {
+  const playRadio = useCallback((tracks: MusicQueueTrack[], anchor?: RadioClockAnchor) => {
+    if (!tracks.length) return;
+    radioStationRef.current = { tracks, anchor };
+    const live = radioClockPosition(tracks, anchor);
+    if (live.index >= 0) startTrackRef.current(tracks, live.index, 'queue', live.offsetSeconds);
+  }, []);
+
+  const updateRadioQueue = useCallback((nextQueue: MusicQueueTrack[], anchor?: RadioClockAnchor) => {
     const current = queueRef.current[currentIndexRef.current];
     if (current?.playbackMode !== 'radio' || !nextQueue.length || nextQueue.some(track => track.playbackMode !== 'radio')) return;
-    const nextIndex = nextQueue.findIndex(track => track.id === current.id && track.audioUrl === current.audioUrl);
+    radioStationRef.current = { tracks: nextQueue, anchor };
+    const nextIndex = nextQueue.findIndex(track => (current.playlistEntryId
+      ? track.playlistEntryId === current.playlistEntryId : track.id === current.id) && track.audioUrl === current.audioUrl);
     if (nextIndex < 0) return;
     if (queueRef.current.length === nextQueue.length && queueRef.current.every((track, index) =>
       track.id === nextQueue[index].id && track.audioUrl === nextQueue[index].audioUrl && track.durationSeconds === nextQueue[index].durationSeconds)) return;
@@ -759,6 +781,69 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setQueue(nextQueue);
     setCurrentIndex(nextIndex);
   }, []);
+
+  const radioIsPlaying = currentTrack?.playbackMode === 'radio' && isPlaying;
+  useEffect(() => {
+    if (!radioIsPlaying) return;
+    let cancelled = false;
+    let refreshing = false;
+
+    function synchronize() {
+      const station = radioStationRef.current;
+      const audio = audioRef.current;
+      const current = queueRef.current[currentIndexRef.current];
+      if (!station || !audio || audio.paused || audio.seeking || audio.readyState < 2 || current?.playbackMode !== 'radio') return;
+      const live = radioClockPosition(station.tracks, station.anchor);
+      const target = station.tracks[live.index];
+      if (!target) return;
+      if (target.playlistEntryId !== current.playlistEntryId || target.id !== current.id) {
+        startTrackRef.current(station.tracks, live.index, 'auto', live.offsetSeconds);
+      } else if (Math.abs(audio.currentTime - live.offsetSeconds) > 2) {
+        try { audio.currentTime = live.offsetSeconds; } catch { /* Retry on the next clock tick. */ }
+      }
+    }
+
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const station = await loadRadioStation(true);
+        let rotation = await loadRadioBundle();
+        if (rotation.rotationKey !== station.rotationKey) rotation = await loadRadioBundle(true);
+        if (cancelled || rotation.rotationKey !== station.rotationKey || !station.anchor) return;
+        updateRadioQueue(rotation.tracks.map(track => ({
+          id: track.trackId, playlistEntryId: track.playlistEntryId, title: track.title,
+          artist: track.artistName, releaseTitle: track.releaseTitle, artworkUrl: track.coverUrl,
+          audioUrl: track.audioUrl, durationSeconds: track.durationSeconds, productId: track.productId,
+          playbackMode: 'radio',
+        })), station.anchor);
+        synchronize();
+      } catch {
+        // Continue on the last valid clock while the network recovers.
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    synchronize();
+    const clockTimer = window.setInterval(synchronize, 2000);
+    const refreshTimer = window.setInterval(() => void refresh(), 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        synchronize();
+        void refresh();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(clockTimer);
+      window.clearInterval(refreshTimer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+    };
+  }, [radioIsPlaying, updateRadioQueue]);
 
   function toggleTrack(nextQueue: MusicQueueTrack[], index: number) {
     const nextTrack = nextQueue[index];
@@ -883,6 +968,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    if (radioStationRef.current) {
+      const station = radioStationRef.current;
+      const live = radioClockPosition(station.tracks, station.anchor);
+      if (live.index >= 0) startTrack(station.tracks, live.index, 'queue', live.offsetSeconds);
+      return;
+    }
+
     const totalDuration = currentQueue.reduce((sum, track) => sum + Math.max(0, track.durationSeconds ?? 0), 0);
     if (totalDuration <= 0) {
       startTrack(currentQueue, Math.max(0, currentIndexRef.current), 'queue');
@@ -975,6 +1067,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     expanded,
     setExpanded,
     playQueue,
+    playRadio,
     updateRadioQueue,
     toggleTrack,
     queueNext,

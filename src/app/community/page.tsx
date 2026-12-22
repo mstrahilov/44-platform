@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
 import { CommunityMentionSelect } from '@/components/CommunityPostTagSelect';
@@ -56,6 +56,7 @@ import {
 } from '@/lib/social';
 import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 
 type CommunityProfileState = {
   userId: string;
@@ -136,11 +137,18 @@ function CommunityPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const isMobile = useMobileViewport();
   const userId = user?.id ?? null;
   const [posts, setPosts] = useState<CommunityV11Post[]>([]);
   const [items, setItems] = useState<CommunityCatalogItem[]>([]);
   const [recentMembers, setRecentMembers] = useState<Awaited<ReturnType<typeof listRecentCommunityMembers>>>([]);
   const [postsLoading, setPostsLoading] = useState(true);
+  const [nextFeedOffset, setNextFeedOffset] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pageError, setPageError] = useState('');
+  const feedGeneration = useRef(0);
+  const pageInFlight = useRef(false);
+  const feedSentinel = useRef<HTMLDivElement>(null);
   const [replyCounts, setReplyCounts] = useState<CountMap>({});
   const [repliersMap, setRepliersMap] = useState<LikersMap>({});
   const [likes, setLikes] = useState<LikeRow[]>([]);
@@ -196,10 +204,15 @@ function CommunityPageContent() {
     }).catch(() => undefined);
 
     async function fetchCommunity() {
+      feedGeneration.current += 1;
+      pageInFlight.current = false;
+      setLoadingMore(false);
+      setNextFeedOffset(null);
+      setPageError('');
       setPostsLoading(true);
       setError('');
       try {
-        const feed = await loadCommunityFeed(myPostsAuthorId ?? undefined);
+        const feed = await loadCommunityFeed(myPostsAuthorId ?? undefined, isMobile ? { offset: 0, limit: 80 } : undefined);
         if (!alive) return;
         const localPosts = communityV11LocalPreviewEnabled ? listLocalCommunityPosts() : [];
         const localReplyRows = localPosts.flatMap(post => listLocalCommunityReplies(post.id).map(reply => ({
@@ -217,6 +230,7 @@ function CommunityPageContent() {
           ...repliersByPost(localReplyRows),
         });
         setLikes(feed.likes);
+        setNextFeedOffset(feed.nextOffset);
       } catch (loadError) {
         if (!alive) return;
         setError(loadError instanceof Error ? loadError.message : 'Could not load Community posts.');
@@ -225,7 +239,47 @@ function CommunityPageContent() {
     }
     void fetchCommunity();
     return () => { alive = false; };
-  }, [myPostsAuthorId]);
+  }, [myPostsAuthorId, isMobile]);
+
+  const loadNextPage = useCallback(async () => {
+    if (!isMobile || nextFeedOffset === null || pageInFlight.current) return;
+    const generation = feedGeneration.current;
+    pageInFlight.current = true;
+    setLoadingMore(true);
+    setPageError('');
+    try {
+      const feed = await loadCommunityFeed(myPostsAuthorId ?? undefined, { offset: nextFeedOffset, limit: 50 });
+      if (generation !== feedGeneration.current) return;
+      setPosts(current => {
+        const known = new Set(current.map(post => post.id));
+        return [...current, ...feed.posts.filter(post => !known.has(post.id))];
+      });
+      setReplyCounts(current => ({ ...current, ...countById(feed.replies, 'post_id') }));
+      setRepliersMap(current => ({ ...current, ...repliersByPost(feed.replies) }));
+      setLikes(current => {
+        const known = new Set(current.map(like => `${like.post_id}:${like.profile_id}`));
+        return [...current, ...feed.likes.filter(like => !known.has(`${like.post_id}:${like.profile_id}`))];
+      });
+      setNextFeedOffset(feed.nextOffset);
+    } catch {
+      if (generation === feedGeneration.current) setPageError('Could not load more posts.');
+    } finally {
+      if (generation === feedGeneration.current) {
+        pageInFlight.current = false;
+        setLoadingMore(false);
+      }
+    }
+  }, [isMobile, myPostsAuthorId, nextFeedOffset]);
+
+  useEffect(() => {
+    const target = feedSentinel.current;
+    if (!isMobile || nextFeedOffset === null || loadingMore || pageError || !target || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) void loadNextPage();
+    }, { rootMargin: '300px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isMobile, nextFeedOffset, loadingMore, pageError, loadNextPage]);
 
   useEffect(() => {
     if (!userId) return;
@@ -663,6 +717,14 @@ function CommunityPageContent() {
                   </div>
                 );
               })
+            )}
+            {isMobile && nextFeedOffset !== null && (
+              <div ref={feedSentinel}>
+                <button type="button" className="ui44-button" disabled={loadingMore} onClick={() => { void loadNextPage(); }}>
+                  {loadingMore ? 'Loading…' : pageError ? 'Retry loading posts' : 'Load more'}
+                </button>
+                {pageError && <span role="status">{pageError}</span>}
+              </div>
             )}
           </section>
           <aside className="community-v11-aside" aria-label="New members">

@@ -1,11 +1,161 @@
 # 44OS MILESTONES
 
-Updated: 2026-12-20. Owner: 44OS product owner.
+Updated: 2026-12-22. Owner: 44OS product owner.
 
 Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
 for completed significant work.
 
+The [mobile design values reference](44OS_MOBILE_DESIGN_VALUES.md) collects
+web spacing, radius and component measurements for native review. Record
+accepted iOS changes and device evidence in the active tasks below.
+
 ## Current focus
+
+- [ ] **Community main feed and filters — Owner review pending 2026-12-22:**
+  Added My Posts below All Posts on iOS and aligned the option popover,
+  card spacing, action symbols and mobile release title. The final mobile
+  web card gap and native stack spacing are both 8. Mobile web loads
+  80 posts initially and 50 on subsequent pages. Feed avatars are 32 with
+  a 10-unit author gap, and mobile web has no avatar border. Web typecheck
+  and production build passed, with one existing lint warning. Swift syntax
+  and the focused iPhone 17 My Posts UI test passed. The unit suite passed
+  426 of 431 tests, with five failures in Studio, account, root toolbar and
+  cart checks. Visual review is reserved for the owner.
+  The latest spacing pass uses 16-unit card insets and content gaps,
+  10 units from avatar to name, and 26 units from release to action
+  icon boxes. Owner comparison remains pending.
+  The latest action layout aligns the heart with the avatar and places
+  its center 32 units from the content above and card bottom. Native
+  symbols now use the mobile web shapes and stroke width.
+  The filled native reply is explicitly white, and the menu and bookmark
+  columns are aligned. Mobile web menu dots are white and thicker.
+  The latest iPhone 17 Debug build launched successfully for owner review.
+
+- [ ] **Library collection and filters — Owner review pending 2026-12-22:** The
+  native main Library now uses the Search, Library and Filter Library toolbar
+  without category tabs. Sort, Format and Creator use one filter menu.
+  Format changes retain matching creators and reset incompatible selections.
+  Saved items and playlists share a two-column grid with 16pt side insets,
+  14pt gaps, square 18pt artwork without borders, and 12pt/4pt text spacing.
+  Playlist creation remains in the add-to-playlist flow. The iPhone 17 Debug
+  build displayed the signed-in account's Library. Swift syntax and the
+  focused main-filter UI test passed. The unit suite passed 426 tests with
+  five existing failures in Studio, account, root toolbar and cart checks.
+  Detail pages remain deferred.
+
+- [x] **Library search — User-accepted 2026-12-22:** Search opens a dedicated
+  native destination with a left search field, right Close control and live
+  flat Library cards. Empty queries show no suggestions. Search ignores
+  collection filters while open and restores them on close. The focused
+  iPhone 17 UI test verified matching saved items and Close. Home search is
+  unchanged.
+
+- [x] **Radio artwork press feedback — User-accepted 2026-12-22:** Web now uses
+  the native 0.97 scale and 150ms ease-out timing. Short taps remain visible
+  and reduced-motion users get opacity feedback. Typecheck and lint passed.
+  The owner accepted Radio and moved to Library. The iPhone 17 Debug rebuild
+  launched with platform configuration and displayed the signed-in Library.
+
+- [ ] **Mobile web navigation — Owner review pending:** The 62px bar retains
+  its height with a 5px symbol-to-label gap. Home, Community, Radio, Library
+  and Account use custom symbols in a shared 23px frame. Selected symbols
+  and labels use primary text, with the tab rail's secondary gray for
+  unselected items. Symbol shapes remain filled in both states. Home is
+  visually scaled to 122%. The vintage Radio uses
+  148% horizontal and 122% vertical scaling for comparison. Library now
+  uses the same scale with a solid front rectangle. Account uses Home's
+  uniform scale and shares the bottom baseline.
+  Community is scaled to 148%
+  horizontally and 122% vertically to widen its silhouette.
+  Review symbol proportions and spacing on mobile.
+
+- [x] **Radio mobile alignment — User-accepted 2026-12-22:** Native Radio now
+  places Play/Stop at the leading toolbar position and Add to Playlist and
+  Share in the trailing options menu. The centered hero uses the web's
+  64pt side inset, 18pt artwork radius, 32pt artwork-to-title gap and 4pt
+  title-to-artist gap. Titles stay on one line and scroll during playback
+  when needed. The title and artist retain their destination links.
+  iPhone 17 Debug build and focused Radio UI test passed. Swift syntax
+  passed. Native artwork now follows the track with a blurred backdrop matching
+  web. Artwork taps toggle Play/Stop on both platforms with press feedback.
+  Both players follow the station clock and periodically correct drift.
+  Web build, typecheck, lint and contracts passed. Native unit tests passed
+  426 with five existing account, shell and Studio failures. Browser controls
+  and focused native Radio UI checks passed. The owner accepted the visual
+  changes. Direct cross-device audio timing remains unmeasured.
+
+- [ ] **Radio Add to Playlist — save verification:** iOS opens the shared
+  playlist sheet for the current station track. A signed-in simulator fixture
+  verified the picker opens. Signed-out listeners see a sign-in explanation.
+  The Radio options use an anchored iOS popover with equal side padding.
+  Mobile web uses a 16px edge-to-text inset for Radio options. Verify a save
+  and resulting Library entry with an authorized test account before marking
+  the live save flow verified.
+
+- [x] **Mobile Discover alignment — User-accepted 2026-12-22:** Home tabs use Featured, Music, Videos,
+  Assets and Books in that order. Games remain available on desktop web and
+  are hidden from mobile discovery and Library. Web Videos uses the shared
+  Discover rail and filter, with the same content inset as catalog tabs.
+  Native Home and profile rails scroll to the screen edges with 16pt content
+  insets. Home now distributes tabs across the available width when they fit,
+  and uses natural widths when scrolling is needed. Mobile web uses a 3px
+  selected underline and retains gray unselected labels. The owner accepted the
+  web video spacing. The focused iPhone 17
+  Discover UI test passed. The native unit suite passed 422 and failed five
+  existing account, shell and Studio assertions. The owner completed the
+  side-by-side mobile web and iOS Home review.
+
+- [x] **Calendar mobile alignment — User-accepted 2026-12-22:** Web calendar now uses the shared 16px
+  outer inset without a second inner inset. Month controls align with toolbar
+  control centers, and weeks run Monday through Sunday. Browser measurements
+  confirmed 16px edges and 44px control alignment. Native weeks now start
+  Monday, and month controls have 44pt frames. Both clients show single-line
+  calendar row titles and emphasize today. Native rows use the 16pt mobile
+  web panel radius. Focused iPhone 17 calendar UI test passed. The owner
+  completed the side-by-side mobile web and iOS Calendar review.
+
+- [ ] **Circular avatar framing:** Shared iOS avatars and notification avatars
+  use top-centered cover framing to match web. Web circular identity styles
+  use the same positioning. Browser computed styles confirmed cover and top
+  center. Native visual acceptance remains open.
+
+- [x] **Global Search mobile alignment — User-accepted 2026-12-22:** Web live results replace suggested
+  searches. Web and iOS use the Members heading for all published account
+  roles. Native category headings, artwork grids and search controls are
+  implemented. Both clients use 32pt/px between sections and 12pt/px from
+  headings to content. Browser measurements confirmed the section gap.
+  Focused native Search UI verification passed. The owner completed the
+  side-by-side mobile web and iOS Search review.
+  Native search now includes visible published posts by matching author ID
+  when searching a member name, handle or slug.
+
+  Acceptance covers Home, Search and Calendar on mobile web and iPhone 17
+  Simulator, using the local working trees based on web `1edef8a2` and iOS
+  `dda7393` (Debug 1.1, build 7). The owner confirmed visual and interaction
+  symmetry after the fixes. Production deployment and Apple submission remain
+  separate approval gates.
+
+- [x] **Home / Discover iOS alignment:** Home layout, category tabs, filters,
+  square artwork and shelves are implemented in the native working tree.
+  Videos show one full-width preview per scroll page. Web Home Books, Assets
+  and Games now use type subtitles to match iOS. Debug build launched on
+  iPhone 17, and the focused primary-navigation UI test passed. Swift syntax,
+  web typecheck, build and catalog contract passed. The unit scheme passed
+  421 tests and failed five account, shell and Studio assertions. On
+  2026-12-22 the owner accepted Home after confirming card counts and requested
+  exclusion of the 44 identity from web New Creators. Web now uses the same
+  exclusion as iOS. Production release remains unapproved.
+  Circular web toolbar symbols use 24px frames for closer visual alignment
+  with iOS. Contextual ellipses and symbols outside the toolbar retain their
+  sizes. Mobile browser review is available.
+  The Home Calendar symbol now includes a date grid for closer visual
+  alignment with the native toolbar.
+  The owner accepted the 24px web toolbar symbol size in the mobile preview.
+
+- [ ] **Mobile web experience inventory and iOS comparison** — The
+  [page-by-page audit](44OS_MOBILE_WEB_EXPERIENCE_AUDIT.md) records the
+  current source baseline and phone-width observations. Conditional states,
+  remaining visual checks and native comparison decisions are open.
 
 - [ ] **Track collaborator credits:** Web Studio now supports per-track creator
   selection using the release-mention picker and compact audio controls. The

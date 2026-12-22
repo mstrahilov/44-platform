@@ -29,6 +29,7 @@ import {
 } from '@/lib/dockPreferences';
 import { useContextMenu, type ContextMenuEntry } from '@/components/ContextMenu';
 import { PublicArtwork } from '@/components/PublicArtwork';
+import { MobileNavigationSymbol } from '@/components/MobileNavigationSymbol';
 
 const RESIZE_STEP = 16;
 const EXPAND_DRAG_DISTANCE = 12;
@@ -383,11 +384,13 @@ export default function Sidebar() {
           <Link
             key={app.id}
             href={app.href}
-            className={activeMobileAppId === app.id ? 'mobile-dock-item mobile-dock-item-active' : 'mobile-dock-item'}
+            className={`mobile-dock-item${activeMobileAppId === app.id ? ' mobile-dock-item-active' : ''}`}
             aria-label={label}
             aria-current={activeMobileAppId === app.id ? 'page' : undefined}
           >
-            <span className={`mobile-dock-icon os-icon ${app.iconClass}`} aria-hidden="true" />
+            {(app.id === 'store' || app.id === 'community' || app.id === 'radio' || app.id === 'library' || app.id === 'you') && (
+              <MobileNavigationSymbol name={app.id} />
+            )}
             <span className="mobile-dock-label">{label}</span>
           </Link>
         ))}
