@@ -4,6 +4,22 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-22 — Close Community alignment
+
+- The owner accepted the Community feed, post page and nested reply chain.
+  New Post field spacing is 8pt on iOS, matching mobile web. The main
+  thread post now has a bookmark aligned below its menu on both platforms.
+- Focused iPhone 17 mention-selection and inline-reply/bookmark UI tests
+  passed. The Debug build launched successfully. Web typecheck and scoped
+  lint passed with one existing warning. The native suite passed 426/431
+  tests, with five existing failures in unrelated checks.
+- Home, Community, Radio and the main Library have owner acceptance.
+  Live Radio playlist-save verification remains separately tracked.
+- The empty conversation state now matches the single-line reply composer
+  height on mobile web and iOS. Mobile browser verification measured both
+  at 149.5px. Scoped lint, typecheck, Swift syntax and the iPhone 17 Debug
+  build passed. The owner accepted the final adjustment.
+
 ## 2026-12-22 — Align iOS Community Post replies
 
 - Open Reply controls now use the accent color for the bubble and label.

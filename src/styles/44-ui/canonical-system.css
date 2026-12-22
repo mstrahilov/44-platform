@@ -11600,15 +11600,47 @@ body:is(.theme-dark, .theme-light) .community-thread-empty {
   text-align: center;
 }
 
-body:is(.theme-dark, .theme-light) .community-thread-empty strong {
+body:is(.theme-dark, .theme-light) .community-thread-empty-message strong {
   color: var(--os-color-ink);
   font: 700 17px/22px var(--44ui-font-app);
 }
 
-body:is(.theme-dark, .theme-light) .community-thread-empty span {
+body:is(.theme-dark, .theme-light) .community-thread-empty-message span {
   margin-bottom: 8px;
   color: var(--os-color-ink-muted);
   font: 400 14px/20px var(--44ui-font-app);
+}
+
+.community-thread-empty .community-thread-empty-sizer {
+  display: none;
+}
+
+.community-thread-empty-message {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-empty {
+    padding: 0;
+    min-height: 0;
+    gap: 0;
+    align-content: stretch;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-empty .community-thread-empty-sizer {
+    display: grid;
+    grid-area: 1 / 1;
+    visibility: hidden;
+    pointer-events: none;
+    width: 100%;
+  }
+
+  .community-thread-v11 .community-thread-empty-message {
+    grid-area: 1 / 1;
+    padding: 16px;
+  }
 }
 
 body:is(.theme-dark, .theme-light) .community-thread-permalink {
@@ -15276,6 +15308,22 @@ body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-sym
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
+  }
+
+  /* Keep the root bookmark on the same trailing rail as its overflow menu. */
+  body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-root
+    .social-actions .social-action-save {
+    margin-inline-start: auto !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    flex: 0 0 44px !important;
+    justify-content: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-root
+    .social-actions .social-action-save .social-action-icon {
+    position: relative;
+    left: 6px;
   }
 
   body:is(.theme-dark, .theme-light) .community-thread-v11 .community-thread-root .community-post-card > .ui44-community-copy {

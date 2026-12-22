@@ -30,6 +30,10 @@ accepted iOS changes and device evidence in the active tasks below.
   The filled native reply is explicitly white, and the menu and bookmark
   columns are aligned. Mobile web menu dots are white and thicker.
   The latest iPhone 17 Debug build launched successfully for owner review.
+  The owner also accepted the empty thread height on mobile web and iOS.
+  Both use the single-line reply composer layout for sizing. A separate
+  mobile web review tab measured both states at 149.5px. Web lint and
+  typecheck, Swift syntax and the iPhone 17 Debug build passed.
 
 - [x] **Mobile web post page — Owner accepted 2026-12-22:**
   The root post shares the Community feed's mobile spacing, avatar and action
@@ -61,8 +65,13 @@ accepted iOS changes and device evidence in the active tasks below.
   toolbar-to-card inset matching mobile web. Swift syntax, the focused
   iPhone 17 reply UI test and both whitespace checks passed again. The unit
   suite remains at 426/431 passing.
+  The owner also accepted the final Community composer spacing and nested
+  reply chain. New Post fields use 8pt spacing, and the thread root has a
+  bookmark aligned below its menu on mobile web and iOS. The focused native
+  mention-selection and inline-reply/bookmark UI tests passed on iPhone 17.
+  Community is complete.
 
-- [ ] **Library collection and filters — Owner review pending 2026-12-22:** The
+- [x] **Library collection and filters — User-accepted 2026-12-22:** The
   native main Library now uses the Search, Library and Filter Library toolbar
   without category tabs. Sort, Format and Creator use one filter menu.
   Format changes retain matching creators and reset incompatible selections.

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { CenteredMessage, PageShell } from '@/components/Ui';
 import { CommunitySetupGate } from '@/components/CommunitySetupGate';
 import {
@@ -25,6 +26,8 @@ import {
   deleteDiscussion,
   deleteDiscussionReply,
   loadDiscussionThread,
+  loadSavedCommunityPostIds,
+  setCommunityPostSaved,
   setDiscussionLike,
   setReplyLike,
   updateDiscussionReply,
@@ -32,6 +35,10 @@ import {
 } from '@/lib/domain/community';
 import {
   COMMUNITY_INTENT_LABELS,
+  communityPostSavesEnabled,
+  communityV11LocalPreviewEnabled,
+  listLocalCommunitySavedPostIds,
+  setLocalCommunityPostSaved,
   createLocalCommunityReply,
   inferCommunityIntent,
   removeLocalCommunityPost,
@@ -78,6 +85,7 @@ export default function CommunityThreadPage() {
   const { id, replyId } = useParams<{ id: string; replyId?: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const isMobile = useMobileViewport();
   const userId = user?.id ?? null;
   useTopbarBack({ href: '/community', label: 'Community' });
   useTopbarTitle('Post');
@@ -93,6 +101,9 @@ export default function CommunityThreadPage() {
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [liking, setLiking] = useState(false);
+  const [savedPostIds, setSavedPostIds] = useState<Set<string>>(() => new Set());
+  const [savedOwner, setSavedOwner] = useState<string | null>(null);
+  const [savingPost, setSavingPost] = useState(false);
   const [replyLiking, setReplyLiking] = useState('');
   const [directLimit, setDirectLimit] = useState(COMMUNITY_THREAD_PAGE_SIZE);
   const [expandedBranchIds, setExpandedBranchIds] = useState<Set<string>>(new Set());
@@ -106,6 +117,28 @@ export default function CommunityThreadPage() {
   const replyDrafts = useRef(new Map<string, string>());
   const replySubmissionInFlight = useRef(false);
   const pendingReplySubmission = useRef<{ signature: string; id: string } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    if (!communityPostSavesEnabled || !userId) {
+      void Promise.resolve().then(() => {
+        if (alive) { setSavedPostIds(new Set()); setSavedOwner(null); }
+      });
+      return () => { alive = false; };
+    }
+    void loadSavedCommunityPostIds(userId).then(ids => {
+      if (alive) {
+        setSavedPostIds(new Set([...ids, ...listLocalCommunitySavedPostIds()]));
+        setSavedOwner(userId);
+      }
+    }).catch(() => {
+      if (alive && communityV11LocalPreviewEnabled) {
+        setSavedPostIds(listLocalCommunitySavedPostIds());
+        setSavedOwner(userId);
+      }
+    });
+    return () => { alive = false; };
+  }, [userId]);
 
   useEffect(() => {
     let alive = true;
@@ -312,6 +345,44 @@ export default function CommunityThreadPage() {
       current = threadModel.byId.get(current.parent_reply_id) ?? null;
     }
     return current;
+  }
+
+  function toggleThreadSave() {
+    if (!thread || !user || savingPost) {
+      if (!user) requireCommunityInteraction(() => {});
+      return;
+    }
+    requireCommunityInteraction(() => { void save(); });
+
+    async function save() {
+      if (!thread || !user) return;
+      setSavingPost(true);
+      setError('');
+      let wasSaved = false;
+      try {
+        const ids = savedOwner === user.id
+          ? savedPostIds
+          : new Set([...(await loadSavedCommunityPostIds(user.id)), ...listLocalCommunitySavedPostIds()]);
+        wasSaved = ids.has(thread.id);
+        setSavedPostIds(current => {
+          const next = new Set(savedOwner === user.id ? current : ids);
+          if (wasSaved) next.delete(thread.id); else next.add(thread.id);
+          return next;
+        });
+        setSavedOwner(user.id);
+        if (isLocalPost(thread)) setLocalCommunityPostSaved(thread.id, !wasSaved);
+        else await setCommunityPostSaved(thread.id, user.id, !wasSaved);
+      } catch (saveError) {
+        setSavedPostIds(current => {
+          const next = new Set(current);
+          if (wasSaved) next.add(thread.id); else next.delete(thread.id);
+          return next;
+        });
+        setError(saveError instanceof Error ? saveError.message : 'Could not update this saved post.');
+      } finally {
+        setSavingPost(false);
+      }
+    }
   }
 
   async function toggleLike() {
@@ -548,15 +619,20 @@ export default function CommunityThreadPage() {
 
   const intent = inferCommunityIntent(thread);
 
-  function renderComposer(parentId: string | null) {
-    if (!composerOpen || !user || !canInteract || replyingTo !== parentId) return null;
+  function renderComposer(parentId: string | null, sizingOnly = false) {
+    if (!sizingOnly && (!composerOpen || !user || !canInteract || replyingTo !== parentId)) return null;
     return (
-      <form className="community-inline-reply-composer" onSubmit={submitReply}>
+      <form
+        className={`community-inline-reply-composer${sizingOnly ? ' community-thread-empty-sizer' : ''}`}
+        aria-hidden={sizingOnly || undefined}
+        inert={sizingOnly || undefined}
+        onSubmit={sizingOnly ? event => event.preventDefault() : submitReply}
+      >
         <div className="community-inline-reply-avatar"><SocialAvatar profile={profile} /></div>
         <div className="community-inline-reply-author social-author-name">{authorDisplayName(profile)}</div>
         <textarea
-          ref={composerRef}
-          value={replyBody}
+          ref={sizingOnly ? undefined : composerRef}
+          value={sizingOnly ? '' : replyBody}
           onChange={event => {
             setReplyBody(event.target.value);
             replyDrafts.current.set(`${thread?.id}/${parentId ?? 'root'}`, event.target.value);
@@ -564,11 +640,11 @@ export default function CommunityThreadPage() {
           placeholder="Write a reply…"
           aria-label="Write a reply"
           rows={1}
-          disabled={submitting}
+          disabled={sizingOnly || submitting}
         />
         {replyError ? <p className="community-inline-reply-error" role="alert">{replyError}</p> : null}
         <div className="community-inline-reply-actions">
-          <OS44Button type="submit" className="os-button os-button-ghost os-button-compact" disabled={submitting || !replyBody.trim()}>
+          <OS44Button type="submit" className="os-button os-button-ghost os-button-compact" disabled={sizingOnly || submitting || !replyBody.trim()}>
             <span className="community-reply-submit-desktop">{submitting ? 'Replying…' : 'Reply'}</span>
             <span className="community-reply-submit-mobile">{submitting ? 'Posting…' : 'Post'}</span>
           </OS44Button>
@@ -598,6 +674,9 @@ export default function CommunityThreadPage() {
               repliers={repliers}
               onLike={toggleLike}
               onReplyClick={() => focusComposer(null)}
+              saved={savedOwner === userId && savedPostIds.has(thread.id)}
+              onSave={isMobile && communityPostSavesEnabled ? toggleThreadSave : undefined}
+              saveDisabled={savingPost}
               mobileReplyActionLabel
               repliesOpen={composerOpen && replyingTo === null}
               canDelete={isThreadAuthor}
@@ -622,8 +701,11 @@ export default function CommunityThreadPage() {
             {renderComposer(null)}
             {directReplies.length === 0 && !composerOpen ? (
               <div className="community-thread-empty">
-                <strong>Start the conversation.</strong>
-                <span>Be the first to reply.</span>
+                {renderComposer(null, true)}
+                <div className="community-thread-empty-message">
+                  <strong>Start the conversation.</strong>
+                  <span>Be the first to reply.</span>
+                </div>
               </div>
             ) : (
               visibleReplies.map(reply => {
