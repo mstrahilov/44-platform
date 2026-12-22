@@ -11,7 +11,7 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
-- [ ] **Community main feed and filters — Owner review pending 2026-12-22:**
+- [x] **Community main feed and filters — User-accepted 2026-12-22:**
   Added My Posts below All Posts on iOS and aligned the option popover,
   card spacing, action symbols and mobile release title. The final mobile
   web card gap and native stack spacing are both 8. Mobile web loads
@@ -20,16 +20,47 @@ accepted iOS changes and device evidence in the active tasks below.
   and production build passed, with one existing lint warning. Swift syntax
   and the focused iPhone 17 My Posts UI test passed. The unit suite passed
   426 of 431 tests, with five failures in Studio, account, root toolbar and
-  cart checks. Visual review is reserved for the owner.
+  cart checks. The owner accepted the main feed.
   The latest spacing pass uses 16-unit card insets and content gaps,
   10 units from avatar to name, and 26 units from release to action
-  icon boxes. Owner comparison remains pending.
+  icon boxes.
   The latest action layout aligns the heart with the avatar and places
   its center 32 units from the content above and card bottom. Native
   symbols now use the mobile web shapes and stroke width.
   The filled native reply is explicitly white, and the menu and bookmark
   columns are aligned. Mobile web menu dots are white and thicker.
   The latest iPhone 17 Debug build launched successfully for owner review.
+
+- [x] **Mobile web post page — Owner accepted 2026-12-22:**
+  The root post shares the Community feed's mobile spacing, avatar and action
+  styles while retaining connected corners. The inline reply author matches
+  the card header. Reply behavior and iOS are unchanged. Scoped lint,
+  typecheck and build passed. The example thread and composer opened in a
+  separate browser tab. The owner accepted the mobile web presentation.
+  The root now shares the feed's 4px icon-to-count and 24px action-group gaps.
+  Mobile thread reply actions show Reply in place of the reply count, with
+  the same heart and speech bubble shapes on the root and reply rows.
+  Thread speech bubbles remain outlined, with an 8px label gap and 17px text
+  raised 1px on both root and reply rows.
+  Action spacing follows the heart or its count, and reply headers center
+  the name, date and menu vertically with the avatar.
+
+- [x] **iOS Community Post parity — Owner accepted 2026-12-22:**
+  The thread uses inline, target-specific reply composers with retained drafts
+  and retry-safe submission. Root and reply actions share 20pt symbols and
+  17pt labels. Nested composers connect avatars with a 2pt hairline. The
+  thread retains its 22pt outer surface and 16pt insets. Swift syntax and the
+  iPhone 17 Debug build passed. The unit suite passed 426 of 431 tests, with
+  five existing failures in account, cart, root toolbar and Studio checks.
+  The focused iPhone 17 inline-reply UI test passed using offline fixtures.
+  Its screenshots verified the root and nested composer layouts. The broader
+  Community journey reached the thread successfully and then failed on an
+  unrelated New Post editor assertion. The latest Debug build was relaunched
+  on the existing iPhone 17 simulator for owner review.
+  The final polish uses the accent for the open Reply action and a 16pt
+  toolbar-to-card inset matching mobile web. Swift syntax, the focused
+  iPhone 17 reply UI test and both whitespace checks passed again. The unit
+  suite remains at 426/431 passing.
 
 - [ ] **Library collection and filters — Owner review pending 2026-12-22:** The
   native main Library now uses the Search, Library and Filter Library toolbar

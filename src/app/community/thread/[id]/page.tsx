@@ -569,7 +569,8 @@ export default function CommunityThreadPage() {
         {replyError ? <p className="community-inline-reply-error" role="alert">{replyError}</p> : null}
         <div className="community-inline-reply-actions">
           <OS44Button type="submit" className="os-button os-button-ghost os-button-compact" disabled={submitting || !replyBody.trim()}>
-            {submitting ? 'Replying…' : 'Reply'}
+            <span className="community-reply-submit-desktop">{submitting ? 'Replying…' : 'Reply'}</span>
+            <span className="community-reply-submit-mobile">{submitting ? 'Posting…' : 'Post'}</span>
           </OS44Button>
         </div>
       </form>
@@ -589,6 +590,7 @@ export default function CommunityThreadPage() {
           <div className="community-thread-root ui44-panel ui44-panel-glass">
             <SocialPostRow
               post={thread}
+              rowClassName="community-post-card"
               replyCount={directReplies.length}
               likeCount={likes.length}
               liked={likedByUser}
@@ -596,6 +598,7 @@ export default function CommunityThreadPage() {
               repliers={repliers}
               onLike={toggleLike}
               onReplyClick={() => focusComposer(null)}
+              mobileReplyActionLabel
               repliesOpen={composerOpen && replyingTo === null}
               canDelete={isThreadAuthor}
               canEdit={isThreadAuthor}
@@ -859,6 +862,7 @@ function ReplyRow({
       liked={liked}
       onLike={onLike}
       onReplyClick={onReply}
+      mobileReplyActionLabel
       repliesOpen={repliesOpen}
       canDelete={canDelete}
       canEdit={canDelete}

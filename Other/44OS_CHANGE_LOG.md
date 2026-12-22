@@ -4,6 +4,49 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-22 — Align iOS Community Post replies
+
+- Open Reply controls now use the accent color for the bubble and label.
+  The thread starts 16pt below the toolbar content boundary, matching mobile web.
+  Swift syntax and the focused iPhone 17 reply UI test passed. The unit
+  suite again passed 426/431 tests.
+- Replaced the thread's bottom reply control and reply sheet with inline
+  composers beneath the selected post or reply. Drafts survive toggling and
+  switching targets, and retries retain their submission identifier.
+- Unified thread action symbols and typography, aligned reply actions with
+  their text, and connected nested composer avatars with the 2pt hairline.
+- The iPhone 17 Debug build and Swift syntax check passed. The unit suite
+  passed 426 of 431 tests, with five existing failures outside this work.
+  The focused iPhone 17 inline-reply UI test passed against offline fixtures,
+  with root and nested screenshots reviewed. The broader Community journey
+  failed later on an unrelated New Post editor assertion. The latest Debug
+  build launched on the existing iPhone 17 simulator. Both repositories passed
+  whitespace checks. No release was performed.
+
+## 2026-12-22 — Align the mobile web post page
+
+- The owner accepted the main Community feed and filters. The thread's root
+  card now shares the feed's mobile geometry, action symbols and typography
+  while retaining its connected corners. The inline composer name matches
+  the header. Reply behavior and iOS remain unchanged.
+- Scoped lint, typecheck, production build and whitespace checks passed.
+  The example thread and composer opened in a separate browser tab.
+  Mobile visual acceptance remains pending. No deployment was performed.
+- Shared the feed's 4px icon-to-count and 24px action-group spacing with
+  the thread root on mobile web.
+- Mobile post and reply actions now show Reply beside the speech bubble
+  in place of its count. Reply rows use the main post's action symbols.
+- Thread speech bubbles stay outlined and Reply uses the heart count's
+  17px text and 4px icon gap.
+- The mobile thread's Reply label now has an 8px icon gap and sits 1px higher.
+- Thread action spacing follows the visible heart or its count. Reply
+  headers center the name, date and menu with the avatar.
+- Removed the thread root's inherited minimum action width and reserved
+  horizontal hit area without adding layout space.
+- Reply actions now start at the reply text column, using the same 8px
+  speech-bubble-to-Reply gap as the root post.
+- The mobile inline composer submits with a Post label.
+
 ## 2026-12-22 — Align the mobile Community feed
 
 - Added the native My Posts audience option and content-sized filter menu.

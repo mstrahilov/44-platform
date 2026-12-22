@@ -323,6 +323,7 @@ export function SocialPostRow({
   onOpenClick,
   onReplyClick,
   replyActionLabel,
+  mobileReplyActionLabel = false,
   repliesOpen = false,
   rowClickable = true,
   references = [],
@@ -368,6 +369,7 @@ export function SocialPostRow({
   onOpenClick?: () => void;
   onReplyClick?: () => void;
   replyActionLabel?: string;
+  mobileReplyActionLabel?: boolean;
   repliesOpen?: boolean;
   rowClickable?: boolean;
   references?: CommunityReference[];
@@ -615,13 +617,16 @@ export function SocialPostRow({
               type="button"
               className={replyActionLabel ? 'social-action social-action-reply-label ui44-row-action' : 'social-action ui44-row-action'}
               onClick={onReplyClick}
-              aria-label={`${replyCount} replies`}
+              aria-label={mobileReplyActionLabel ? `Reply to ${contentLabel.toLowerCase()} (${replyCount} replies)` : `${replyCount} replies`}
               aria-expanded={repliesOpen}
             >
               <ChatBubbleIcon filled={replyCount > 0} />
               {replyActionLabel
                 ? <span className="social-action-label">{replyActionLabel}</span>
-                : replyCount > 0 && <span className="social-action-count">{replyCount}</span>}
+                : <>
+                    {mobileReplyActionLabel && <span className="social-action-label social-action-mobile-reply-label">Reply</span>}
+                    {replyCount > 0 && <span className={mobileReplyActionLabel ? 'social-action-count social-action-mobile-reply-count' : 'social-action-count'}>{replyCount}</span>}
+                  </>}
             </button>
           ) : (
             <Link href={href} className="social-action social-action-icon-only ui44-row-action" aria-label={`${replyCount} replies`} onClick={stopRowNavigation}>
