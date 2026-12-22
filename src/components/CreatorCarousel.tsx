@@ -31,7 +31,7 @@ export function CreatorCarousel({ creators, preferredTabForCreator, releaseId }:
   preferredTabForCreator?: (id: string) => string | null;
   releaseId?: string;
 }) {
-  return <div className={`discover-creator-shelf creator-carousel${releaseId ? ' creator-carousel--collaborators' : ''}`}>
+  return <div className="discover-creator-shelf creator-carousel">
     {orderedCollaborators(creators, releaseId).map(creator => {
       const name = creatorName(creator);
       const tab = preferredTabForCreator?.(creator.id);
@@ -39,7 +39,7 @@ export function CreatorCarousel({ creators, preferredTabForCreator, releaseId }:
       return <Link key={creator.id} href={tab ? `${path}?tab=${tab}` : path} className="discover-creator-card" aria-label={`View ${name}'s profile`}>
         <span className="discover-creator-main">
           <span className="discover-creator-avatar">
-            {creator.avatar_url ? <PublicArtwork src={creator.avatar_url} alt="" sizes={releaseId ? '(max-width: 860px) 30vw, 240px' : '(max-width: 860px) 48vw, 240px'} /> : <span className="creator-carousel-initial">{name.slice(0, 1)}</span>}
+            {creator.avatar_url ? <PublicArtwork src={creator.avatar_url} alt="" sizes="(max-width: 860px) 48vw, 240px" /> : <span className="creator-carousel-initial">{name.slice(0, 1)}</span>}
           </span>
           <strong>{name}</strong>
         </span>

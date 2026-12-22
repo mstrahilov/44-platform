@@ -56,7 +56,7 @@ Studio preserves existing audio when editing credits. Public Store and Library
 track lists display linked collaborator names after the primary artist. The
 Collaborators carousel deduplicates profiles and follows first appearance in
 track order unless a release has a display-order override. It shares the Home
-creator carousel, with two Home cards and three collaborator cards visible on
+creator carousel, with two Home cards and two collaborator cards visible on
 mobile. Display ordering leaves track credits unchanged. Community and creator carousels show profile
 photos with the same top-centered square framing for legacy portrait uploads.
 

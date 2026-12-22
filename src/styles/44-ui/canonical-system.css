@@ -12612,10 +12612,6 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subti
     scroll-snap-type: x mandatory;
   }
 
-  body:is(.theme-dark, .theme-light) .discover-creator-shelf.creator-carousel--collaborators {
-    grid-auto-columns: calc((100% - 24px) / 3);
-  }
-
   .discover-creator-shelf.creator-carousel .discover-creator-card {
     scroll-snap-align: start;
   }

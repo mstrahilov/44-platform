@@ -15,7 +15,7 @@ for completed significant work.
   Local rollback fixture tests passed. Public Store and Library track credits,
   profile navigation, and the shared creator carousel are implemented locally.
   Store display and link navigation were checked in the browser. Mobile shows
-  two Home cards and three collaborator cards per view. Release 0001 has a
+  two Home cards and two collaborator cards per view. Release 0001 has a
   display-order override. Legacy portrait framing now matches Community.
   Production release verification remains open. The owner reported successful production
   migration execution. A read-only query confirmed track 4 retained its audio;

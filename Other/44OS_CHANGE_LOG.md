@@ -4,6 +4,10 @@ Updated: 2026-12-20. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-21 — Adjust mobile collaborator cards
+
+- Set item page collaborator carousels to two cards per view, matching Home.
+
 ## 2026-12-21 — Display public track collaborators
 
 - Renamed the section Collaborators. Mobile Home shows two cards and release
@@ -11,8 +15,7 @@ and maintenance rules live in [System](44OS_SYSTEM.md).
   in the carousel while retaining other credits in track order.
 - Added linked, comma-separated collaborator names to Store and Library track
   lists and a shared creator carousel ordered by first track appearance.
-- Mobile Home and Featured Collaborators carousels show three cards per view.
-  Unified Community and carousel photo framing for legacy portrait uploads.
+- Unified Community and carousel photo framing for legacy portrait uploads.
 - Locally verified Store credits and profile links in the browser. Inspected
   Community and Home image geometry. Production deployment remains unverified.
 
