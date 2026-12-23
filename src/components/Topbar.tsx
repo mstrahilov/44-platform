@@ -119,6 +119,12 @@ function labelForPath(path: string | null | undefined) {
 
 export function Topbar() {
   const pathname = usePathname();
+  const pageStartToolbar = Boolean(pathname && (
+    /^\/profile\/(?!edit$)[^/]+$/.test(pathname)
+    || /^\/store\/item\/[^/]+$/.test(pathname)
+    || /^\/library\/(?:item|music)\/(?!saved-tracks$)[^/]+$/.test(pathname)
+    || /^\/library\/playlists\/(?!new$)[^/]+$/.test(pathname)
+  ));
   const router = useRouter();
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -145,6 +151,20 @@ export function Topbar() {
   const [searchKey, setSearchKey] = useState('');
   const notifWrapRef = useRef<HTMLDivElement | null>(null);
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!pageStartToolbar) return;
+    const toolbar = document.querySelector<HTMLElement>('.os-topbar');
+    const scroller = document.querySelector<HTMLElement>('.app-main-content');
+    if (!toolbar || !scroller) return;
+    const update = () => toolbar.style.setProperty('--page-toolbar-scroll', `${Math.max(0, scroller.scrollTop)}px`);
+    update();
+    scroller.addEventListener('scroll', update, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', update);
+      toolbar.style.removeProperty('--page-toolbar-scroll');
+    };
+  }, [pageStartToolbar, pathname]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -447,7 +467,6 @@ export function Topbar() {
 
   const notifications = notificationState && notificationState.userId === userId ? notificationState.rows : [];
   const visibleNotifications = notifications.filter(notification => (
-    notification.kind !== 'message' &&
     notificationIsEnabled(notification) &&
     !hiddenNotificationIds.has(notification.id)
   ));
@@ -688,7 +707,7 @@ export function Topbar() {
 
   return (
     <>
-      <div className={`os-topbar os-topbar-mode-${mobileTopbarState.mode}${hasSectionTabs ? ' os-topbar-has-section-tabs' : ''}${topbarOverlay ? ' os-topbar-overlay' : ''}`}>
+      <div className={`os-topbar os-topbar-mode-${mobileTopbarState.mode}${pageStartToolbar ? ' os-topbar-page-start' : ''}${hasSectionTabs ? ' os-topbar-has-section-tabs' : ''}${topbarOverlay ? ' os-topbar-overlay' : ''}`}>
         <div className="os-topbar-left">
           <Link href="/" className="os-mobile-logo os-mobile-brand-logo" aria-label="44OS Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}

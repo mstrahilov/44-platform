@@ -7716,15 +7716,6 @@ body:is(.theme-dark, .theme-light)
   box-shadow: inset 3px 0 0 color-mix(in srgb, var(--os-color-accent) 76%, var(--os-color-ink));
 }
 
-.notification-page-new-dot {
-  justify-self: center;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--os-color-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--os-color-accent) 14%, transparent);
-}
-
 .profile-edit-input:focus,
 .profile-edit-input:focus-visible,
 .os-topbar-search-input:focus,

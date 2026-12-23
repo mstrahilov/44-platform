@@ -107,7 +107,7 @@ export function WebPushNotificationPrompt() {
   );
 }
 
-export function WebPushSettingsRow() {
+export function WebPushSettingsRow({ title = 'Device Notifications' }: { title?: string }) {
   const { state, busy, enable, disable } = useWebPushState();
   const supported = state !== 'unsupported';
   const description = state === 'enabled'
@@ -121,7 +121,7 @@ export function WebPushSettingsRow() {
   return (
     <div className="settings-row ui44-list-row ui44-list-row-settings">
       <div className="settings-row-copy">
-        <div className="os-type-card-title">Device Notifications</div>
+        <div className="os-type-card-title">{title}</div>
         <div className="os-type-body-small">{description}</div>
       </div>
       {supported && state !== 'denied' ? (

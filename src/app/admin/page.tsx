@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { HubHero, PageShell, RouteLoading, SectionHeader } from '@/components/Ui';
+import { HubHero, PageShell, RouteLoading } from '@/components/Ui';
 import { Ui44Panel } from '@/components/ui44/Spacing';
 import { Ui44RowChevron } from '@/components/ui44/Rows';
 import { AdminAccessBoundary } from '@/components/admin/AdminPrimitives';
@@ -48,20 +48,13 @@ function AdminDashboard() {
       <AdminStat href="/admin/people" label="Creator Requests" value={summary ? (summary.pending_creator_request_count ?? 0) : '—'} />
     </div>
 
-    <section className="dashboard-section">
-      <SectionHeader title="Administration" />
+    <section className="dashboard-section admin-nav-panel" aria-label="Admin navigation">
       <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
-        <AdminNavRow href="/admin/people" title="Users" />
+        <AdminNavRow href="/admin/home" title="Featured" />
         <AdminNavRow href="/admin/content" title="Releases" />
-        <AdminNavRow href="/admin/home" title="Featured Release" />
-      </div>
-    </section>
-
-    <section className="dashboard-section">
-      <SectionHeader title="Resources" />
-      <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
-        <AdminNavRow href="/team/brand" title="Handbook" meta="" />
+        <AdminNavRow href="/admin/people" title="Users" />
         <AdminNavRow href="/team/brand?download=1" title="Brand Kit" meta="" />
+        <AdminNavRow href="/team/brand" title="Handbook" meta="" />
         <AdminNavRow href="/admin/social-media" title="Social Media" meta="" />
       </div>
     </section>

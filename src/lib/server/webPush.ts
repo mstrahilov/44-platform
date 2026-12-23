@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import webPush from 'web-push';
 import { commerceAdminClient } from './commerce';
+import { WEB_PUSH_PREFERENCE_FOR_EVENT } from '@/lib/notificationKinds';
 
 type PushDelivery = {
   delivery_id: string;
@@ -58,6 +59,16 @@ function payloadFor(delivery: PushDelivery) {
       url: `/inbox?conversation=${encodeURIComponent(stringValue(delivery.metadata, 'conversation_id'))}`,
     };
   }
+  if (delivery.event_type === 'like_received') {
+    return {
+      title: `${actor} liked your post`,
+      body: stringValue(delivery.metadata, 'post_body') || 'Someone liked your Community post.',
+      url: `/community/thread/${stringValue(delivery.metadata, 'post_slug') || stringValue(delivery.metadata, 'post_id')}`,
+    };
+  }
+  if (delivery.event_type === 'achievement_unlocked') {
+    return { title: 'Achievement unlocked', body: stringValue(delivery.metadata, 'achievement_title') || 'You unlocked a new achievement.', url: '/library' };
+  }
   return {
     title: 'You are now a Creator',
     body: 'Creator access is ready. Open Studio to add your first release.',
@@ -87,10 +98,36 @@ export async function processWebPushOutbox(limit = 20) {
     target_claim_token: claimToken,
   } as never);
   if (claimed.error) throw claimed.error;
-  const results: Array<{ id: string; status: 'sent' | 'failed' }> = [];
+  const results: Array<{ id: string; status: 'sent' | 'failed' | 'skipped' }> = [];
 
   for (const delivery of (claimed.data ?? []) as unknown as PushDelivery[]) {
     try {
+      const preferenceKind = WEB_PUSH_PREFERENCE_FOR_EVENT[delivery.event_type];
+      const [eventOwner, subscriptionOwner] = await Promise.all([
+        admin.from('achievement_events').select('user_id').eq('id', delivery.achievement_event_id).maybeSingle(),
+        admin.from('web_push_subscriptions' as never).select('user_id').eq('id', delivery.subscription_id).maybeSingle(),
+      ]);
+      if (eventOwner.error || subscriptionOwner.error) throw eventOwner.error || subscriptionOwner.error;
+      const owner = eventOwner.data as unknown as { user_id: string } | null;
+      const subscription = subscriptionOwner.data as unknown as { user_id: string } | null;
+      let skip = !owner || !subscription || owner.user_id !== subscription.user_id;
+      if (!skip && owner && preferenceKind) {
+        const preference = await admin.from('web_notification_preferences' as never)
+          .select(preferenceKind).eq('user_id', owner.user_id).maybeSingle();
+        // Older deployments may not have the preferences migration yet.
+        // Keep their existing deliveries running until it is applied.
+        if (preference.error && !['PGRST205', '42P01'].includes(preference.error.code)) throw preference.error;
+        skip = (preference.data as unknown as Record<string, boolean> | null)?.[preferenceKind] === false;
+      }
+      if (skip) {
+        const result = await admin.rpc('fail_web_push_delivery' as never, {
+          target_delivery_id: delivery.delivery_id, target_claim_token: claimToken,
+          target_error_code: 'notification_disabled_or_owner_changed', target_retryable: false,
+        } as never);
+        if (result.error) throw result.error;
+        results.push({ id: delivery.delivery_id, status: 'skipped' });
+        continue;
+      }
       await webPush.sendNotification({
         endpoint: delivery.endpoint,
         keys: { p256dh: delivery.p256dh, auth: delivery.auth },

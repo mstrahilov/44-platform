@@ -34,14 +34,14 @@ import { setDiscussionLike } from '@/lib/domain/community';
 import { ExternalLinkActions } from '@/components/ExternalLinkActions';
 import type { CreatorEvent } from '@/lib/domain/events';
 import { formatEventDate } from '@/lib/eventTime';
-import { beatReviewSurfacesEnabled, hydrateBeatProducts } from '@/lib/domain/beats';
+import { hydrateBeatProducts } from '@/lib/domain/beats';
 import type { CreatorVideoPage } from '@/lib/domain/releaseFeatures';
 import { SectionTab, SectionTabs } from '@/components/SectionTabs';
 import { OS44Button } from '@/components/OS44Button';
 import { DETAIL_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
 import { sampleProfileArtworkColor } from '@/lib/profileArtworkColor';
 
-type ProfileTab = 'posts' | 'music' | 'videos' | 'books' | 'assets' | 'games' | 'merch' | 'events';
+type ProfileTab = 'posts' | 'music' | 'videos' | 'books' | 'games' | 'merch' | 'events';
 type CurrentProfileState = {
   userId: string;
   profile: StudioProfile | null;
@@ -389,23 +389,11 @@ function PublicProfileContent({ username }: { username: string }) {
       .sort(comparePublicCatalogProducts),
     [publishedProducts],
   );
-  const beatProducts = useMemo(
-    () => beatReviewSurfacesEnabled ? publishedProducts.filter(product => Boolean(product.beat)).sort(comparePublicCatalogProducts) : [],
-    [publishedProducts],
-  );
   const bookProducts = useMemo(
     () => publishedProducts
       .filter(product => getProductExperience(product) === 'book')
       .sort(comparePublicCatalogProducts),
     [publishedProducts],
-  );
-  const assetProducts = useMemo(
-    () => publishedProducts.filter(product => getProductExperience(product) === 'asset'),
-    [publishedProducts],
-  );
-  const assets = useMemo(
-    () => [...beatProducts, ...assetProducts].sort(comparePublicCatalogProducts),
-    [assetProducts, beatProducts],
   );
   const merchProducts = useMemo(
     () => publishedProducts
@@ -435,13 +423,12 @@ function PublicProfileContent({ username }: { username: string }) {
         if (musicProducts.length > 0) creatorTabs.push({ id: 'music', label: 'Music' });
         if (videos.length > 0) creatorTabs.push({ id: 'videos', label: 'Videos' });
         if (!mobile && bookProducts.length > 0) creatorTabs.push({ id: 'books', label: 'Books' });
-        if (assets.length > 0) creatorTabs.push({ id: 'assets', label: 'Assets' });
         if (events.length > 0) creatorTabs.push({ id: 'events', label: 'Events' });
         return creatorTabs;
       }
       return [{ id: 'posts' as const, label: 'Posts' }];
     },
-    [assets.length, bookProducts.length, events.length, isCreator, mobile, musicProducts.length, videos.length],
+    [bookProducts.length, events.length, isCreator, mobile, musicProducts.length, videos.length],
   );
 
   const displayName = profile?.display_name ?? profile?.username ?? 'Member';
@@ -655,21 +642,6 @@ function PublicProfileContent({ username }: { username: string }) {
         {!mobile && tab === 'books' && (
           <ArtifactGrid empty="No books published yet.">
             {bookProducts.map(product => (
-              <SocialArtifactCard
-                key={product.id}
-                href={productBrowseHref(product)}
-                title={product.title}
-                meta={profileProductCreator(product)}
-                image={product.cover_url}
-                singleLineTitle
-              />
-            ))}
-          </ArtifactGrid>
-        )}
-
-        {tab === 'assets' && (
-          <ArtifactGrid empty="No assets published yet.">
-            {assets.map(product => (
               <SocialArtifactCard
                 key={product.id}
                 href={productBrowseHref(product)}

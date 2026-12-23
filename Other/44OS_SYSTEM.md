@@ -570,6 +570,18 @@ Milestones tracks incomplete actions and the pending browser comparisons.
 
 ### Playlist catalog selection contract
 
+Each account has one system Favorites playlist, identified by
+`playlists.system_key = 'favorites'`. The database creates it for new accounts
+and backfills existing accounts without converting personal playlists.
+Favorites is pinned first in Library and excluded from the Add to Playlist picker. Its name,
+artwork and existence are protected from member changes. Members can add and
+remove tracks, and the detail menu offers Share only. Other playlists remain
+editable. The first action in release track menus is Favorite or Unfavorite,
+reflecting membership in this playlist. The remaining actions are Add to Queue
+and Add to Playlist. Album sharing remains available in the album menu.
+Favorites displays tracks by
+most recently added first. Favorites is independent of the older Saved Tracks collection.
+
 The Add Track picker opens from its parent playlist with a close X at the left
 of the toolbar and a check action at the right; either returns to the playlist
 detail. It has no duplicate body-level Done control. A full-content-width

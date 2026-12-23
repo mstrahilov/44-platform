@@ -127,12 +127,13 @@ export function ProductCard({ product, owned: ownedProp, singleLineTitle = false
     onContextMenu={event => openContextMenu(event, entries)} />;
 }
 
-export function CatalogCard({ href, title, subtitle, image, shape = 'square', singleLineTitle = false, onContextMenu, deferArtworkUntilNearViewport = false, thumbnailItemId }: {
+export function CatalogCard({ href, title, subtitle, image, artworkFallback, shape = 'square', singleLineTitle = false, onContextMenu, deferArtworkUntilNearViewport = false, thumbnailItemId }: {
   href: string;
-  title: string;
+  title: ReactNode;
   subtitle: string;
   image?: string | null;
-  shape?: 'portrait' | 'square';
+  artworkFallback?: ReactNode;
+  shape?: 'portrait' | 'square' | 'landscape';
   singleLineTitle?: boolean;
   onContextMenu?: React.MouseEventHandler<HTMLAnchorElement>;
   deferArtworkUntilNearViewport?: boolean;
@@ -141,7 +142,7 @@ export function CatalogCard({ href, title, subtitle, image, shape = 'square', si
   return (
     <Link href={href} className="product-tile ui44-catalog-card" onContextMenu={onContextMenu}>
       <div className={`product-tile-art product-tile-art-${shape} ui44-catalog-art`}>
-        {image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} deferUntilNearViewport={deferArtworkUntilNearViewport} thumbnailItemId={thumbnailItemId} />}
+        {image ? <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} deferUntilNearViewport={deferArtworkUntilNearViewport} thumbnailItemId={thumbnailItemId} /> : artworkFallback}
       </div>
       <div className="product-tile-info ui44-catalog-copy">
         <div className={`product-tile-title ui44-catalog-title${singleLineTitle ? ' ui44-catalog-title-single-line' : ''}`}>{title}</div>

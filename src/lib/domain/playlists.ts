@@ -21,6 +21,7 @@ export type Playlist = {
   user_id: string;
   title: string;
   cover_url?: string | null;
+  system_key?: 'favorites' | null;
   created_at: string;
   updated_at: string;
   artwork_url?: string | null;
@@ -58,42 +59,21 @@ type CatalogTrackBrowseRow = {
   has_access: boolean;
 };
 
-const PLAYLIST_SELECT = 'id,user_id,title,cover_url,created_at,updated_at';
+const PLAYLIST_SELECT = 'id,user_id,title,cover_url,system_key,created_at,updated_at';
 const PLAYLIST_TRACK_SELECT = 'id,playlist_id,track_id,sort_order,added_at,track:tracks(id,item_id,title,number,duration_seconds,audio_url,item:catalog_items(id,title,cover_url,creator,creators:profiles!author_id(display_name,username,slug)))';
-const PLAYLIST_ARTWORK_SELECT = `${PLAYLIST_SELECT},artwork:playlist_tracks(track:tracks!inner(item:catalog_items!inner(cover_url)))`;
-
-export async function listPlaylists(userId: string, { includeArtwork = true } = {}): Promise<Playlist[]> {
-  const select = `${PLAYLIST_SELECT},track_count:playlist_tracks(count)`;
-  const query = supabase
+export async function listPlaylists(userId: string): Promise<Playlist[]> {
+  const result = await supabase
     .from('playlists' as never)
-    .select(includeArtwork ? `${PLAYLIST_ARTWORK_SELECT},track_count:playlist_tracks(count)` : select)
+    .select(`${PLAYLIST_SELECT},track_count:playlist_tracks(count)`)
     .eq('user_id', userId)
     .order('updated_at', { ascending: false });
-  const result = await (includeArtwork ? query
-    .not('artwork.track.item.cover_url', 'is', null)
-    .neq('artwork.track.item.cover_url', '')
-    .order('sort_order', { referencedTable: 'artwork', ascending: true })
-    .limit(1, { referencedTable: 'artwork' })
-    : query);
-  if (result.error) {
-    if (!includeArtwork || !['PGRST108', 'PGRST200', 'PGRST201'].includes(result.error.code)) throw result.error;
-    const playlists = await listPlaylists(userId, { includeArtwork: false });
-    return Promise.all(playlists.map(async playlist => {
-      if (playlist.cover_url) return playlist;
-      const details = await getPlaylist(userId, playlist.id);
-      return {
-        ...playlist,
-        artwork_url: details?.tracks?.find(row => row.track?.item?.cover_url)?.track?.item?.cover_url ?? null,
-      };
-    }));
-  }
+  if (result.error) throw result.error;
   const playlists = (result.data ?? []) as unknown as Array<Playlist & {
-    artwork?: Array<{ track: { item: { cover_url: string } } }>;
     track_count?: Array<{ count: number }>;
   }>;
-  return playlists.map(({ artwork, track_count, ...playlist }) => ({
+  return playlists.map(({ track_count, ...playlist }) => ({
     ...playlist,
-    artwork_url: playlist.cover_url || artwork?.[0]?.track?.item?.cover_url || null,
+    artwork_url: playlist.cover_url || null,
     trackCount: track_count?.[0]?.count ?? 0,
   }));
 }
@@ -106,7 +86,35 @@ export async function getPlaylist(userId: string, playlistId: string) {
   if (playlistResult.error) throw playlistResult.error;
   if (tracksResult.error) throw tracksResult.error;
   if (!playlistResult.data) return null;
-  return { ...(playlistResult.data as unknown as Playlist), tracks: (tracksResult.data ?? []) as unknown as PlaylistTrack[] };
+  const playlist = playlistResult.data as unknown as Playlist;
+  const tracks = (tracksResult.data ?? []) as unknown as PlaylistTrack[];
+  if (playlist.system_key === 'favorites') {
+    tracks.sort((a, b) => b.added_at.localeCompare(a.added_at) || b.sort_order - a.sort_order);
+  }
+  return { ...playlist, tracks };
+}
+
+export async function setTrackFavorite(trackId: string, favorite: boolean) {
+  const result = await supabase.rpc('set_favorite_track' as never, {
+    target_track_id: trackId, should_favorite: favorite,
+  } as never);
+  if (result.error) throw result.error;
+}
+
+export async function listFavoriteTrackIds(userId: string) {
+  const ids = new Set<string>();
+  for (let offset = 0; ; offset += 1000) {
+    const result = await supabase.from('playlist_tracks' as never)
+      .select('track_id,playlists!inner(system_key,user_id)')
+      .eq('playlists.user_id', userId)
+      .eq('playlists.system_key', 'favorites')
+      .order('id')
+      .range(offset, offset + 999);
+    if (result.error) throw result.error;
+    const rows = (result.data ?? []) as unknown as Array<{ track_id: string }>;
+    rows.forEach(row => ids.add(row.track_id));
+    if (rows.length < 1000) return ids;
+  }
 }
 
 /** Return playlists that already contain this track. RLS limits the result to the signed-in user's playlists. */
@@ -127,6 +135,13 @@ export async function createPlaylist(userId: string, title: string, coverUrl?: s
 
 export async function renamePlaylist(userId: string, playlistId: string, title: string) {
   const result = await supabase.from('playlists' as never).update({ title: title.trim() || 'New Playlist' } as never).eq('id', playlistId).eq('user_id', userId).select(PLAYLIST_SELECT).single();
+  if (result.error) throw result.error;
+  return result.data as unknown as Playlist;
+}
+
+export async function updatePlaylistCover(userId: string, playlistId: string, coverUrl: string) {
+  const result = await supabase.from('playlists' as never).update({ cover_url: coverUrl } as never)
+    .eq('id', playlistId).eq('user_id', userId).select(PLAYLIST_SELECT).single();
   if (result.error) throw result.error;
   return result.data as unknown as Playlist;
 }

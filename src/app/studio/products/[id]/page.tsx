@@ -1200,6 +1200,7 @@ export default function EditProductPage() {
           description={deleteDescription}
           confirmLabel={deleteLabel}
           destructive
+          variant="studio-delete"
           busy={deleting}
           onCancel={() => setShowDeleteConfirm(false)}
           onConfirm={async () => {

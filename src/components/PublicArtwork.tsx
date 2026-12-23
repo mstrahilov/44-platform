@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { isOptimizablePublicArtwork } from '@/lib/publicArtwork';
+import { queueHomeArtwork } from '@/lib/homeArtworkQueue';
 
 export const CATALOG_ARTWORK_SIZES = '(max-width: 768px) 48vw, (max-width: 1100px) 33vw, 320px';
 export const DETAIL_ARTWORK_SIZES = '(max-width: 768px) 70vw, 370px';
@@ -24,67 +25,28 @@ type ArtworkProps = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'alt' | 'sizes
   thumbnailItemId?: string;
 };
 
-// Delay the first request for distant Home covers without removing the source
-// after it has loaded. Scrolling back must not trigger another request.
-const artworkObservers = new WeakMap<Element | Document, { observer: IntersectionObserver; count: number }>();
-const artworkVisibility = new Map<Element, (visible: boolean) => void>();
-
-function observeArtwork(element: Element, onVisibility: (visible: boolean) => void) {
-  if (!('IntersectionObserver' in window)) {
-    onVisibility(true);
-    return () => {};
-  }
-  // Home scrolls inside the app shell. Use that scroll container as the root
-  // so the preload margin extends beyond its visible edges on iOS too.
-  const root = element.closest('.app-main') ?? document;
-  let group = artworkObservers.get(root);
-  if (!group) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) artworkVisibility.get(entry.target)?.(entry.isIntersecting);
-    }, { root, rootMargin: '600px 240px' });
-    group = { observer, count: 0 };
-    artworkObservers.set(root, group);
-  }
-  artworkVisibility.set(element, onVisibility);
-  group.count++;
-  group.observer.observe(element);
-  return () => {
-    group.observer.unobserve(element);
-    artworkVisibility.delete(element);
-    if (--group.count === 0) {
-      group.observer.disconnect();
-      artworkObservers.delete(root);
-    }
-  };
-}
-
 export const PublicArtwork = memo(function PublicArtwork({ src, alt, sizes, loading = 'lazy', decoding = 'async', deferUntilNearViewport = false, thumbnailItemId, ...props }: ArtworkProps) {
   const optimizable = isOptimizablePublicArtwork(src);
   // Keep public Supabase artwork on its direct URL. This avoids consuming the
   // hosted optimizer quota while preserving a responsive layout via `sizes`.
   const directSrc = src;
-  const imageRef = useRef<HTMLImageElement>(null);
-  const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const thumbnail = thumbnailItemId && optimizable ? `/api/artwork/cover/${encodeURIComponent(thumbnailItemId)}` : null;
   const useThumbnail = Boolean(thumbnail && failedThumbnail !== `${thumbnail}:${src}`);
-  useEffect(() => {
-    if (!deferUntilNearViewport || hasEnteredViewport || !imageRef.current) return;
-    return observeArtwork(imageRef.current, visible => {
-      if (visible) setHasEnteredViewport(true);
-    });
-  }, [deferUntilNearViewport, hasEnteredViewport]);
+
+  if (deferUntilNearViewport) {
+    return <HomeArtwork key={`${thumbnail ?? ''}:${src}`} src={src} thumbnail={thumbnail} alt={alt} sizes={sizes} decoding={decoding} crossOrigin={optimizable ? 'anonymous' : undefined} {...props} />;
+  }
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
-      ref={imageRef}
       alt={alt}
-      loading={deferUntilNearViewport ? 'eager' : loading}
+      loading={loading}
       decoding={decoding}
       sizes={sizes}
-      src={!deferUntilNearViewport || hasEnteredViewport ? (useThumbnail ? thumbnail! : directSrc) : undefined}
+      src={useThumbnail ? thumbnail! : directSrc}
       onError={() => {
         if (useThumbnail) setFailedThumbnail(`${thumbnail}:${src}`);
       }}
@@ -94,3 +56,47 @@ export const PublicArtwork = memo(function PublicArtwork({ src, alt, sizes, load
     />
   );
 });
+
+function HomeArtwork({ src, thumbnail, alt, sizes, decoding, style, onLoad, ...props }: Omit<ArtworkProps, 'deferUntilNearViewport' | 'thumbnailItemId'> & { thumbnail: string | null }) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const finishRef = useRef<(() => void) | undefined>(undefined);
+  const [source, setSource] = useState<string>();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!imageRef.current) return;
+    return queueHomeArtwork(imageRef.current, finish => {
+      finishRef.current = finish;
+      setSource(thumbnail ?? src);
+    });
+  }, [src, thumbnail]);
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      {...props}
+      ref={imageRef}
+      alt={alt}
+      sizes={sizes}
+      loading="eager"
+      decoding={decoding}
+      src={source}
+      style={{ ...style, visibility: ready ? style?.visibility : 'hidden' }}
+      onLoad={event => {
+        onLoad?.(event);
+        const image = event.currentTarget;
+        void (image.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => {
+          if (imageRef.current === image && image.naturalWidth > 0) setReady(true);
+          finishRef.current?.();
+        });
+      }}
+      onError={() => {
+        if (thumbnail && source === thumbnail && thumbnail !== src) {
+          setSource(src);
+        } else {
+          finishRef.current?.();
+        }
+      }}
+    />
+  );
+}

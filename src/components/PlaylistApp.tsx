@@ -7,15 +7,15 @@ import { OS44Button } from '@/components/OS44Button';
 import { useAuth } from '@/lib/useAuth';
 import { getUploadErrorMessage, uploadPublicFile } from '@/lib/uploads';
 import { useTopbarBack, useTopbarOverflow, useTopbarTitle } from '@/components/TopbarContext';
-import { addTrackToPlaylist, browseCatalogTracks, createPlaylist, deletePlaylist, getPlaylist, replacePlaylistTracks, renamePlaylist, type CatalogTrack, type CatalogTrackCursor, type Playlist } from '@/lib/domain/playlists';
+import { addTrackToPlaylist, browseCatalogTracks, createPlaylist, deletePlaylist, getPlaylist, replacePlaylistTracks, renamePlaylist, setTrackFavorite, updatePlaylistCover, type CatalogTrack, type CatalogTrackCursor, type Playlist } from '@/lib/domain/playlists';
+import { favoriteTrackAction } from '@/components/FavoriteTrackAction';
 import { DetailPageHeader } from '@/components/LibraryDetailPrimitives';
 import { ReleaseArtworkAtmosphere } from '@/components/ReleaseArtworkAtmosphere';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
 import { useMusicPlayer, type MusicQueueTrack } from '@/components/MusicPlayer';
-import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
-import { productBrowseHref } from '@/lib/experience';
 import { creatorHref } from '@/lib/platform';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
+import { PlaylistArtworkPlaceholder } from '@/components/PlaylistArtworkPlaceholder';
 
 export function PlaylistCreateApp() {
   const router = useRouter();
@@ -81,6 +81,7 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
   const { user, loading } = useAuth();
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const [editing, setEditing] = useState(false);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [error, setError] = useState('');
   const [playlistTrackId, setPlaylistTrackId] = useState<string | null>(null);
   const { currentTrack, isPlaying, queueNext, toggleTrack } = useMusicPlayer();
@@ -100,8 +101,10 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
   useTopbarTitle('');
   useTopbarOverflow(useMemo(() => playlist && !editing ? [
     { id: 'share', label: 'Share', onSelect: sharePlaylist },
-    { id: 'edit', label: 'Edit Playlist', onSelect: () => setEditing(true) },
-    { id: 'delete', label: 'Delete Playlist', onSelect: () => { if (window.confirm('Delete this playlist?')) void removePlaylist(); } },
+    ...(playlist.system_key === 'favorites' ? [] : [
+      { id: 'edit', label: 'Edit Playlist', onSelect: () => setEditing(true) },
+      { id: 'delete', label: 'Delete Playlist', onSelect: () => { if (window.confirm('Delete this playlist?')) void removePlaylist(); } },
+    ]),
   ] : undefined, [playlist, editing, removePlaylist, sharePlaylist]));
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
       .catch(errorValue => setError(errorValue instanceof Error ? errorValue.message : 'Could not load playlist.'));
   }, [playlistId, user]);
 
-  const artwork = playlist?.cover_url || playlist?.tracks?.find(track => track.track?.item?.cover_url)?.track?.item?.cover_url || null;
+  const artwork = playlist?.cover_url || null;
   useEffect(() => {
     document.body.classList.add('playlist-detail-route');
     return () => {
@@ -137,13 +140,19 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
     setPlaylist(current => current ? { ...current, ...updated } : current);
   }
 
-  function shareTrack(trackId: string, itemId: string | undefined) {
-    if (!itemId || typeof window === 'undefined') return;
-    const url = new URL(productBrowseHref({ id: itemId }), window.location.origin);
-    url.searchParams.set('track', trackId);
-    if (user?.id) url.searchParams.set('ref', user.id);
-    void navigator.clipboard?.writeText(url.toString());
-    window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Track link copied to clipboard' } }));
+  async function changeCover(file?: File) {
+    if (!file || !user || !playlist || playlist.system_key) return;
+    setCoverUploading(true);
+    setError('');
+    try {
+      const uploaded = await uploadPublicFile({ file, folder: 'playlists', userId: user.id });
+      const updated = await updatePlaylistCover(user.id, playlist.id, uploaded.publicUrl);
+      setPlaylist(current => current ? { ...current, ...updated } : current);
+    } catch (reason) {
+      setError(getUploadErrorMessage(reason));
+    } finally {
+      setCoverUploading(false);
+    }
   }
 
   if (loading) return <PageShell><CenteredMessage status>Loading playlist…</CenteredMessage></PageShell>;
@@ -176,7 +185,7 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
       creatorTone="secondary"
       meta={['Playlist']}
       showCreatorIdentity={false}
-      artworkFallback={<span className="playlist-detail-art-fallback" aria-hidden="true">♫</span>}
+      artworkFallback={<PlaylistArtworkPlaceholder favorites={playlist.system_key === 'favorites'} />}
     >
       {editing ? <p className="playlist-edit-helper">Drag to reorder, swipe to remove.</p> : null}
     </DetailPageHeader>
@@ -189,16 +198,22 @@ export function PlaylistDetailApp({ playlistId }: { playlistId: string }) {
         artist: row.track?.item?.creators?.display_name || row.track?.item?.creator || '44OS',
         artistHref: creatorHref(row.track?.item?.creators ?? row.track?.item?.creator),
         actions: [
-          { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(row.track_id) },
+          ...(playlist.system_key === 'favorites' ? [] : [favoriteTrackAction(row.track_id)]),
+          ...(playlist.system_key === 'favorites' ? [{
+            id: 'remove-favorite', label: 'Unfavorite',
+            onSelect: () => { void setTrackFavorite(row.track_id, false).then(() => setPlaylist(current => current ? { ...current, tracks: current.tracks?.filter(track => track.id !== row.id) } : current)).catch(() => setError('Could not remove from Favorites.')); },
+          }] : []),
           { id: 'queue', label: 'Add to Queue', onSelect: () => { if (queueIndex >= 0) queueNext(queue[queueIndex]); }, disabled: queueIndex < 0 },
-          { id: 'share', label: 'Share', onSelect: () => shareTrack(row.track_id, row.track?.item?.id), disabled: !row.track?.item?.id },
+          { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(row.track_id) },
         ],
         active: currentTrack?.id === row.track_id,
         playing: currentTrack?.id === row.track_id && isPlaying,
         onPlay: queueIndex >= 0 ? () => toggleTrack(queue, queueIndex) : undefined,
       };
     })} />}
-    {editing ? <div className="playlist-edit-actions"><OS44Button onClick={() => setEditing(false)}>Done</OS44Button><OS44Button href={`/library/playlists/${playlist.id}/add`}>Add Track</OS44Button><OS44Button onClick={saveTitle}>Rename Playlist</OS44Button></div> : null}
+    {editing ? <div className="playlist-edit-actions"><OS44Button onClick={() => setEditing(false)}>Done</OS44Button><OS44Button href={`/library/playlists/${playlist.id}/add`}>Add Track</OS44Button><OS44Button onClick={saveTitle}>Rename Playlist</OS44Button>
+      <label>Change artwork <input type="file" accept="image/*" disabled={coverUploading} onChange={event => { void changeCover(event.target.files?.[0]); event.target.value = ''; }} /></label>
+    </div> : null}
     {error ? <p className="ui44-status ui44-status-error" role="alert">{error}</p> : null}
   </main></PageShell>;
 }

@@ -4,6 +4,136 @@ Updated: 2026-12-23. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-23 — Favorite toggle and track menu
+
+- Track menus on web and iOS reflect Favorites membership and offer
+  Unfavorite for existing favorites. Successful changes show no toast.
+- Removed track sharing from release menus while retaining album sharing.
+- Removed the loading text from the Add to Playlist picker. Web preloads
+  Favorites membership before opening the track menu.
+- The local browser showed Unfavorite, Add to Queue and Add to Playlist.
+  The owner reported the Favorites SQL migration succeeded.
+
+## 2026-12-23 — Favorite track action
+
+- Added Favorite, Add to Queue, Add to Playlist and Share Track in that order
+  to release track menus on web and iOS.
+- Removed system Favorites from the Add to Playlist picker. Favorites tracks
+  appear newest added first, and single-track removal preserves other dates.
+- Added a dedicated authenticated database function and database tests.
+- TypeScript, focused lint, Swift parsing, the isolated web build and the iOS
+  Release simulator build passed. The local browser confirmed Favorite first.
+  Database tests remain unrun because local Supabase is unavailable.
+
+## 2026-12-23 — Protected Favorites playlist
+
+- Added a per-account Favorites playlist with a white heart, pinned first in
+  Library and the playlist picker on web and iOS.
+- The migration creates Favorites for existing and new accounts. RLS protects
+  its metadata and deletion while allowing track changes.
+- Personal playlists retain artwork editing. Saved Tracks remains separate.
+- TypeScript, focused web lint, Swift syntax checks, an isolated web webpack
+  build and the iOS Release simulator build passed. Database tests remain
+  pending because local Supabase is unavailable. The migration has not been
+  applied to production.
+
+## 2026-12-23 — Library playlist presentation
+
+- Removed the rectangular fallback header background. The no-cover playlist
+  now shows the app shell, and uploaded covers use the shared release
+  atmosphere within the playlist page bounds. The local mobile-width browser
+  confirmed the no-cover state. Uploaded-cover review remains pending.
+- Added Playlist to the mobile Library format filter between EP and Mixtape.
+- Playlists without a custom cover use a dark paper placeholder with centered
+  white headphones. Tracks no longer supply the playlist cover.
+- Removed the empty picker message while retaining the create button.
+  Mobile playlist details use the release toolbar overlay behavior.
+- TypeScript, focused lint, the mobile shell contract and an isolated webpack
+  production build passed. The playlist
+  contract stops on an existing Radio label assertion. Mobile review remains
+  pending. No production data or release was changed.
+
+## 2026-12-23 — Overlay mobile release toolbars
+
+- Home and Library release toolbars float over the artwork atmosphere.
+  More from shelves fit two cards within 16px side insets.
+- Mobile release and profile controls now scroll out with the page start
+  and return when scrolling back to the top.
+- Mobile release track titles use 16px and artist names use 14px.
+- The mobile shell contract passed. Phone visual review remains pending.
+
+## 2026-12-23 — Share mobile compact artwork cards
+
+- Removed the Assets tab and its content from web creator profiles. Existing
+  assets remain stored and accessible elsewhere.
+- Applied Home's 7px artwork-to-title spacing, 5px title-to-artist gap,
+  13px title and 12px subtitle to shared catalog cards. Profile artifact
+  grids now use the catalog card component.
+- New Creators waits for the initial Home release shelf query to settle,
+  preventing it from appearing above the shelves while they load.
+- TypeScript and focused lint passed with one existing unused-parameter
+  warning. Mobile visual review remains pending. Radio and hero art are unchanged.
+
+## 2026-12-23 — Preload mobile Home artwork
+
+- Queue visible Home shelf artwork first, then load remaining cards in the
+  background with limited concurrency. Keep the image source mounted and
+  reveal it after decoding to avoid broken-image indicators.
+- Focused lint, TypeScript and an isolated webpack production build passed.
+  iPhone scrolling verification remains pending. No storage backfill or
+  production deployment was performed.
+
+## 2026-12-23 — Standardize mobile page-end spacing
+
+- Set the shared scrolling page gutter to 48px and removed duplicate padding
+  from Admin, playlist pages and final release-detail sections. Dock dimensions
+  and safe-area handling are unchanged. Full-screen views retain their layout.
+- Visual review is pending.
+
+## 2026-12-23 — Show message notifications on web
+
+- Restored message events to the notification list and unread count, with
+  message previews and links to the conversation. Message rows say “messaged
+  you.” Added the Messages filter and retained the left unread highlight
+  without the duplicate dot. The existing message trigger supplies these
+  events. No database change is required for display.
+
+## 2026-12-23 — Restructure mobile web Settings
+
+- Added Studio-style section panels, segmented appearance controls, read-only
+  email, a separate password form, notification controls and Legal links.
+- Regenerated application CSS. Focused lint, TypeScript and an isolated
+  production build passed. The separate browser tab reached Settings, but
+  signed-in mobile visual review remains pending.
+  Owner visual review and production release remain pending.
+
+## 2026-12-23 — Refine mobile Settings controls
+
+- Stacked section descriptions below headings, refined accent checks and
+  switches, removed device and newsletter rows on mobile, and restored the
+  Messages preference. The password Save button sits below its panel.
+- Added account-scoped web notification preferences and checks in the web
+  push queue and worker. Settings falls back to browser-local preferences
+  when the preference service is unavailable. Device delivery requires the
+  migration, which is pending owner deployment.
+- Added 24px above Appearance and removed the preference-load message.
+- Focused lint, TypeScript and the isolated production build passed. Local database tests could not run
+  because Docker was unavailable. Signed-in visual review remains pending.
+
+## 2026-12-23 — Combine Admin navigation
+
+- Combined Administration and Resources into one panel, ordered Featured,
+  Releases, Users, Brand Kit, Handbook and Social Media.
+- The 402 × 810 browser measured 32px from the summary cards to the panel.
+
+## 2026-12-23 — Refine mobile Studio delete actions
+
+- Made Studio delete actions and release confirmation buttons red with white
+  text on mobile. Hid beats and sample packs from the mobile Studio overview
+  without changing their stored records or desktop visibility.
+- At 402 × 810, the browser showed no beat or sample-pack rows and measured
+  the release delete button as red with white text. Owner review is pending.
+
 ## 2026-12-23 — Align native Studio and account surfaces
 
 - Set Messages, Notifications and Admin opening insets to 24pt and Admin

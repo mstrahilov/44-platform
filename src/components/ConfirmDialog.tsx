@@ -11,7 +11,7 @@ type ConfirmDialogProps = {
   cancelLabel?: string;
   destructive?: boolean;
   busy?: boolean;
-  variant?: 'default' | 'studio-discard';
+  variant?: 'default' | 'studio-discard' | 'studio-delete';
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -41,7 +41,7 @@ export function ConfirmDialog({
     >
       <div
         ref={dialogRef}
-        className={`os-modal ui44-dialog-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip${variant === 'studio-discard' ? ' studio-discard-dialog' : ''}`}
+        className={`os-modal ui44-dialog-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip${variant === 'studio-discard' ? ' studio-discard-dialog' : variant === 'studio-delete' ? ' studio-delete-dialog' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"

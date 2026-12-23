@@ -9,15 +9,15 @@ import { useAuth } from '@/lib/useAuth';
 import { getCatalogItem, getMusicAchievementBundle } from '@/lib/domain/itemDetails';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
 import { isSavedMusicContractMissing, listSavedMusicTracks, listVisibleLibraryItems, setSavedMusicRelease, type SavedMusicTrack } from '@/lib/domain/library';
-import { productBrowseHref, productLibraryHref } from '@/lib/experience';
+import { productLibraryHref } from '@/lib/experience';
 import type { Product } from '@/lib/products';
 import { creatorHref, type ProductAchievement } from '@/lib/platform';
 import { LibraryAchievementsSection, LibraryVideosSection, ProductDetailHeader } from '@/components/LibraryDetailPrimitives';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
+import { favoriteTrackAction } from '@/components/FavoriteTrackAction';
 import { ItemCommunitySection, MoreFromCreatorSection } from '@/components/ItemDetailSections';
 import { ReleaseArtworkAtmosphere } from '@/components/ReleaseArtworkAtmosphere';
-import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
 
 export function LibraryMusicRelease({ itemId }: { itemId: string }) {
   const { user, loading: authLoading } = useAuth();
@@ -98,15 +98,6 @@ function SavedAlbum({ itemId, userId }: { itemId: string; userId: string }) {
     { id: 'remove-album', label: 'Remove from Library', onSelect: () => { void removeRelease(); }, disabled: saving },
   ] : undefined, [product, queue, queueReleaseNext, removeRelease, router, saving]));
 
-  function shareTrack(trackId: string) {
-    if (!product || typeof window === 'undefined') return;
-    const url = new URL(productBrowseHref(product), window.location.origin);
-    url.searchParams.set('track', trackId);
-    url.searchParams.set('ref', userId);
-    void navigator.clipboard?.writeText(url.toString());
-    window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Track link copied to clipboard' } }));
-  }
-
   if (loading) return <CenteredMessage status>Loading saved album…</CenteredMessage>;
   if (error && !product) return <CenteredMessage status>{error}</CenteredMessage>;
   if (!product || !tracks.length) return <CenteredMessage status>This album is no longer in your Music Library.</CenteredMessage>;
@@ -138,9 +129,9 @@ function SavedAlbum({ itemId, userId }: { itemId: string; userId: string }) {
           playing: active && isPlaying,
           onPlay: () => { if (queueIndex >= 0) toggleTrack(queue, queueIndex); },
           actions: [
-            { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.track_id) },
+            favoriteTrackAction(track.track_id),
             { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseNext([queue[queueIndex]]), disabled: queueIndex < 0 },
-            { id: 'share', label: 'Share', onSelect: () => shareTrack(track.track_id) },
+            { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.track_id) },
           ],
         };
       })} />

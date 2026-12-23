@@ -15,6 +15,7 @@ export type LibrarySearchResult = {
   href: string;
   image?: string | null;
   shape?: 'portrait' | 'square';
+  isSystemFavorites?: boolean;
 };
 
 const CATEGORIES = [
@@ -60,6 +61,7 @@ export function searchLibraryCollection(collection: LibrarySearchCollection, que
   const playlistResults: LibrarySearchResult[] = collection.playlists.filter(playlist => matches(playlist.title)).map(playlist => ({
     id: playlist.id, title: playlist.title, detail: 'Playlist',
     href: `/library/playlists/${playlist.id}`, image: playlist.artwork_url,
+    isSystemFavorites: playlist.system_key === 'favorites',
   }));
   return [...groups, { id: 'playlists', title: 'Playlists', results: playlistResults }]
     .filter(group => group.results.length > 0);

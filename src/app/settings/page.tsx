@@ -29,8 +29,12 @@ import { getAppPathUrl } from '@/lib/siteUrl';
 import { getNotificationPreference, setNotificationPreference, type NotificationPreferenceKind } from '@/lib/notificationPreferences';
 import { WebPushSettingsRow } from '@/components/WebPushNotifications';
 import { OS44Button } from '@/components/OS44Button';
+import Link from 'next/link';
+import { useMobileViewport } from '@/lib/useMobileViewport';
+import { Ui44RowChevron } from '@/components/ui44/Rows';
+import { enableWebPush, webPushSupported } from '@/lib/webPush';
 
-type SettingsSectionId = 'appearance' | 'account' | 'notifications';
+type SettingsSectionId = 'appearance' | 'account' | 'notifications' | 'legal';
 
 const ACCOUNT_KEYS = {
   mentions: 'mentions',
@@ -45,6 +49,7 @@ function normalizeSettingsAnchor(value: string | null | undefined): SettingsSect
   if (value === 'dock') return 'appearance';
   if (value === 'system' || value === 'appearance' || value === 'clock' || value === 'accessibility' || value === 'advanced') return 'appearance';
   if (value === 'notifications') return 'notifications';
+  if (value === 'legal') return 'legal';
   if (value === 'region') return 'account';
   if (value === 'account' || value === 'privacy' || value === 'orders') return 'account';
   return null;
@@ -60,6 +65,7 @@ export default function SettingsPage() {
 
 function SettingsContent() {
   const { user, loading } = useAuth();
+  const mobile = useMobileViewport();
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -106,7 +112,7 @@ function SettingsContent() {
     <PageShell>
       <main className="dashboard-page">
         <HubHero title="Settings" />
-        <div className="settings-page-stack">
+        {mobile ? <MobileSettingsSections /> : <div className="settings-page-stack">
           <SettingsPageSection
             id="appearance"
             title="Appearance"
@@ -125,9 +131,42 @@ function SettingsContent() {
           >
             <NotificationSettings />
           </SettingsPageSection>
-        </div>
+        </div>}
       </main>
     </PageShell>
+  );
+}
+
+function MobileSettingsSections() {
+  return (
+    <div className="settings-page-stack settings-mobile-sections">
+      <SettingsPageSection id="appearance" title="Appearance">
+        <div className="settings-mobile-panel ui44-panel ui44-panel-glass"><ThemeSettings mobile /></div>
+      </SettingsPageSection>
+      <SettingsPageSection id="account" title="Account">
+        <div className="settings-mobile-panel ui44-panel ui44-panel-glass"><AccountSettings mobile /></div>
+      </SettingsPageSection>
+      <SettingsPageSection id="notifications" title="Notifications">
+        <NotificationSettings mobile />
+      </SettingsPageSection>
+      <SettingsPageSection id="legal" title="Legal">
+        <div className="settings-list ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
+          <div className="settings-row ui44-list-row ui44-list-row-settings">
+            <span className="os-type-card-title">Version</span><span className="settings-version">1.1</span>
+          </div>
+          {[
+            ['Terms of Service', '/legal/terms'],
+            ['Privacy Policy', '/legal/privacy'],
+            ['Copyrights and Takedowns', '/legal/copyright'],
+          ].map(([label, href]) => (
+            <Link key={href} href={href} className="settings-row ui44-list-row ui44-list-row-settings">
+              <span className="os-type-card-title">{label}</span><Ui44RowChevron />
+            </Link>
+          ))}
+        </div>
+      </SettingsPageSection>
+      <AccountSettings deletionOnly />
+    </div>
   );
 }
 
@@ -146,7 +185,7 @@ function SettingsPageSection({
 }) {
   return (
     <section className="settings-page-section" id={id} aria-label={title}>
-      <SectionHeader title={title} description={description} action={action} />
+      <SectionHeader title={title} description={description} showDescription={Boolean(description)} action={action} />
       {children}
     </section>
   );
@@ -160,7 +199,7 @@ function AppearanceSettings() {
   );
 }
 
-function ThemeSettings() {
+function ThemeSettings({ mobile = false }: { mobile?: boolean }) {
   const { user } = useAuth();
   const [mode, setModeState] = useState<ThemeMode>(DEFAULT_THEME_MODE);
   const [accent, setAccentState] = useState<ThemeAccent>(DEFAULT_THEME_ACCENT);
@@ -198,17 +237,17 @@ function ThemeSettings() {
         <div className="settings-field-head">
           <div className="os-type-field-title">Theme</div>
         </div>
-        <div className="settings-swatches" role="radiogroup" aria-label="Theme mode">
+        <div className={mobile ? 'settings-theme-segment' : 'settings-swatches'} role="radiogroup" aria-label="Theme mode">
           {MODES.map(m => (
             <button
               key={m.id}
               type="button"
               role="radio"
-              className={m.id === mode ? 'settings-swatch settings-swatch-active ui44-swatch ui44-swatch-active' : 'settings-swatch ui44-swatch'}
+              className={mobile ? (m.id === mode ? 'settings-segment-active' : '') : m.id === mode ? 'settings-swatch settings-swatch-active ui44-swatch ui44-swatch-active' : 'settings-swatch ui44-swatch'}
               onClick={() => chooseMode(m.id)}
               aria-checked={m.id === mode}
             >
-              <span className={`settings-swatch-dot settings-theme-swatch-${m.id}`} />
+              {!mobile && <span className={`settings-swatch-dot settings-theme-swatch-${m.id}`} />}
               {m.label}
             </button>
           ))}
@@ -219,17 +258,19 @@ function ThemeSettings() {
         <div className="settings-field-head">
           <div className="os-type-field-title">Accent</div>
         </div>
-        <div className="settings-swatches" role="group" aria-label="Accent color">
+        <div className={mobile ? 'settings-accent-colors' : 'settings-swatches'} role="group" aria-label="Accent color">
           {ACCENTS.map(a => (
             <button
               key={a.id}
               type="button"
-              className={a.id === accent ? 'settings-swatch settings-swatch-active ui44-swatch ui44-swatch-active' : 'settings-swatch ui44-swatch'}
+              className={mobile ? 'settings-color-button' : a.id === accent ? 'settings-swatch settings-swatch-active ui44-swatch ui44-swatch-active' : 'settings-swatch ui44-swatch'}
+              aria-label={a.label}
               onClick={() => chooseAccent(a.id)}
               aria-pressed={a.id === accent}
             >
-              <span className="settings-swatch-dot" style={{ background: a.swatch }} />
-              {a.label}
+              {mobile ? <span className={`settings-color-dot settings-color-${a.id}`} style={{ background: a.swatch }}>
+                {a.id === accent && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>}
+              </span> : <><span className="settings-swatch-dot" style={{ background: a.swatch }} />{a.label}</>}
             </button>
           ))}
         </div>
@@ -306,7 +347,7 @@ function RegionSettingsFields({ onStatus }: { onStatus: (status: string) => void
   );
 }
 
-function AccountSettings() {
+function AccountSettings({ mobile = false, deletionOnly = false }: { mobile?: boolean; deletionOnly?: boolean }) {
   const { user } = useAuth();
   const [savingEmail, setSavingEmail] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
@@ -387,7 +428,19 @@ function AccountSettings() {
   }
 
   return (
-    <div className="settings-section settings-section-wide settings-two-column ui44-form-grid">
+    <div className={deletionOnly ? 'settings-mobile-delete' : 'settings-section settings-section-wide settings-two-column ui44-form-grid'}>
+      {!deletionOnly && (mobile ? <>
+        <div className="settings-field">
+          <div className="os-type-field-title">Email</div>
+          <div className="settings-readonly-field" aria-label="Email">{user?.email || 'Unavailable'}</div>
+        </div>
+        <div className="settings-field">
+          <div className="os-type-field-title">Password</div>
+          <Link href="/settings/password" className="settings-readonly-field settings-password-link" aria-label="Change password">
+            <span aria-hidden="true">••••••••</span><Ui44RowChevron />
+          </Link>
+        </div>
+      </> : <>
       <div className="settings-field">
         <div className="settings-field-head">
           <div className="os-type-field-title">Email</div>
@@ -426,16 +479,17 @@ function AccountSettings() {
           </OS44Button>
         </form>
       </div>
+      </>)}
 
-      <RegionSettingsFields onStatus={setStatus} />
+      {!deletionOnly && <RegionSettingsFields onStatus={setStatus} />}
 
-      <div className="settings-field settings-danger-zone">
+      {(!mobile && !deletionOnly || deletionOnly) && <div className="settings-field settings-danger-zone">
         <div className="settings-field-head">
-          <div className="os-type-field-title">Delete Account</div>
+          {!deletionOnly && <div className="os-type-field-title">Delete Account</div>}
         </div>
         <p className="dashboard-form-note">Account deletion removes your sign-in and personal profile. Financial, order, or moderation records may require anonymization and later cleanup.</p>
         {!confirmDeletion ? (
-          <OS44Button type="button" className="os-button os-button-secondary" onClick={() => { setConfirmDeletion(true); setStatus(''); }}>Request account deletion</OS44Button>
+          <OS44Button type="button" className={deletionOnly ? 'os-button os-button-danger' : 'os-button os-button-secondary'} onClick={() => { setConfirmDeletion(true); setStatus(''); }}>{deletionOnly ? 'Delete Account' : 'Request account deletion'}</OS44Button>
         ) : (
           <div className="settings-inline-form" role="group" aria-label="Confirm account deletion">
             <p className="dashboard-form-note">This action signs you out and cannot be undone. Type <strong>DELETE</strong> to confirm.</p>
@@ -444,28 +498,113 @@ function AccountSettings() {
             <OS44Button type="button" className="os-button os-button-secondary" onClick={() => { setConfirmDeletion(false); setDeletionText(''); }} disabled={deletingAccount}>Cancel</OS44Button>
           </div>
         )}
-      </div>
+      </div>}
 
       {status && <p className="settings-status os-type-body-small ui44-status" role="status" aria-live="polite">{status}</p>}
     </div>
   );
 }
 
-function NotificationSettings() {
+function NotificationSettings({ mobile = false }: { mobile?: boolean }) {
+  if (mobile) return <MobileNotificationSettings />;
   return (
     <div className="settings-section settings-section-wide">
-      <p className="dashboard-form-note">Activity switches control which kinds appear in this browser&rsquo;s notification menus and history. Web Push settings control device alerts separately.</p>
+      {!mobile && <p className="dashboard-form-note">Activity switches control which kinds appear in this browser&rsquo;s notification menus and history. Web Push settings control device alerts separately.</p>}
       <div className="settings-list ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
-        <WebPushSettingsRow />
-        <ToggleRow preferenceKind={ACCOUNT_KEYS.mentions} title="Mentions" defaultOn />
-        <ToggleRow preferenceKind={ACCOUNT_KEYS.replies} title="Replies" defaultOn />
+        {!mobile && <WebPushSettingsRow />}
         <ToggleRow preferenceKind={ACCOUNT_KEYS.likes} title="Likes" defaultOn />
+        <ToggleRow preferenceKind={ACCOUNT_KEYS.replies} title="Replies" defaultOn />
+        <ToggleRow preferenceKind={ACCOUNT_KEYS.mentions} title="Mentions" defaultOn />
         <ToggleRow preferenceKind={ACCOUNT_KEYS.messages} title="Messages" defaultOn />
         <ToggleRow preferenceKind={ACCOUNT_KEYS.achievements} title="Achievements" defaultOn />
         <NewsletterConsentRow />
       </div>
     </div>
   );
+}
+
+type WebPreferences = Record<NotificationPreferenceKind, boolean>;
+const preferenceKinds: NotificationPreferenceKind[] = ['likes', 'replies', 'mentions', 'messages', 'achievements'];
+
+function MobileNotificationSettings() {
+  const { user } = useAuth();
+  const [values, setValues] = useState<WebPreferences | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState('');
+  const [localOnly, setLocalOnly] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    void (async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setValues(null);
+      setStatus('');
+      const { data, error } = await supabase.from('web_notification_preferences' as never)
+        .select('mentions,replies,likes,messages,achievements').eq('user_id', user.id).maybeSingle();
+      if (!active) return;
+      if (error) {
+        setLocalOnly(true);
+        setValues(Object.fromEntries(preferenceKinds.map(kind => [kind, getNotificationPreference(kind)])) as WebPreferences);
+        return;
+      }
+      setLocalOnly(false);
+      const stored = data as unknown as WebPreferences | null;
+      const next = Object.fromEntries(preferenceKinds.map(kind => [
+        kind, stored?.[kind] ?? getNotificationPreference(kind),
+      ])) as WebPreferences;
+      preferenceKinds.forEach(kind => setNotificationPreference(kind, next[kind]));
+      setValues(next);
+    })().catch(() => {
+      if (active) {
+        setLocalOnly(true);
+        setValues(Object.fromEntries(preferenceKinds.map(kind => [kind, getNotificationPreference(kind)])) as WebPreferences);
+      }
+    });
+    return () => { active = false; };
+  }, [user]);
+
+  async function change(kind: NotificationPreferenceKind) {
+    if (!user || !values || saving) return;
+    const next = { ...values, [kind]: !values[kind] };
+    // Start the browser permission request within the user's click.
+    const alerts = !localOnly && next[kind] && webPushSupported()
+      ? enableWebPush().catch(() => 'error' as const)
+      : null;
+    setSaving(true);
+    setStatus('');
+    try {
+      if (!localOnly) {
+        const { error } = await supabase.from('web_notification_preferences' as never)
+          .upsert({ user_id: user.id, ...next } as never, { onConflict: 'user_id' });
+        if (error) throw error;
+      }
+      setValues(next);
+      preferenceKinds.forEach(key => setNotificationPreference(key, next[key]));
+      if (alerts) {
+        const alertState = await alerts;
+        if (alertState !== 'enabled') setStatus('Preference saved. Browser alerts are blocked or could not be enabled.');
+      }
+    } catch {
+      setStatus('Notification preference could not be saved. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <div className="settings-section settings-section-wide">
+    <div className="settings-list ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip">
+      {preferenceKinds.map(kind => <div className="settings-row ui44-list-row ui44-list-row-settings" key={kind}>
+        <span className="os-type-card-title">{kind[0].toUpperCase() + kind.slice(1)}</span>
+        <button type="button" role="switch" aria-label={kind[0].toUpperCase() + kind.slice(1)}
+          aria-checked={values?.[kind] ?? false} disabled={!values || saving}
+          className={values?.[kind] ? 'settings-toggle settings-toggle-on ui44-switch ui44-switch-on' : 'settings-toggle ui44-switch'}
+          onClick={() => void change(kind)} />
+      </div>)}
+    </div>
+    {status && <p role="status" className="os-type-body-small">{status}</p>}
+  </div>;
 }
 
 function NewsletterConsentRow() {

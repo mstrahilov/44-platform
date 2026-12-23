@@ -1,5 +1,7 @@
 'use client';
 
+import { PlaylistArtworkPlaceholder } from '@/components/PlaylistArtworkPlaceholder';
+
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/Ui';
@@ -100,7 +102,7 @@ export function PlaylistPickerPage() {
     if (!user) return;
     let active = true;
     void listPlaylists(user.id)
-      .then(rows => { if (active) setPlaylists(sortPlaylistsOldestFirst(rows)); })
+      .then(rows => { if (active) setPlaylists(sortPlaylistsOldestFirst(rows.filter(row => row.system_key !== 'favorites'))); })
       .catch(value => { if (active) setError(value instanceof Error ? value.message : 'Could not load playlists.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -174,8 +176,7 @@ export function PlaylistPickerPage() {
         </form>
       ) : (
         <>
-          <section className="dashboard-section playlist-picker-section">
-            {loading ? <p className="playlist-picker-state" role="status">Loading playlists…</p> : null}
+          <section className="dashboard-section playlist-picker-section" aria-busy={loading}>
             {!loading && playlists.length ? (
               <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip" aria-label="Your playlists">
                 {playlists.map(playlist => (
@@ -183,7 +184,7 @@ export function PlaylistPickerPage() {
                     <span className="studio-overview-artwork" aria-hidden="true">
                       {playlist.artwork_url || playlist.cover_url
                         ? <PublicArtwork className="studio-overview-artwork-image" src={playlist.artwork_url || playlist.cover_url || ''} alt="" width={56} height={56} sizes="56px" />
-                        : <MusicIcon />}
+                        : <PlaylistArtworkPlaceholder favorites={playlist.system_key === 'favorites'} />}
                     </span>
                     <span className="studio-overview-copy playlist-picker-row-copy">
                       <span className="studio-overview-title">{playlist.title}</span>
@@ -194,7 +195,6 @@ export function PlaylistPickerPage() {
                 ))}
               </div>
             ) : null}
-            {!loading && !playlists.length ? <p className="playlist-picker-state">No playlists yet. Create one with + to add this {releaseItemId ? 'release' : 'track'}.</p> : null}
             {error ? <p className="playlist-picker-error" role="alert">{error}</p> : null}
           </section>
         </>
@@ -208,8 +208,10 @@ function safeReturnPath(value: string | null) {
 }
 
 function sortPlaylistsOldestFirst(playlists: Playlist[]) {
-  return [...playlists].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  return [...playlists].sort((a, b) => {
+    if ((a.system_key === 'favorites') !== (b.system_key === 'favorites')) return a.system_key === 'favorites' ? -1 : 1;
+    return Date.parse(a.created_at) - Date.parse(b.created_at);
+  });
 }
 
-function MusicIcon() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>; }
 function ArtworkIcon({ className }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 4.5-4.5 3.5 3 2.5-2.5L20 17" /></svg>; }

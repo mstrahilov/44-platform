@@ -21,7 +21,7 @@ import {
 import { OS44Button } from '@/components/OS44Button';
 import { Ui44RowChevron } from '@/components/ui44/Rows';
 
-type TabId = 'all' | 'likes' | 'replies' | 'mentions';
+type TabId = 'all' | 'likes' | 'replies' | 'mentions' | 'messages';
 
 function hasInAppHistory() {
   if (window.history.length <= 1 || !document.referrer) return false;
@@ -34,6 +34,7 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'likes', label: 'Likes' },
   { id: 'replies', label: 'Replies' },
   { id: 'mentions', label: 'Mentions' },
+  { id: 'messages', label: 'Messages' },
 ];
 
 export default function NotificationsPage() {
@@ -127,7 +128,7 @@ export default function NotificationsPage() {
         if (!active) return;
         setNotifications(rows);
         setHiddenIds(readState.hiddenIds);
-        setNewIds(new Set(rows.filter(item => item.kind !== 'achievement' && item.kind !== 'message' && notificationIsEnabled(item) && !readState.hiddenIds.has(item.id) && !readState.seenIds.has(item.id)).map(item => item.id)));
+        setNewIds(new Set(rows.filter(item => item.kind !== 'achievement' && notificationIsEnabled(item) && !readState.hiddenIds.has(item.id) && !readState.seenIds.has(item.id)).map(item => item.id)));
         setReadError('');
       } catch {
         if (!active) return;
@@ -153,7 +154,7 @@ export default function NotificationsPage() {
         ]);
         setNotifications(rows);
         setHiddenIds(readState.hiddenIds);
-        setNewIds(new Set(rows.filter(item => item.kind !== 'achievement' && item.kind !== 'message' && notificationIsEnabled(item) && !readState.hiddenIds.has(item.id) && !readState.seenIds.has(item.id)).map(item => item.id)));
+        setNewIds(new Set(rows.filter(item => item.kind !== 'achievement' && notificationIsEnabled(item) && !readState.hiddenIds.has(item.id) && !readState.seenIds.has(item.id)).map(item => item.id)));
         setReadError('');
       } catch {
         setReadError('Notifications or their read state could not be refreshed. Try again.');
@@ -178,7 +179,7 @@ export default function NotificationsPage() {
     };
   }, [user]);
 
-  const enabledNotifications = notifications.filter(item => !hiddenIds.has(item.id) && item.kind !== 'message' && item.kind !== 'achievement' && notificationIsEnabled(item));
+  const enabledNotifications = notifications.filter(item => !hiddenIds.has(item.id) && item.kind !== 'achievement' && notificationIsEnabled(item));
 
   function startGesture(event: ReactPointerEvent<HTMLElement>) {
     suppressClick.current = false;
@@ -267,6 +268,7 @@ export default function NotificationsPage() {
     if (activeTab === 'replies') return item.kind === 'reply';
     if (activeTab === 'mentions') return item.kind === 'mention';
     if (activeTab === 'likes') return item.kind === 'like';
+    if (activeTab === 'messages') return item.kind === 'message';
     return false;
   });
   async function markRead(id: string) {
@@ -301,10 +303,11 @@ export default function NotificationsPage() {
   }
 
   const emptyCopyByTab: Record<TabId, string> = {
-    all: 'Likes, replies, mentions, and other account activity will appear here.',
+    all: 'Likes, replies, mentions, messages, and other account activity will appear here.',
     mentions: 'Posts and replies that mention you will appear here.',
     replies: 'Replies to your posts and comments will appear here.',
     likes: 'Likes on your posts will appear here.',
+    messages: 'Message notifications will appear here.',
   };
   const notificationTools = (
     <div className="page-header-tools">
@@ -313,15 +316,8 @@ export default function NotificationsPage() {
         label="Filter Notifications"
         value={activeTab}
         active={activeTab !== 'all'}
-        options={[
-          ...(newIds.size > 0 ? [{ value: '__mark-all-read', label: 'Mark all read' }] : []),
-          ...TABS.map(tab => ({ value: tab.id, label: tab.label })),
-        ]}
+        options={TABS.map(tab => ({ value: tab.id, label: tab.label }))}
         onSelect={next => {
-          if (next === '__mark-all-read') {
-            void markAllRead();
-            return;
-          }
           setActiveTab(next as TabId);
         }}
       />
@@ -408,11 +404,11 @@ export default function NotificationsPage() {
                   <div className="dashboard-row-copy">
                     <div className="notification-page-title-line">
                       <div className="dashboard-row-title">
-                        {item.kind === 'like' || item.kind === 'reply' || item.kind === 'mention'
+                        {item.kind === 'like' || item.kind === 'reply' || item.kind === 'mention' || item.kind === 'message'
                             ? `${item.title} ${item.description}`
                             : item.title}
                       </div>
-                      {newIds.has(item.id) ? <span className="notification-page-new-dot" aria-label="New notification" /> : null}
+                      {newIds.has(item.id) && <span className="sr-only">Unread notification</span>}
                     </div>
                     {(item.preview || (item.kind === 'system' && item.description)) && (
                       <div className="dashboard-row-subtitle notification-page-preview">

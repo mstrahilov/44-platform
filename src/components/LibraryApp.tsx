@@ -18,12 +18,13 @@ import { isMobileCatalogItem, MOBILE_MUSIC_FORMATS, mobileMusicFormat, type Mobi
 import { hideLibraryItem, isSavedMusicContractMissing, listSavedMusicAlbums, listVisibleLibraryItems, type SavedMusicAlbum } from '@/lib/domain/library';
 import { listPlaylists, type Playlist } from '@/lib/domain/playlists';
 import { CATALOG_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
+import { PlaylistArtworkPlaceholder } from '@/components/PlaylistArtworkPlaceholder';
 
-type LibraryFormat = 'all' | 'music' | 'book' | 'interactive' | 'asset' | MobileMusicFormat;
+type LibraryFormat = 'all' | 'music' | 'book' | 'interactive' | 'asset' | 'playlist' | MobileMusicFormat;
 type LibrarySort = 'recently-added' | 'release-date';
 
 const FORMAT_LABELS: Record<Exclude<LibraryFormat, 'all'>, string> = {
-  music: 'Music', book: 'Books', interactive: 'Games', asset: 'Assets',
+  music: 'Music', book: 'Books', interactive: 'Games', asset: 'Assets', playlist: 'Playlist',
   Album: 'Album', Single: 'Single', Mixtape: 'Mixtape', EP: 'EP',
 };
 
@@ -39,7 +40,7 @@ function readSavedLibraryFilters() {
     }> | null;
     if (!parsed) return null;
     return {
-      formatFilter: ['all', 'music', 'book', 'interactive', 'asset', ...MOBILE_MUSIC_FORMATS].includes(parsed.formatFilter || '') ? parsed.formatFilter as LibraryFormat : 'all',
+      formatFilter: ['all', 'music', 'book', 'interactive', 'asset', 'playlist', ...MOBILE_MUSIC_FORMATS].includes(parsed.formatFilter || '') ? parsed.formatFilter as LibraryFormat : 'all',
       creatorFilter: typeof parsed.creatorFilter === 'string' ? parsed.creatorFilter : 'all',
       sortMode: parsed.sortMode === 'release-date' ? 'release-date' as const : 'recently-added' as const,
     };
@@ -72,6 +73,7 @@ function creatorName(product: Pick<Product, 'creator' | 'creators'> | SavedMusic
 
 function matchesFormat(product: Product, format: LibraryFormat) {
   if (format === 'all') return true;
+  if (format === 'playlist') return false;
   if (MOBILE_MUSIC_FORMATS.some(value => value === format)) return !isBeatProduct(product) && mobileMusicFormat(product) === format;
   const experience = getProductExperience(product);
   if (format === 'music') return experience === 'music' && !isBeatProduct(product);
@@ -130,8 +132,8 @@ export default function LibraryApp() {
 
   const collectionLoading = loading || loadedUserId !== userId;
   const rowProductIds = useMemo(() => new Set(rows.flatMap(row => row.products ? [row.products.id] : [])), [rows]);
-  const availableFormats = useMemo(() => {
-    if (mobile) return [...MOBILE_MUSIC_FORMATS];
+  const availableFormats = useMemo<Array<Exclude<LibraryFormat, 'all'>>>(() => {
+    if (mobile) return ['Album', 'Single', 'EP', 'playlist', 'Mixtape'] as const;
     const formats = new Set<Exclude<LibraryFormat, 'all'>>();
     for (const row of rows) {
       if (!row.products) continue;
@@ -142,8 +144,9 @@ export default function LibraryApp() {
       else if (experience === 'asset' || isBeatProduct(row.products)) formats.add('asset');
     }
     if (savedAlbums.some(album => !rowProductIds.has(album.item_id))) formats.add('music');
+    if (playlists.length) formats.add('playlist');
     return [...formats];
-  }, [mobile, rowProductIds, rows, savedAlbums]);
+  }, [mobile, playlists.length, rowProductIds, rows, savedAlbums]);
   const effectiveFormatFilter = formatFilter !== 'all' && !availableFormats.includes(formatFilter as Exclude<LibraryFormat, 'all'>) ? 'all' : formatFilter;
   const availableCreators = useMemo(() => {
     const creators = new Set<string>();
@@ -165,13 +168,16 @@ export default function LibraryApp() {
   }), [effectiveCreatorFilter, effectiveFormatFilter, mobile, rows]);
   const libraryEntries = useMemo<LibraryEntry[]>(() => {
     const entries: LibraryEntry[] = [];
-    if (effectiveFormatFilter === 'all' && effectiveCreatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));
+    if ((effectiveFormatFilter === 'all' || effectiveFormatFilter === 'playlist') && effectiveCreatorFilter === 'all') entries.push(...playlists.map(playlist => ({ kind: 'playlist' as const, date: playlist.updated_at, playlist })));
     entries.push(...visibleRows.map(row => ({ kind: 'item' as const, date: row.acquired_at ?? '', row })));
     entries.push(...savedAlbums.filter(album => matchesSavedAlbumFormat(album, effectiveFormatFilter) && !rowProductIds.has(album.item_id) && (effectiveCreatorFilter === 'all' || creatorName(album.product) === effectiveCreatorFilter)).map(album => ({ kind: 'saved-album' as const, date: album.saved_at, album })));
     return entries;
   }, [effectiveCreatorFilter, effectiveFormatFilter, playlists, rowProductIds, savedAlbums, visibleRows]);
   const activeFilters = effectiveFormatFilter !== 'all' || effectiveCreatorFilter !== 'all' || sortMode !== 'recently-added';
   const sortedEntries = useMemo(() => [...libraryEntries].sort((left, right) => {
+    const leftFavorite = left.kind === 'playlist' && left.playlist.system_key === 'favorites';
+    const rightFavorite = right.kind === 'playlist' && right.playlist.system_key === 'favorites';
+    if (leftFavorite !== rightFavorite) return leftFavorite ? -1 : 1;
     if (sortMode === 'release-date') {
       const leftDate = left.kind === 'item' ? left.row.products?.release_date : left.kind === 'saved-album' ? left.album.product.release_date : null;
       const rightDate = right.kind === 'item' ? right.row.products?.release_date : right.kind === 'saved-album' ? right.album.product.release_date : null;
@@ -241,8 +247,16 @@ function SavedMusicAlbumCard({ product }: { product: SavedMusicAlbum['product'] 
 }
 
 function LibraryPlaylistCard({ playlist }: { playlist: Playlist }) {
-  const artwork = playlist.artwork_url || playlist.cover_url;
-  return <Link className="product-tile ui44-catalog-card library-playlist-card" href={`/library/playlists/${playlist.id}`}><span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-art">{artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span><span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{playlist.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">Playlist</span></span></Link>;
+  const artwork = playlist.cover_url;
+  return <Link className="product-tile ui44-catalog-card library-playlist-card" href={`/library/playlists/${playlist.id}`}>
+    <span className="product-tile-art product-tile-art-square ui44-catalog-art library-playlist-art">
+      {artwork ? <PublicArtwork src={artwork} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : <PlaylistArtworkPlaceholder favorites={playlist.system_key === 'favorites'} />}
+    </span>
+    <span className="product-tile-info ui44-catalog-copy">
+      <span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{playlist.title}</span>
+      <span className="product-tile-subtitle ui44-catalog-subheadline">Playlist</span>
+    </span>
+  </Link>;
 }
 
 function LibraryCard({ row, onRemove }: { row: LibraryRow; onRemove: (row: LibraryRow) => void }) {

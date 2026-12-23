@@ -220,7 +220,11 @@ export default function StudioPage() {
 
   const mobileEntries: StudioOverviewEntry[] = [
     ...productSections.filter(section => ['music', 'assets', 'beats', 'merch'].includes(section.id)).flatMap(section =>
-      section.items.map(product => {
+      section.items.filter(product => {
+        const hiddenType = /^(beats?|sample[ _-]?packs?)$/i;
+        return ![product.browse_type?.slug, product.browse_type?.label, product.item_type]
+          .some(value => value != null && hiddenType.test(value.trim()));
+      }).map(product => {
         const issues = healthByItemId.get(product.id)?.issue_count ?? 0;
         const icon: StudioRowIconName = section.id === 'music' ? 'music' : section.id === 'beats' ? 'waveform' : 'asset';
         return {

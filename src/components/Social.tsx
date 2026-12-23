@@ -10,7 +10,8 @@ import { communityThreadHref } from '@/lib/platform';
 import { pinDockItem } from '@/lib/dockPreferences';
 import type { CommunityReference } from '@/lib/communityV11';
 import { OS44Button } from '@/components/OS44Button';
-import { CATALOG_ARTWORK_SIZES, PublicArtwork } from '@/components/PublicArtwork';
+import { PublicArtwork } from '@/components/PublicArtwork';
+import { CatalogCard } from '@/components/Ui';
 
 function socialTokenHref(token: string) {
   if (token.startsWith('@')) return `/profile/${token.slice(1)}`;
@@ -713,19 +714,7 @@ export function SocialArtifactCard({
   shape?: 'square' | 'portrait' | 'landscape';
   singleLineTitle?: boolean;
 }) {
-  return (
-    <Link href={href} className="social-artifact-card ui44-catalog-card">
-      <div className={shape === 'portrait' ? 'social-artifact-cover social-artifact-cover-portrait ui44-catalog-art' : shape === 'landscape' ? 'social-artifact-cover social-artifact-cover-landscape ui44-catalog-art' : 'social-artifact-cover ui44-catalog-art'}>
-        {image && (
-          <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} />
-        )}
-      </div>
-      <div className="social-artifact-info ui44-catalog-copy">
-        <div className={`os-type-card-title ui44-catalog-title${singleLineTitle ? ' ui44-catalog-title-single-line' : ''}`}>{title}</div>
-        {meta ? <div className="os-type-meta ui44-catalog-meta">{meta}</div> : null}
-      </div>
-    </Link>
-  );
+  return <CatalogCard href={href} title={title} subtitle={meta ?? ''} image={image} shape={shape} singleLineTitle={singleLineTitle} />;
 }
 
 export {

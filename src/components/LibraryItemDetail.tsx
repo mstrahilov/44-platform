@@ -24,6 +24,7 @@ import { PlaylistTrackList } from '@/components/PlaylistTrackList';
 import { CreatorCarousel } from '@/components/CreatorCarousel';
 import { useTrackCollaborators } from '@/lib/useTrackCollaborators';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
+import { favoriteTrackAction } from '@/components/FavoriteTrackAction';
 import { hideLibraryItem } from '@/lib/domain/library';
 import type { BeatLicenseGrant } from '@/lib/domain/beats';
 import { FILE_DOWNLOADS_AVAILABLE } from '@/lib/commerceAvailability';
@@ -467,14 +468,9 @@ function ProductLibraryDetail({
             playing: active && isPlaying,
             onPlay: () => { setSelectedTrackId(track.id); void toggleTrack(track); },
             actions: [
-              { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.id) },
+              favoriteTrackAction(track.id),
               { id: 'queue', label: 'Add to Queue', onSelect: () => queueTrackNext(track), disabled: !track.audio_url },
-              { id: 'share', label: 'Share', onSelect: () => {
-                const url = new URL(productBrowseHref(product), window.location.origin);
-                url.searchParams.set('track', track.id);
-                void navigator.clipboard?.writeText(url.toString());
-                window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Link copied to clipboard' } }));
-              } },
+              { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.id) },
             ],
             onContextMenu: event => openContextMenu(event, [
               { id: 'play', label: 'Play', onSelect: () => { void toggleTrack(track); }, disabled: !track.audio_url },

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FilterPopover } from '@/components/FilterPopover';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
-import { COPY_TO_CLIPBOARD_TOAST_EVENT } from '@/components/ContextMenu';
+import { favoriteTrackAction } from '@/components/FavoriteTrackAction';
 import { useMusicPlayer, type MusicQueueTrack } from '@/components/MusicPlayer';
 import { DetailPageHeader } from '@/components/LibraryDetailPrimitives';
 import { CenteredMessage, PageShell } from '@/components/Ui';
@@ -11,7 +11,6 @@ import { useTopbarBack, useTopbarTitle } from '@/components/TopbarContext';
 import { useAuth } from '@/lib/useAuth';
 import { isSavedMusicContractMissing, listSavedMusicTracks, type SavedMusicTrack } from '@/lib/domain/library';
 import { creatorHref } from '@/lib/platform';
-import { productBrowseHref } from '@/lib/experience';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
 
 type SavedTracksSort = 'recently-added' | 'release-date';
@@ -48,26 +47,28 @@ export function SavedTracksLibrary() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) {
-      setTracks([]);
-      setLoading(false);
-      return;
-    }
-
     let live = true;
-    setLoading(true);
-    setError('');
-    void listSavedMusicTracks(user.id).then(rows => {
-      if (live) setTracks(rows);
-    }).catch(reason => {
+    queueMicrotask(() => {
       if (!live) return;
-      if (isSavedMusicContractMissing(reason)) {
+      if (!user) {
         setTracks([]);
+        setLoading(false);
         return;
       }
-      setError(reason instanceof Error ? reason.message : 'Could not load Saved Tracks.');
-    }).finally(() => {
-      if (live) setLoading(false);
+      setLoading(true);
+      setError('');
+      void listSavedMusicTracks(user.id).then(rows => {
+        if (live) setTracks(rows);
+      }).catch(reason => {
+        if (!live) return;
+        if (isSavedMusicContractMissing(reason)) {
+          setTracks([]);
+          return;
+        }
+        setError(reason instanceof Error ? reason.message : 'Could not load Saved Tracks.');
+      }).finally(() => {
+        if (live) setLoading(false);
+      });
     });
     return () => { live = false; };
   }, [authLoading, user]);
@@ -99,15 +100,6 @@ export function SavedTracksLibrary() {
       releaseHref: `/library/music/${track.item_id}`,
     };
   }), [sortedTracks]);
-
-  function shareTrack(track: SavedMusicTrack) {
-    const url = typeof window !== 'undefined' ? new URL(productBrowseHref(track.product), window.location.origin) : null;
-    if (!url) return;
-    url.searchParams.set('track', track.track_id);
-    if (user?.id) url.searchParams.set('ref', user.id);
-    void navigator.clipboard?.writeText(url.toString());
-    window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, { detail: { message: 'Track link copied to clipboard' } }));
-  }
 
   if (authLoading || loading) return <CenteredMessage status>Loading Saved Tracks…</CenteredMessage>;
   if (!user) return <CenteredMessage status>Sign in to view Saved Tracks.</CenteredMessage>;
@@ -142,9 +134,9 @@ export function SavedTracksLibrary() {
           artist: creatorName,
           artistHref: creatorHref(track.product.creators ?? track.product.creator),
           actions: [
-            { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.track_id) },
+            favoriteTrackAction(track.track_id),
             { id: 'queue', label: 'Add to Queue', onSelect: () => { if (queueIndex >= 0) queueNext(queue[queueIndex]); }, disabled: queueIndex < 0 },
-            { id: 'share', label: 'Share', onSelect: () => shareTrack(track) },
+            { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.track_id) },
           ],
           onPlay: queueIndex >= 0 ? () => toggleTrack(queue, queueIndex) : undefined,
           active,

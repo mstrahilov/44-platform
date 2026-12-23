@@ -143,6 +143,7 @@ export default function StoreApp({ category, frontDoor = false, standalone = fal
   const [followedProfileIds, setFollowedProfileIds] = useState<Set<string>>(new Set());
   const [newCreators, setNewCreators] = useState<DiscoveryCreator[]>([]);
   const [artistShelves, setArtistShelves] = useState<ArtistDiscoveryShelf[]>([]);
+  const [artistShelvesReady, setArtistShelvesReady] = useState(false);
   const [homeVideoPreviews, setHomeVideoPreviews] = useState<HomeVideoPreview[]>([]);
   const [featuredItemIds, setFeaturedItemIds] = useState<string[]>([]);
   const [latestReleases, setLatestReleases] = useState<Product[] | null>(null);
@@ -255,7 +256,7 @@ export default function StoreApp({ category, frontDoor = false, standalone = fal
       void listArtistDiscoveryShelves(featuredProductId)
         .then(shelves => { if (alive) setArtistShelves(shelves); })
         .catch(() => undefined)
-        .finally(() => { refreshing = false; });
+        .finally(() => { if (alive) setArtistShelvesReady(true); refreshing = false; });
     };
     refresh();
     const timer = window.setInterval(refresh, 60_000);
@@ -668,7 +669,7 @@ export default function StoreApp({ category, frontDoor = false, standalone = fal
                   {!mobile && assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}
                   {!mobile && bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
                   {!mobile && gameShelf.length > 0 && <HomeProductShelf title="Browse Games" products={gameShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('interactive')} singleLineTitles={frontDoor} />}
-                  {mobile && newCreators.length > 0 && <HubSection title="New Creators" action={<Ui44SectionArrow href="/creators" label="View New Creators" />}>
+                  {mobile && artistShelvesReady && newCreators.length > 0 && <HubSection title="New Creators" action={<Ui44SectionArrow href="/creators" label="View New Creators" />}>
                     <CreatorCarousel creators={newCreators} preferredTabForCreator={id => preferredCreatorContentTab(id, products)} />
                   </HubSection>}
                 </div>

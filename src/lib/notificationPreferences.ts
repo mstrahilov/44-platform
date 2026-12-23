@@ -1,8 +1,9 @@
 'use client';
 
 import type { AchievementNotification } from '@/lib/achievementNotifications';
+import type { NotificationPreferenceKind } from '@/lib/notificationKinds';
 
-export type NotificationPreferenceKind = 'mentions' | 'replies' | 'likes' | 'messages' | 'achievements';
+export type { NotificationPreferenceKind } from '@/lib/notificationKinds';
 
 export const NOTIFICATION_PREFERENCE_KEYS: Record<NotificationPreferenceKind, string> = {
   mentions: '44-setting-notification-mentions',

@@ -31,6 +31,7 @@ import {
 import { getPublicNativeContent, type SamplePackFile } from '@/lib/domain/nativeContent';
 import { SamplePackExperience } from '@/components/SamplePackExperience';
 import { PlaylistTrackList } from '@/components/PlaylistTrackList';
+import { favoriteTrackAction } from '@/components/FavoriteTrackAction';
 import { CreatorCarousel } from '@/components/CreatorCarousel';
 import { useTrackCollaborators } from '@/lib/useTrackCollaborators';
 import { beatReviewSurfacesEnabled, loadBeatCatalogSummaries } from '@/lib/domain/beats';
@@ -399,18 +400,6 @@ function ProductStoreDetail({
     if (nextTrack) queueNext(nextTrack);
   }
 
-  function shareTrackLink(track: ProductTrack) {
-    if (!product) return;
-    const url = typeof window !== 'undefined' ? new URL(productBrowseHref(product), window.location.origin) : null;
-    if (!url) return;
-    url.searchParams.set('track', track.id);
-    if (user?.id) url.searchParams.set('ref', user.id);
-    void navigator.clipboard?.writeText(url.toString());
-    window.dispatchEvent(new CustomEvent(COPY_TO_CLIPBOARD_TOAST_EVENT, {
-      detail: { message: 'Link copied to clipboard' },
-    }));
-  }
-
   const resolvedPrimaryActions = resolveStoreActions({
     product,
     userSignedIn: Boolean(user),
@@ -538,16 +527,15 @@ function ProductStoreDetail({
                 playing: active && isPlaying,
                 onPlay: () => toggleReleaseTrack(track),
                 actions: [
-                  { id: 'playlist', label: 'Add to Playlist', onSelect: () => openPlaylistPicker(track.id) },
+                  ...(user ? [favoriteTrackAction(track.id)] : []),
                   { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
-                  { id: 'share', label: 'Share', onSelect: () => shareTrackLink(track) },
+                  { id: 'playlist', label: 'Add to Playlist', onSelect: () => openPlaylistPicker(track.id) },
                 ],
                 onContextMenu: event => openContextMenu(event, [
                   { id: 'play', label: 'Play', onSelect: () => toggleReleaseTrack(track), disabled: !track.audio_url },
                   { id: 'play-next', label: 'Play Next', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
                   { kind: 'divider', id: 'track-actions' },
                   { id: 'creator', label: 'View Creator', href: creatorTabLink },
-                  { id: 'share', label: 'Share Link', onSelect: () => shareTrackLink(track) },
                 ]),
               };
             })} />

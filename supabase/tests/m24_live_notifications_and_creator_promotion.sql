@@ -50,7 +50,7 @@ insert into public.messages(id,conversation_id,sender_id,body)
 values('a2450000-0000-4000-8000-000000000001','a2440000-0000-4000-8000-000000000001',
   'a2400000-0000-4000-8000-000000000002','A new direct message');
 select is((select count(*)::integer from public.achievement_events where user_id='a2400000-0000-4000-8000-000000000001' and event_type='message_received'),1,'new inbox messages create notification events');
-select is((select count(*)::integer from public.web_push_deliveries where status='pending'),4,'reply, mention, and message events queue Web Push without queuing likes');
+select is((select count(*)::integer from public.web_push_deliveries where status='pending'),5,'reply, mention, message and like events queue Web Push by default');
 
 set local role anon;
 select set_config('request.jwt.claim.role','anon',true);
@@ -64,7 +64,7 @@ select throws_ok($$select * from public.claim_web_push_deliveries(10,'a2460000-0
 
 set local role service_role;
 select set_config('request.jwt.claim.role','service_role',true);
-select is((select count(*)::integer from public.claim_web_push_deliveries(10,'a2460000-0000-4000-8000-000000000001')),4,'the worker atomically claims the eligible push batch');
+select is((select count(*)::integer from public.claim_web_push_deliveries(10,'a2460000-0000-4000-8000-000000000001')),5,'the worker atomically claims the eligible push batch');
 select is((select count(*)::integer from public.claim_web_push_deliveries(10,'a2460000-0000-4000-8000-000000000002')),0,'a concurrent worker cannot claim the same push deliveries');
 select lives_ok($$select public.complete_web_push_delivery((select id from public.web_push_deliveries order by created_at,id limit 1),'a2460000-0000-4000-8000-000000000001')$$,'a matching worker claim can complete a push delivery');
 select is((select count(*)::integer from public.web_push_deliveries where status='sent'),1,'completed push delivery retains sent evidence');

@@ -80,7 +80,7 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
     .eq('user_id', userId);
   if (visibleOnly) {
     eventQuery = eventQuery.in('event_type', [
-      'achievement_unlocked', 'reply_received', 'mention_received', 'like_received',
+      'achievement_unlocked', 'reply_received', 'mention_received', 'like_received', 'message_received',
       'creator_access_granted', 'team_access_granted',
     ]);
   }
@@ -254,10 +254,11 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
       notifications.push({
         id: event.id,
         title: actorName,
-        description: 'sent you a message',
+        description: 'messaged you',
         createdAt: event.created_at,
         productId: null,
         href: conversationId ? `/inbox?conversation=${conversationId}` : '/inbox',
+        preview: typeof event.metadata?.message_body === 'string' ? event.metadata.message_body.trim() || null : null,
         kind: 'message',
         actorUserId,
         actorAvatarUrl: actorUserId ? actorAvatarMap.get(actorUserId) ?? null : null,

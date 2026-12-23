@@ -11,6 +11,66 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Favorite track action — migration and owner review pending.** Release
+  track menus on web and iOS offer Favorite or Unfavorite, Add to Queue,
+  Add to Playlist in order. The owner reported the migration succeeded.
+  Add to Playlist excludes system Favorites, which sorts by date added.
+  The owner reported the database migration succeeded. Confirm the toggle
+  and picker on the phone after the web release.
+
+- [ ] **Protected Favorites — migration and acceptance pending.** Web and iOS
+  use the shared system playlist key and pin Favorites first. TypeScript,
+  focused lint, Swift syntax checks, the web build and the iOS Release
+  simulator build passed. Database security tests require local Supabase.
+  Confirm the live migration before acceptance.
+
+- [ ] **Mobile Library playlists — owner review pending.** Playlist appears
+  between EP and Mixtape in the format filter. Unset covers use the dark
+  headphones placeholder and playlist detail toolbars overlay the artwork.
+  TypeScript, focused lint, the mobile shell contract and an isolated webpack
+  production build passed. The playlist
+  contract is blocked by an existing Radio label assertion.
+  The local mobile-width browser confirmed the no-cover shell background.
+  Review the uploaded-cover atmosphere on a playlist with custom artwork.
+
+- [ ] **Mobile release toolbar and shelf — owner review pending.** Home and
+  Library release pages overlay the toolbar on the artwork atmosphere.
+  Release and profile controls scroll out with the page start.
+  More from uses two cards within the 16px side insets. The mobile shell
+  contract passed. Phone visual review remains pending.
+
+- [ ] **Mobile compact catalog cards — owner review pending.** Home, Library,
+  profile grids and More from use the shared catalog card typography and
+  spacing. New Creators waits for the initial release shelf query to settle.
+  TypeScript, focused lint and an isolated webpack production build passed.
+  Mobile visual verification remains pending.
+
+- [ ] **Mobile Home artwork preloading — device review pending.** Visible
+  shelf cards load first, followed by the remaining Home cards in a
+  concurrency-limited queue. Images remain mounted and appear after decoding.
+  TypeScript, focused lint and an isolated webpack production build passed.
+  Verify cold load and scrolling back up on an iPhone before acceptance.
+  Stored artwork variants and backfill remain outside this change.
+
+- [ ] **Mobile page-end spacing — owner review pending.** Trial a shared 48px
+  gutter above the dock on scrolling PageShell pages. Full-screen Radio,
+  reader, launch and capture views retain their layouts.
+
+- [ ] **Mobile Settings panels — owner review pending.** Appearance, Account,
+  Notifications and Legal use shared panels. Password has a separate page,
+  email is read-only, and account deletion remains available below Legal.
+  Native Settings is unchanged. Web notification delivery preferences require
+  the new migration. Database tests and signed-in visual review are pending.
+
+- [ ] **Mobile Admin navigation — owner review pending.** One panel replaces
+  the Administration and Resources sections. The browser confirmed the row
+  order and 32px gap below the summary cards.
+
+- [ ] **Mobile Studio delete styling and visibility — owner review pending.**
+  Delete actions use red with white text. Beats and sample packs are hidden
+  from the mobile overview. The 402 × 810 browser showed no matching rows
+  and confirmed the release delete button colors.
+
 - [ ] **iOS mobile web spacing and Studio alignment — owner review pending.**
   Messages, Notifications and Admin use a 24pt opening inset. Admin uses
   8pt grid gaps and displays the loaded zero request count. Studio combines

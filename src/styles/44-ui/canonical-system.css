@@ -361,10 +361,6 @@ body:is(.theme-dark, .theme-light) .notification-swipe-row .notification-page-ro
   background: transparent;
 }
 
-body.playlist-detail-route .app-shell {
-  background-image: none;
-}
-
 body.playlist-detail-route .os-topbar {
   background: transparent !important;
 }
@@ -376,10 +372,19 @@ body.playlist-detail-route .view-hub {
 }
 
 .playlist-detail-page > .release-artwork-atmosphere {
-  width: 100vw;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
+  width: 100%;
+  left: 0;
+  right: 0;
+}
+
+/* An unset cover leaves the shared app background visible behind the header. */
+.playlist-detail-page .view-album-header {
+  background: transparent;
+}
+
+.playlist-detail-page .view-album-header-fallback .view-album-cover {
+  background: transparent;
+  box-shadow: none;
 }
 
 .saved-tracks-detail-page .view-album-header-fallback {
@@ -12609,6 +12614,14 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
     gap: 8px !important;
   }
 
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-page {
+    row-gap: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .admin-page > .admin-nav-panel {
+    margin-top: 32px !important;
+  }
+
   /* Studio opens on Music now that the analytics summary cards are removed;
      preserve the same toolbar-to-first-content opening rail. */
   body:is(.theme-dark, .theme-light)
@@ -13743,12 +13756,6 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     overflow-y: hidden;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .artist-release-shelf .ui44-catalog-copy {
-    padding-top: 7px;
-    gap: 5px;
-    padding-bottom: 0;
-  }
-
   body:is(.theme-dark, .theme-light) .app-page.store-app-page.store-home-page .store-mobile-shelf .product-tile {
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -13771,30 +13778,34 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     -webkit-line-clamp: unset;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title,
   .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
     font-size: 16px;
     line-height: 20px;
     font-weight: 600;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
-    font-size: 12px;
-    line-height: 12px;
-    font-weight: 400;
+  /* Shared compact catalog cards use the Home artwork and type rhythm. */
+  body:is(.theme-dark, .theme-light) .ui44-catalog-card .ui44-catalog-copy {
+    padding: 7px 0 0;
+    gap: 5px;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title {
-    font-size: 13px;
-    line-height: 13px;
+  body:is(.theme-dark, .theme-light) .ui44-catalog-card .ui44-catalog-title {
+    font: 600 13px/13px var(--44ui-font-app);
+    letter-spacing: 0;
   }
 
-  body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-title,
+  body:is(.theme-dark, .theme-light) .ui44-catalog-card .ui44-catalog-subheadline {
+    font: 400 12px/12px var(--44ui-font-app);
+    letter-spacing: 0;
+  }
+
+  body.theme-dark .ui44-catalog-card .ui44-catalog-title,
   body.theme-dark .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
     color: #fff;
   }
 
-  body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
+  body.theme-dark .ui44-catalog-card .ui44-catalog-subheadline {
     color: #b3b3b3;
   }
 
@@ -13902,10 +13913,6 @@ body:is(.theme-dark, .theme-light) .notification-page-row .notification-page-pre
   text-overflow: ellipsis;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-body:is(.theme-dark, .theme-light) .notification-page-title-line .notification-page-new-dot {
-  flex: 0 0 9px;
 }
 
 /* Community action rows: keep like/reply groups on fixed columns while
@@ -14523,6 +14530,14 @@ body:is(.theme-dark, .theme-light)
 /* Keep the mobile navigation inside the viewport. Only the content pane
    scrolls, including when a file input receives focus. */
 @media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light)
+    :is(.studio-edit-delete-action, .studio-delete-dialog, .studio-update-delete-action)
+    :is(.os-button-danger, .os-button-destructive):not(:disabled) {
+    background: #c92538 !important;
+    color: #fff !important;
+    border-color: #c92538 !important;
+  }
+
   body:is(.theme-dark, .theme-light) :is(.studio-artwork-page, .studio-video-editor-page) {
     padding-top: 24px !important;
   }
@@ -14816,12 +14831,6 @@ body:is(.theme-dark, .theme-light)
     gap: 16px;
   }
 
-  body:is(.theme-dark, .theme-light)
-    :is(.store-item-detail-page, .library-detail-page)
-    .item-more-from-section .product-tile-info {
-    gap: 4px;
-    padding-top: 16px;
-  }
 }
 
 /* Radio hero parity with item pages. The top toolbar remains in normal visual
@@ -15834,5 +15843,303 @@ body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-sym
   body:is(.theme-dark, .theme-light) :is(.community-app-page.community-v11-page .community-post-card, .community-thread-v11 .community-thread-root .community-post-card) .social-author-name,
   body:is(.theme-dark, .theme-light) .community-thread-v11 .community-inline-reply-author {
     font: 600 13px/18px var(--44ui-font-app);
+  }
+}
+/* Mobile Settings follows the Studio form sections and shared glass panels. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections {
+    width: 100%;
+    gap: 32px;
+    padding-top: 24px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-page-section {
+    gap: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .hub-section-head,
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .hub-section-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-panel .settings-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-panel .settings-field {
+    gap: 8px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-theme-segment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2px;
+    background: var(--44ui-input-background);
+    border-radius: 999px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-theme-segment button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--os-color-ink);
+    font: 500 14px/20px var(--44ui-font-app);
+    cursor: pointer;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-theme-segment .settings-segment-active {
+    background: color-mix(in srgb, var(--os-color-ink) 20%, transparent);
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-accent-colors {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-color-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-color-dot {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-color-dot svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-color-dot:is(.settings-color-sage, .settings-color-amber) {
+    color: #000;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-toggle {
+    width: 51px;
+    flex-basis: 51px;
+    height: 44px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-toggle::before {
+    top: 6px;
+    left: 0;
+    width: 51px;
+    height: 31px;
+    background: color-mix(in srgb, var(--os-color-ink) 20%, transparent);
+    border: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-toggle::after {
+    top: 8px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    background: #fff;
+    opacity: 1;
+    box-shadow: 0 1px 3px #0003;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-toggle-on::before {
+    background: var(--os-color-accent);
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-sections .settings-toggle-on::after {
+    transform: translateX(20px);
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-password-page {
+    padding-top: 24px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-password-form {
+    display: grid;
+    gap: 24px;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-password-form > .os-button {
+    width: 100%;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-delete .ui44-action-button.os-button-danger {
+    background: #d9363e !important;
+    border-color: #d9363e !important;
+    color: #fff !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-delete .ui44-action-button.os-button-danger:hover {
+    background: #b9232d !important;
+    border-color: #b9232d !important;
+    color: #fff !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-readonly-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--44ui-panel-border);
+    border-radius: 12px;
+    background: var(--44ui-input-background);
+    color: var(--os-color-ink-secondary);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-panel .dashboard-form-note {
+    display: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-version {
+    color: var(--os-color-ink-secondary);
+  }
+
+  body:is(.theme-dark, .theme-light) .settings-mobile-delete .settings-danger-zone {
+    display: grid;
+    gap: 12px;
+  }
+}
+
+/* Mobile pages share one gap above the dock. The dock occupies its own
+   layout space, so its height and safe area do not belong in page padding. */
+@media (max-width: 768px) {
+  body {
+    --os-mobile-page-end-gap: 48px;
+  }
+
+  body:is(.theme-dark, .theme-light) .app-main-content > .view-hub:not(:has(
+    .radio-page, .reader-route, .interactive-launch-page, .admin-social-capture-page
+  )) {
+    padding-bottom: var(--os-mobile-page-end-gap) !important;
+  }
+
+  /* These pages previously added a second bottom gutter inside PageShell. */
+  body:is(.theme-dark, .theme-light) .app-main-content > .view-hub > :is(
+    .admin-page, .playlist-index-page, .playlist-detail-page,
+    .playlist-create-page, .playlist-add-page
+  ) {
+    padding-bottom: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .app-main-content > .view-hub
+    > :is(.store-item-detail-page, .library-detail-page) > .view-section:last-child {
+    padding-bottom: 0 !important;
+  }
+}
+
+.playlist-artwork-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #242722, #1c1e1b);
+  color: #fff;
+}
+
+.playlist-artwork-placeholder svg,
+body:is(.theme-dark, .theme-light) .studio-overview-artwork .playlist-artwork-placeholder svg {
+  width: 42%;
+  height: 42%;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  /* Release, playlist and profile controls scroll out with the page start. */
+
+  .app-main:has(> .app-main-content > .view-hub > .playlist-detail-page) {
+    position: relative;
+  }
+
+  .app-main-content:has(> .view-hub > .playlist-detail-page) {
+    padding-top: var(--os-topbar-height);
+    scroll-padding-top: var(--os-topbar-height);
+  }
+
+  .playlist-detail-page {
+    overflow: visible;
+  }
+
+  .app-main:has(> .os-topbar-page-start) {
+    position: relative;
+  }
+
+  .app-main > .os-topbar.os-topbar-page-start {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 60;
+    background: transparent !important;
+    border-bottom: 0;
+    transform: translateY(calc(-1 * min(var(--page-toolbar-scroll, 0px), var(--os-topbar-height))));
+  }
+
+  .app-main:has(> .app-main-content > .view-detail-single:is(.store-item-detail-page, .library-detail-page)) {
+    position: relative;
+  }
+
+  .app-main-content:has(> .view-detail-single:is(.store-item-detail-page, .library-detail-page)) {
+    padding-top: var(--os-topbar-height);
+    scroll-padding-top: var(--os-topbar-height);
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page) .item-more-from-section {
+    box-sizing: border-box;
+    max-width: none;
+    padding-inline: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page) .item-more-from-section .store-mobile-shelf.app-grid {
+    width: 100%;
+    margin-inline: 0;
+    padding: 0;
+    grid-auto-columns: calc((100% - 12px) / 2);
+    gap: 12px;
+    scroll-padding-inline: 0;
+  }
+
+  /* Mobile release track lists. */
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page) .playlist-shared-track-list .ui44-track-title {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    :is(.store-item-detail-page, .library-detail-page) .playlist-shared-track-list .ui44-track-subtitle {
+    font-size: 14px;
+    line-height: 18px;
   }
 }

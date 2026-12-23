@@ -8,6 +8,7 @@ import { isSavedMusicContractMissing, listSavedMusicTracks, listVisibleLibraryIt
 import { listPlaylists } from '@/lib/domain/playlists';
 import { searchLibraryCollection, type LibrarySearchCollection } from '@/lib/librarySearch';
 import { CatalogCard, ProductGrid } from '@/components/Ui';
+import { PlaylistArtworkPlaceholder } from '@/components/PlaylistArtworkPlaceholder';
 
 type SearchState = { owner: string; collection: LibrarySearchCollection } | { owner: string; error: string };
 
@@ -51,7 +52,7 @@ export function LibrarySearchResults({ query, onOpen }: { query: string; onOpen?
     <ProductGrid className="library-search-results-grid">
       {results.map(result => <CatalogCard key={result.id}
         href={result.href} title={result.title} subtitle={result.detail}
-        image={result.image} shape={result.shape} singleLineTitle />)}
+        image={result.image} artworkFallback={result.href.startsWith('/library/playlists/') ? <PlaylistArtworkPlaceholder favorites={result.isSystemFavorites} /> : undefined} shape={result.shape} singleLineTitle />)}
     </ProductGrid>
   </div>;
 }
