@@ -45,7 +45,7 @@ export function StudioCreateCancel({ dirty, recoveryKey = '', href, onDiscard }:
       open={confirmOpen}
       title="Discard changes?"
       description="Your unsaved changes will be lost."
-      confirmLabel="Discard Changes"
+      confirmLabel="Discard"
       cancelLabel="Cancel"
       destructive
       variant="studio-discard"

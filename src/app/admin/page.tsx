@@ -45,7 +45,7 @@ function AdminDashboard() {
       <AdminStat href="/admin/people" label="Users" value={summary?.people_count ?? '—'} />
       <AdminStat href="/admin/people?role=creator" label="Creators" value={summary?.creator_count ?? '—'} />
       <AdminStat href="/admin/content" label="Releases" value={summary?.content_count ?? '—'} />
-      <AdminStat href="/admin/people" label="Creator Requests" value={summary?.pending_creator_request_count ?? '—'} />
+      <AdminStat href="/admin/people" label="Creator Requests" value={summary ? (summary.pending_creator_request_count ?? 0) : '—'} />
     </div>
 
     <section className="dashboard-section">

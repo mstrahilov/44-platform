@@ -182,8 +182,8 @@ assert.match(adminReleaseDateMigration, /set_admin_item_release_date[\s\S]*exper
 assert.match(adminReleaseDateMigration, /admin_item_release_date_events_immutable[\s\S]*reject_admin_audit_mutation/, 'Release Date correction history is immutable');
 assert.match(adminContentDetail, /setAdminItemReleaseDate\(item\.id, releaseDate, reason\)/, 'Admin content detail persists the confirmed Release Date correction');
 assert.match(adminContentDetail, /title="Release Date"[\s\S]*setReleaseDateAction\(true\)[\s\S]*title="Save Release Date\?"/, 'Admin content detail exposes a confirmed Release Date correction control');
-assert.match(studioOverview, /const STUDIO_CREATE_ACTIONS = \[[\s\S]*Add Music[\s\S]*Add Book[\s\S]*Add Game[\s\S]*beatReviewSurfacesEnabled[\s\S]*Add Beat[\s\S]*Add Sample Pack[\s\S]*\];/, 'Studio plus actions use the intended concise order with the gated Beat action before Sample Packs');
-assert.doesNotMatch(studioOverview.match(/const STUDIO_CREATE_ACTIONS = \[[\s\S]*?\];/)?.[0] ?? '', /Add Update|Add Samples|Add Event/, 'Studio plus actions omit retired creation labels');
+const studioActions = studioOverview.match(/const STUDIO_CREATE_ACTIONS:[^=]*= \[[\s\S]*?\];/)?.[0] ?? '';
+assert.deepEqual([...studioActions.matchAll(/label: '([^']+)'/g)].map(match => match[1]), ['Add Music', 'Add Video', 'Add Event'], 'Studio offers only Music, Video and Event creation');
 assert.match(canonicalCss, /\.release-core-grid \.release-date-input \{[\s\S]*min-inline-size: 0;[\s\S]*max-inline-size: 100%;/, 'mobile release-date controls stay inside their grid column');
 assert.match(studioPricing, /freeAccessDescription[\s\S]*Offer a paid download/, 'Music and Book Studio explain free access and optional paid downloads with a checkbox');
 assert.match(studioPricing, /paidDownloadRequired[\s\S]*Sample Packs are paid downloads/, 'Sample Pack Studio always presents required paid-download pricing');

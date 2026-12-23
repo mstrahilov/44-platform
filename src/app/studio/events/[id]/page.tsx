@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { HubHero, PageShell, SectionHeader } from '@/components/Ui';
 import { useTopbarBack, useTopbarMobileTrailingAction } from '@/components/TopbarContext';
@@ -15,19 +16,26 @@ import { UploadField } from '@/components/UploadField';
 import { StudioDateTimeInput } from '@/components/StudioDateInput';
 import { StudioReleasePicker, type StudioReleasePickerItem } from '@/components/StudioReleasePicker';
 import { StudioRelatedReleaseEmptyState } from '@/components/StudioRelatedItemsField';
+import { StudioAttachmentButton } from '@/components/StudioAttachmentButton';
+import { StudioSelectedAttachment } from '@/components/StudioSelectedAttachment';
+import { StudioMobileCreateSubmit } from '@/components/StudioMobileCreateSubmit';
+import { useMobileViewport } from '@/lib/useMobileViewport';
+
+type EventRelease = StudioReleasePickerItem & { creatorName: string };
 
 type Draft = { title:string;shortDescription:string;format:EventFormat | '';startLocal:string;endLocal:string;timezone:string;locationText:string;onlineUrl:string;infoUrl:string;coverUrl:string;relatedReleaseEnabled:boolean;relatedReleaseId:string };
 const blank = (): Draft => ({ title:'',shortDescription:'',format:'',startLocal:'',endLocal:'',timezone:browserTimeZone(),locationText:'',onlineUrl:'',infoUrl:'',coverUrl:'',relatedReleaseEnabled:false,relatedReleaseId:'' });
 
 export default function StudioEventEditor() {
+  const mobile = useMobileViewport();
   const { id } = useParams<{id:string}>(); const isNew=id==='new'; const { user }=useAuth(); const router=useRouter();
   const returnHref = '/studio';
   useTopbarBack(isNew ? undefined : { href: returnHref, label: 'Studio' });
-  const [draft,setDraft]=useState<Draft>(blank); const [relatedReleases,setRelatedReleases]=useState<StudioReleasePickerItem[]>([]); const [releasePickerOpen,setReleasePickerOpen]=useState(false); const [ready,setReady]=useState(false); const [saving,setSaving]=useState(false); const [uploading,setUploading]=useState(false); const [deleting,setDeleting]=useState(false); const [error,setError]=useState('');
-  const mobileSaveAction=useMemo(()=> <button type="submit" form="studio-event-form" className="ui44-symbol-button studio-music-publish-action" aria-label="Save event" title="Save event" disabled={!user||!ready||saving||uploading}><EventSaveIcon /></button>,[ready,saving,uploading,user]);
+  const [draft,setDraft]=useState<Draft>(blank); const [relatedReleases,setRelatedReleases]=useState<EventRelease[]>([]); const [releasePickerOpen,setReleasePickerOpen]=useState(false); const [ready,setReady]=useState(false); const [saving,setSaving]=useState(false); const [uploading,setUploading]=useState(false); const [deleting,setDeleting]=useState(false); const [error,setError]=useState('');
+  const mobileSaveAction=useMemo(()=> isNew ? undefined : <button type="submit" form="studio-event-form" className="ui44-symbol-button studio-music-publish-action" aria-label="Save event" title="Save event" disabled={!user||!ready||saving||uploading}><EventSaveIcon /></button>,[isNew,ready,saving,uploading,user]);
   useTopbarMobileTrailingAction(mobileSaveAction);
   const recoveryKey=useMemo(()=>user?`44os:studio:event:v1:${user.id}:${isNew?'new':id}`:'',[user,id,isNew]);
-  useEffect(()=>{ if(!user||!recoveryKey)return; (async()=>{ try { const recovered=readStudioFormRecovery<Draft>(recoveryKey); const releases=await listCreatorItems(user.id); setRelatedReleases(releases.filter(item=>item.experience_type==='music').map(item=>({id:item.id,title:item.title,cover_url:item.cover_url,item_type:item.browse_type?.label||item.item_type||null,experience_type:item.experience_type||null}))); if(recovered){setDraft({...blank(),...recovered});setReady(true);return;} if(!isNew){const event=await getCreatorEvent(id);if(!event)throw new Error('Event not found.');const relatedReleaseId=await getCreatorEventRelatedRelease(id);setDraft({title:event.title,shortDescription:event.short_description,format:event.format,startLocal:localInputFromInstant(event.starts_at,event.timezone),endLocal:event.ends_at?localInputFromInstant(event.ends_at,event.timezone):'',timezone:event.timezone,locationText:[event.venue_name,event.address_line1,event.address_line2,event.locality,event.region,event.postal_code,event.country_code].filter(Boolean).join(', '),onlineUrl:event.online_url??'',infoUrl:event.info_url??'',coverUrl:event.cover_url??'',relatedReleaseEnabled:Boolean(relatedReleaseId),relatedReleaseId:relatedReleaseId??''});} setReady(true);}catch(e){setError(e instanceof Error?e.message:'Could not load event.');setReady(true);}})();},[user,recoveryKey,id,isNew]);
+  useEffect(()=>{ if(!user||!recoveryKey)return; (async()=>{ try { const recovered=readStudioFormRecovery<Draft>(recoveryKey); const releases=await listCreatorItems(user.id); setRelatedReleases(releases.filter(item=>item.experience_type==='music').map(item=>({id:item.id,title:item.title,cover_url:item.cover_url,creatorName:item.creator||'44 Creator',item_type:item.browse_type?.label||item.item_type||null,experience_type:item.experience_type||null}))); if(recovered){setDraft({...blank(),...recovered});setReady(true);return;} if(!isNew){const event=await getCreatorEvent(id);if(!event)throw new Error('Event not found.');const relatedReleaseId=await getCreatorEventRelatedRelease(id);setDraft({title:event.title,shortDescription:event.short_description,format:event.format,startLocal:localInputFromInstant(event.starts_at,event.timezone),endLocal:event.ends_at?localInputFromInstant(event.ends_at,event.timezone):'',timezone:event.timezone,locationText:[event.venue_name,event.address_line1,event.address_line2,event.locality,event.region,event.postal_code,event.country_code].filter(Boolean).join(', '),onlineUrl:event.online_url??'',infoUrl:event.info_url??'',coverUrl:event.cover_url??'',relatedReleaseEnabled:Boolean(relatedReleaseId),relatedReleaseId:relatedReleaseId??''});} setReady(true);}catch(e){setError(e instanceof Error?e.message:'Could not load event.');setReady(true);}})();},[user,recoveryKey,id,isNew]);
   useEffect(()=>{if(ready&&recoveryKey)writeStudioFormRecovery(recoveryKey,draft);},[draft,ready,recoveryKey]);
   const set=(key:keyof Draft,value:string)=>setDraft(current=>({...current,[key]:value}));
   const eventDirty = isNew && Boolean(
@@ -42,7 +50,7 @@ export default function StudioEventEditor() {
   return (
     <PageShell>
       {isNew ? <StudioCreateCancel dirty={eventDirty} recoveryKey={recoveryKey} href="/studio" /> : null}
-      <main className="dashboard-editor">
+      <main className="dashboard-editor studio-artwork-page">
         <HubHero title={isNew ? 'New Event' : 'Edit Event'} hideDivider actions={<button type="submit" form="studio-event-form" className="ui44-symbol-button studio-music-publish-desktop" aria-label="Save event" title="Save event" disabled={!user||!ready||saving||uploading}><EventSaveIcon /></button>} />
         <div className="dashboard-section">
           <form id="studio-event-form" className="dashboard-form studio-music-create-form" onSubmit={submit}>
@@ -106,12 +114,17 @@ export default function StudioEventEditor() {
               {draft.relatedReleaseEnabled ? <div className="studio-video-release-picker-controls">
                 {relatedReleases.find(release => release.id === draft.relatedReleaseId) ? (() => {
                   const release = relatedReleases.find(item => item.id === draft.relatedReleaseId)!;
+                  if (mobile) return <StudioSelectedAttachment
+                    artwork={release.cover_url} title={release.title} subtitle={release.creatorName}
+                    removeLabel={`Remove ${release.title}`}
+                    onRemove={() => setDraft(current => ({ ...current, relatedReleaseId: '' }))}
+                  />;
                   return <div className="studio-video-release-row studio-video-release-row-selected">
-                    {release.cover_url ? <img className="studio-video-release-artwork" src={release.cover_url} alt="" /> : <span className="studio-video-release-placeholder" aria-hidden="true">44</span>}
+                    {release.cover_url ? <Image className="studio-video-release-artwork" src={release.cover_url} alt="" width={56} height={56} unoptimized /> : <span className="studio-video-release-placeholder" aria-hidden="true">44</span>}
                     <span className="studio-video-release-title">{release.title}</span>
                     <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => setReleasePickerOpen(true)}>Change</button>
                   </div>;
-                })() : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
+                })() : mobile ? <StudioAttachmentButton kind="release" onClick={() => setReleasePickerOpen(true)} /> : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
               </div> : null}
             </section>
 
@@ -120,6 +133,7 @@ export default function StudioEventEditor() {
             </div> : null}
 
             {error && <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error}</div>}
+            {mobile && isNew ? <StudioMobileCreateSubmit label="Publish" busyLabel="Publishing…" busy={saving} disabled={!user || !ready || uploading} /> : null}
           </form>
         </div>
       </main>

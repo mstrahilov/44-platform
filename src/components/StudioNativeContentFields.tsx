@@ -164,10 +164,13 @@ export function StudioSamplePreviewFields({ userId, samples, onChange, onUploadi
                   <Ui44TextInput className="os-input-field" value={sample.title} placeholder="Enter title" onChange={event => update(index, { title: event.target.value })} />
                 </label>
                 <StudioAudioUploadField
+                  compact
                   folder="products/sample-previews"
                   userId={userId}
                   value={sample.previewUrl}
-                  onChange={previewUrl => update(index, { previewUrl })}
+                  onChange={previewUrl => update(index, previewUrl ? { previewUrl } : {
+                    previewUrl: '', durationSeconds: null, waveformPeaks: [], mimeType: null, fileSizeBytes: null,
+                  })}
                   onUploadingChange={onUploadingChange}
                   onAudioAnalysis={analysis => update(index, {
                     durationSeconds: analysis.durationSeconds,

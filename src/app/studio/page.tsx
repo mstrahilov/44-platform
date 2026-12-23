@@ -38,6 +38,18 @@ type OverviewState = {
   metricsError: string;
 };
 
+type StudioOverviewEntry = {
+  key: string;
+  createdAt?: string;
+  href: string;
+  title: string;
+  subtitle: string;
+  secondary?: string;
+  imageUrl?: string | null;
+  icon: StudioRowIconName;
+  status?: string;
+};
+
 export default function StudioPage() {
   const router = useRouter();
   const mobile = useMobileViewport();
@@ -48,12 +60,12 @@ export default function StudioPage() {
   ));
   const [profile, setProfile] = useState<StudioProfile | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
-  const studioToolbarActions = useMemo(() => STUDIO_CREATE_ACTIONS.filter(action => !mobile || !action.mobileHidden).map(action => ({
+  const studioToolbarActions = useMemo(() => STUDIO_CREATE_ACTIONS.map(action => ({
     id: action.href,
     label: action.label,
     icon: <StudioRowIcon name={action.icon} />,
     onSelect: () => router.push(action.href),
-  })), [mobile, router]);
+  })), [router]);
   useTopbarOverflow(user && profile && isCreatorProfile(profile) ? studioToolbarActions : undefined);
 
   useEffect(() => {
@@ -206,9 +218,41 @@ export default function StudioPage() {
     }).sort((a, b) => comparePublicCatalogItems(a, b)),
   }));
 
+  const mobileEntries: StudioOverviewEntry[] = [
+    ...productSections.filter(section => ['music', 'assets', 'beats', 'merch'].includes(section.id)).flatMap(section =>
+      section.items.map(product => {
+        const issues = healthByItemId.get(product.id)?.issue_count ?? 0;
+        const icon: StudioRowIconName = section.id === 'music' ? 'music' : section.id === 'beats' ? 'waveform' : 'asset';
+        return {
+          key: `product-${product.id}`, createdAt: product.created_at,
+          href: section.id === 'beats' || section.id === 'assets' ? `/studio/assets/${product.id}` : `/studio/products/${product.id}`,
+          title: product.title,
+          subtitle: product.browse_type?.slug === 'sample-pack' || /sample[ -]?pack/i.test(product.item_type) ? 'Sample Pack' : product.browse_type?.label || product.item_type || section.itemLabel,
+          imageUrl: product.cover_url || product.hero_url, icon,
+          status: issues > 0 ? `${issues} ${issues === 1 ? 'issue' : 'issues'}` : pendingSubmissionByItemId.has(product.id) ? 'Under Review' : undefined,
+        };
+      })),
+    ...overview.videos.map(video => ({
+      key: `video-${video.id}`, createdAt: video.created_at, href: `/studio/videos/${video.id}`,
+      title: video.title, subtitle: 'Video',
+      imageUrl: `https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/mqdefault.jpg`, icon: 'play' as const,
+    })),
+    ...overview.events.map(event => ({
+      key: `event-${event.id}`, createdAt: event.created_at, href: `/studio/events/${event.id}`,
+      title: event.title, subtitle: 'Event', secondary: formatStudioEventDateTime(event.starts_at, event.timezone, eventYearIsCurrent(event.starts_at, event.timezone)),
+      imageUrl: event.cover_url, icon: 'calendar' as const, status: event.lifecycle_state === 'cancelled' ? 'Cancelled' : undefined,
+    })),
+    ...overview.updates.map(update => ({
+      key: `update-${update.id}`, createdAt: update.created_at, href: `/studio/updates/${update.id}`,
+      title: update.title, subtitle: 'Update', secondary: new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(update.created_at)),
+      imageUrl: update.items?.cover_url || update.items?.hero_url, icon: 'asset' as const,
+      status: update.status === 'published' ? 'Published' : 'Under Review',
+    })),
+  ].sort((a, b) => (Date.parse(b.createdAt ?? '') || 0) - (Date.parse(a.createdAt ?? '') || 0) || a.key.localeCompare(b.key));
+
   return (
     <PageShell>
-      <main className="dashboard-page">
+      <main className={mobile ? 'dashboard-page studio-mobile-page' : 'dashboard-page'}>
         <HubHero
           title="Studio"
           actions={<StudioCreateMenu />}
@@ -233,6 +277,10 @@ export default function StudioPage() {
         )}
 
         <div className="studio-catalog-sections">
+          {mobile ? <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip studio-mobile-overview">
+            {mobileEntries.length ? mobileEntries.map(({ key, ...entry }) => <StudioOverviewRow key={key} {...entry} />)
+              : <div className="dashboard-empty">No Studio content yet.</div>}
+          </div> : <>
           {productSections.filter(section => section.id === 'music' && section.items.length > 0).map(section => (
             <StudioProductSection key={section.id} id={section.id} title={section.label} itemLabel={section.itemLabel} items={section.items} healthByItemId={healthByItemId} pendingSubmissionByItemId={pendingSubmissionByItemId} />
           ))}
@@ -263,6 +311,7 @@ export default function StudioPage() {
             <StudioProductSection key={section.id} id={section.id} title={section.label} itemLabel={section.itemLabel} items={section.items} healthByItemId={healthByItemId} pendingSubmissionByItemId={pendingSubmissionByItemId} />
           ))}
           {overview.updates.length > 0 && <StudioUpdatesSection updates={overview.updates} />}
+          </>}
         </div>
 
       </main>
@@ -375,17 +424,13 @@ function eventYearIsCurrent(value: string, timezone: string) {
 }
 
 
-const STUDIO_CREATE_ACTIONS: Array<{ label: string; href: string; icon: StudioRowIconName; mobileHidden?: boolean }> = [
+const STUDIO_CREATE_ACTIONS: Array<{ label: string; href: string; icon: StudioRowIconName }> = [
   { label: 'Add Music', href: '/studio/products/new?section=music', icon: 'music' as const },
   { label: 'Add Video', href: '/studio/videos/new', icon: 'video' as const },
-  { label: 'Add Book', href: '/studio/products/new?section=books', icon: 'book' as const, mobileHidden: true },
-  { label: 'Add Asset', href: '/studio/assets/new', icon: 'asset' as const },
-  { label: 'Add Game', href: '/studio/products/new?section=games', icon: 'game' as const, mobileHidden: true },
   { label: 'Add Event', href: '/studio/events/new', icon: 'calendarPlus' as const },
 ];
 
 function StudioCreateMenu() {
-  const mobile = useMobileViewport();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -424,7 +469,7 @@ function StudioCreateMenu() {
           <span className="ui44-symbol-plus" aria-hidden="true">+</span>
         </button>
         {open && <div className="ui44-paper-menu page-filter-popover studio-create-popover" role="menu" aria-label="Add Studio content">
-          {STUDIO_CREATE_ACTIONS.filter(action => !mobile || !action.mobileHidden).map(action => (
+          {STUDIO_CREATE_ACTIONS.map(action => (
             <Link key={action.href} href={action.href} className="ui44-paper-menu-item page-filter-option" role="menuitem" onClick={() => setOpen(false)}>
               <span className="studio-create-action-icon" aria-hidden="true"><StudioRowIcon name={action.icon} /></span>
               {action.label}

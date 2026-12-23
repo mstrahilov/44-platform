@@ -1,15 +1,19 @@
 import { readFile } from 'node:fs/promises';
 
-const [css, layout, topbar, sidebar, osApps, youPage] = await Promise.all([
+const [css, layout, topbar, sidebar, osApps, youPage, shellCss] = await Promise.all([
   readFile('src/app/globals.css', 'utf8'),
   readFile('src/app/layout.tsx', 'utf8'),
   readFile('src/components/Topbar.tsx', 'utf8'),
   readFile('src/components/Sidebar.tsx', 'utf8'),
   readFile('src/lib/osApps.ts', 'utf8'),
   readFile('src/app/you/page.tsx', 'utf8'),
+  readFile('src/styles/44-ui/canonical-system.css', 'utf8'),
 ]);
 
 const requirements = [
+  ['mobile document cannot scroll past navigation', /html:has\(\.app-frame\),\s*body:has\(\.app-frame\)\s*\{[^}]*overflow:\s*hidden/, shellCss],
+  ['mobile content pane owns scrolling', /\.app-frame \.app-main-content\s*\{[^}]*overflow-y:\s*auto[^}]*overscroll-behavior-y:\s*contain/, shellCss],
+  ['mobile file inputs cannot move the viewport on focus', /\.ui44-file-input-hidden\s*\{[^}]*position:\s*fixed[^}]*clip-path:\s*inset\(50%\)/, shellCss],
   ['viewport-fit cover', /viewportFit:\s*'cover'/, layout],
   ['native safe-area token', /--os-safe-area-top:\s*env\(safe-area-inset-top,\s*0px\)/, css],
   ['separate topbar content height', /--os-topbar-content-height:\s*60px/, css],

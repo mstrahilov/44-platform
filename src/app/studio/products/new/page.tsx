@@ -14,6 +14,7 @@ import {
 } from '@/components/StudioReleaseFeatures';
 import { useAuth } from '@/lib/useAuth';
 import { useMobileViewport } from '@/lib/useMobileViewport';
+import { StudioMobileCreateSubmit } from '@/components/StudioMobileCreateSubmit';
 import type { ProductCategory } from '@/lib/platform';
 import { currencyForCountry, type MarketMode } from '@/lib/marketPreferences';
 import { getStudioDisplayName, isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
@@ -197,11 +198,11 @@ function NewProductContent() {
 
   useEffect(() => () => { void cleanupPendingPrivateUploads(); }, []);
 
-  const mobilePublishAction = useMemo(() => usesToolbarPublish ? (
+  const mobilePublishAction = useMemo(() => usesToolbarPublish && !(mobile && isMusicSection) ? (
     <button type="submit" form="studio-new-product-form" className="ui44-symbol-button studio-music-publish-action" aria-label={isGameSection ? 'Submit game' : isBookSection ? 'Publish book' : 'Publish release'} title={isGameSection ? 'Submit game' : isBookSection ? 'Publish book' : 'Publish release'} disabled={!userId || saving || activeUploadCount > 0}>
       <StudioCheckIcon />
     </button>
-  ) : undefined, [activeUploadCount, isBookSection, isGameSection, saving, userId, usesToolbarPublish]);
+  ) : undefined, [activeUploadCount, isBookSection, isGameSection, isMusicSection, mobile, saving, userId, usesToolbarPublish]);
   useTopbarMobileTrailingAction(mobilePublishAction);
 
   useEffect(() => {
@@ -662,7 +663,7 @@ function NewProductContent() {
   return (
     <PageShell>
       <StudioCreateCancel dirty={newProductDirty} recoveryKey={recoveryKey} href={section.id === 'assets' ? '/studio' : section.href} />
-      <div className="dashboard-editor">
+      <div className={isMusicProduct ? 'dashboard-editor studio-artwork-page' : 'dashboard-editor'}>
         <HubHero
           title={section.createTitle}
           copy={isMusicProduct || isBookProduct || isGameProduct ? undefined : section.createCopy}
@@ -1081,6 +1082,9 @@ function NewProductContent() {
             {error && <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{error}</div>}
 
             <StudioRightsPanel checked={rightsConfirmed} onChange={setRightsConfirmed} />
+
+            {mobile && isMusicProduct ? <StudioMobileCreateSubmit label="Publish" busyLabel="Publishing…"
+              busy={saving} disabled={!userId || activeUploadCount > 0} /> : null}
 
             {!isCreatorProfile(profile) && (
               <p className="dashboard-form-note">

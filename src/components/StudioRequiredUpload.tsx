@@ -18,6 +18,7 @@ type Props = {
   onChange: (nextValue: string) => void;
   onUploadingChange: (uploading: boolean) => void;
   children?: ReactNode;
+  compact?: boolean;
 };
 
 /** Required Studio files share the same empty panel and action treatment as Visuals. */
@@ -35,6 +36,7 @@ export function StudioRequiredUpload({
   onChange,
   onUploadingChange,
   children,
+  compact = false,
 }: Props) {
   const fileName = value.split('/').pop() || displayName || '';
 
@@ -42,9 +44,9 @@ export function StudioRequiredUpload({
     <section className="dashboard-form-section studio-required-upload-section">
       <SectionHeader title="Uploads" description={description} showDescription />
       <div className="studio-required-upload-controls">
-        <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-feature-panel studio-visuals-panel">
+        {!compact && <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-feature-panel studio-visuals-panel">
           <p className="dashboard-form-note studio-visual-empty">{fileName || emptyMessage}</p>
-        </div>
+        </div>}
         {children ?? <UploadField
             label={title}
             hideLabel
@@ -54,6 +56,8 @@ export function StudioRequiredUpload({
             value={value}
             accept={accept}
             previewKind="none"
+            compactFile={compact}
+            displayName={displayName}
             buttonLabel={fileName || hasExistingFile ? 'Replace file' : 'Upload file'}
             onChange={onChange}
             onUploadingChange={onUploadingChange}

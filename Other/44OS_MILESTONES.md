@@ -1,6 +1,6 @@
 # 44OS MILESTONES
 
-Updated: 2026-12-22. Owner: 44OS product owner.
+Updated: 2026-12-23. Owner: 44OS product owner.
 
 Read [System](44OS_SYSTEM.md) for shared rules and [Change Log](44OS_CHANGE_LOG.md)
 for completed significant work.
@@ -10,6 +10,64 @@ web spacing, radius and component measurements for native review. Record
 accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
+
+- [ ] **iOS mobile web spacing and Studio alignment — owner review pending.**
+  Messages, Notifications and Admin use a 24pt opening inset. Admin uses
+  8pt grid gaps and displays the loaded zero request count. Studio combines
+  releases, videos and events by creation date in one connected list.
+  Music, Video and Event editors use 24pt artwork insets and bottom actions.
+  Video and release attachments use compact removable rows and shared pickers.
+  The iPhone 17 build and focused Studio editor UI test passed. The full
+  unit suite passed 433 of 436 tests, with remaining Account, root
+  navigation and Cart fixture failures. No production release was made.
+
+- [ ] **Mobile web Studio overview and create actions — owner review pending.**
+  Studio combines visible content in one panel, newest added first, with
+  Video and Sample Pack subtitles. The mobile browser showed one panel with
+  20 rows and a 24px toolbar gap at 402 × 810. New Music, Video and Event
+  forms use full-width Publish actions at the bottom. Event release selection
+  uses the shared attachment row and picker. The discard dialog has equal
+  buttons, 16px side insets and a red Discard action.
+  Studio editor artwork starts 24px below the toolbar on mobile. New Music,
+  Video and Event and existing Music and Video editors were measured locally.
+  Messages and Notifications panels and Admin summary cards also start at
+  24px. Admin card row and column gaps measured 8px at 402 × 810.
+
+- [ ] **Mobile web Studio attachments and scrolling — owner review pending.**
+  Selected releases and videos now use the Community mention styling with
+  a removable X. Video rows show only the title and use a square-filling
+  thumbnail. The release row retains the creator subtitle.
+  Music Visuals uses the shared attachment control and video picker with
+  a thumbnail-plus New Video option. Video uses the existing release picker
+  with a single attachment. The mobile shell confines scrolling to its
+  content pane and keeps navigation in the viewport. The mobile browser
+  showed the updated video picker. At 402 × 810, scrolling to the bottom
+  left the document at 810px and the navigation at y=748–810. Native file-picker behavior on a phone
+  remains to be confirmed. Desktop and iOS are unchanged.
+
+- [ ] **iOS Studio alignment with mobile web — owner visual review pending.**
+  Studio creation menus now offer Music, Video and Event only. Asset
+  creation is hidden pending a future version. Existing asset editing remains.
+  The focused menu test failed to find Add Music with its preview fixture.
+  Its fixture was updated to use live Studio navigation and awaits a rerun.
+  The owner closed the Sample Pack upload and creation-menu task.
+  Sample Pack ZIP and preview audio uploads now use the compact upload
+  controls used by Music on web and iOS.
+  The collaborator picker now shows circular profile avatars beside names
+  and usernames using the shared native avatar component.
+  The video release picker now queries published items only. Existing video
+  attachments remain available for editing.
+  Studio overview and Music, Video, Asset and Event editors now use the
+  mobile web layouts and validation rules. Music track collaborators and
+  encrypted device-local recovery for Music, Assets and Events are included.
+  The focused iPhone 17 UI test opened all four editors using offline fixtures.
+  The full unit suite passed 433 of 436 tests, with unrelated account, cart
+  and root navigation fixture failures. Swift syntax and both Git diff checks
+  passed. No production writes or release were made.
+  Edited document links resolve. The documentation-reading music-library
+  contract check fails on its existing Library sort assertion.
+  The Release build launched on the existing iPhone 17 simulator without
+  resetting it. Build log `build_run_sim_2026-12-23T14-38-10-921Z_pid40730_e8de53a0.log`.
 
 - [ ] **Mobile web inbox previews and swipe removal — owner review pending.**
   Conversation previews wrap to two lines. Swiping left reveals the red

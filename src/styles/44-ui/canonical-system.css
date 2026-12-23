@@ -12594,6 +12594,21 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
     margin-top: 16px;
   }
 
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page:has(> .app-header.notifications-page-header)
+    > .dashboard-section:first-of-type,
+  body:is(.theme-dark, .theme-light)
+    .social-messages-shell > .social-inbox {
+    margin-top: 24px !important;
+  }
+
+  body:is(.theme-dark, .theme-light)
+    .dashboard-page.admin-page:has(> .app-header.admin-page-header)
+    > .dashboard-overview-grid {
+    margin-top: 24px !important;
+    gap: 8px !important;
+  }
+
   /* Studio opens on Music now that the analytics summary cards are removed;
      preserve the same toolbar-to-first-content opening rail. */
   body:is(.theme-dark, .theme-light)
@@ -14503,6 +14518,136 @@ body:is(.theme-dark, .theme-light)
     .community-v11-composer-image-preview
   ) {
   border: 0 !important;
+}
+
+/* Keep the mobile navigation inside the viewport. Only the content pane
+   scrolls, including when a file input receives focus. */
+@media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) :is(.studio-artwork-page, .studio-video-editor-page) {
+    padding-top: 24px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-page {
+    padding-top: 24px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-page > .studio-catalog-sections {
+    margin-top: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-discard-dialog .os-modal-actions > .os-button-danger {
+    background: #c92538 !important;
+    color: #fff !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-create-submit {
+    width: 100%;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-discard-dialog-backdrop {
+    padding: 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-discard-dialog .os-modal-body {
+    padding: 24px 16px 8px;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-discard-dialog .os-modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 16px 16px;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-discard-dialog .os-modal-actions > button {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  html:has(.app-frame),
+  body:has(.app-frame) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app-frame {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-frame > .app-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-frame .app-main {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-frame .app-main-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  body:is(.theme-dark, .theme-light) .ui44-file-input-hidden {
+    position: fixed;
+    top: 0;
+    left: 0;
+    clip-path: inset(50%);
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-video-picker-row.studio-video-picker-new {
+    justify-content: flex-start;
+    color: var(--os-color-ink);
+    text-align: left;
+    font-weight: 600;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-video-picker-new > .studio-video-picker-copy {
+    color: var(--os-color-ink);
+    text-align: left;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-selected-attachment.has-artwork {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    cursor: default;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-selected-attachment .community-mention-picker-leading-artwork {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-selected-attachment-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--os-glass-recessed-bg);
+    color: var(--os-color-ink-secondary);
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-selected-attachment-remove {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--os-color-ink-secondary);
+    cursor: pointer;
+  }
 }
 
 /* This catalog tile is the explicit empty “create playlist” target, so it

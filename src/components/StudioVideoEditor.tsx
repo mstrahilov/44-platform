@@ -8,6 +8,10 @@ import { useTopbarBack, useTopbarMobileTrailingAction, useTopbarTitle } from '@/
 import { StudioCreateCancel } from '@/components/StudioCreateCancel';
 import { StudioReleasePicker } from '@/components/StudioReleasePicker';
 import { StudioRelatedReleaseEmptyState } from '@/components/StudioRelatedItemsField';
+import { StudioAttachmentButton } from '@/components/StudioAttachmentButton';
+import { StudioSelectedAttachment } from '@/components/StudioSelectedAttachment';
+import { StudioMobileCreateSubmit } from '@/components/StudioMobileCreateSubmit';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { Ui44TextInput } from '@/components/ui44/Inputs';
 import { OS44Button } from '@/components/OS44Button';
 import { useAuth } from '@/lib/useAuth';
@@ -31,6 +35,8 @@ import {
   type SavedCreatorVideo,
   type VideoAttachmentTarget,
 } from '@/lib/domain/releaseFeatures';
+
+type StudioVideoRelease = VideoAttachmentTarget & { creatorName?: string };
 
 function CheckIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>;
@@ -63,6 +69,7 @@ export function StudioVideoEditor({
   onClose?: () => void;
 }) {
   const router = useRouter();
+  const mobile = useMobileViewport();
   const { user, loading: authLoading } = useAuth();
   const editing = Boolean(videoId);
   const pageTitle = editing ? 'Edit Video' : 'New Video';
@@ -71,7 +78,7 @@ export function StudioVideoEditor({
   const [videoUrl, setVideoUrl] = useState('');
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const [attachedReleases, setAttachedReleases] = useState<VideoAttachmentTarget[]>([]);
-  const [creatorReleases, setCreatorReleases] = useState<VideoAttachmentTarget[]>([]);
+  const [creatorReleases, setCreatorReleases] = useState<StudioVideoRelease[]>([]);
   const [selectedReleaseId, setSelectedReleaseId] = useState('');
   const [relatedReleaseEnabled, setRelatedReleaseEnabled] = useState(false);
   const [releasePickerOpen, setReleasePickerOpen] = useState(false);
@@ -185,6 +192,7 @@ export function StudioVideoEditor({
           id: release.id,
           title: release.title,
           cover_url: release.cover_url,
+          creatorName: profile.display_name || release.creator || profile.username || '44 Creator',
           item_type: release.browse_type?.label || release.item_type || release.experience_type || null,
         })));
         setLoadingVideo(false);
@@ -196,6 +204,7 @@ export function StudioVideoEditor({
           id: release.id,
           title: release.title,
           cover_url: release.cover_url,
+          creatorName: profile.display_name || release.creator || profile.username || '44 Creator',
           item_type: release.browse_type?.label || release.item_type || release.experience_type || null,
         }));
         setCreatorReleases(targets);
@@ -260,6 +269,32 @@ export function StudioVideoEditor({
     } finally {
       setMutatingAttachment(false);
     }
+  }
+
+  async function removeSelectedRelease() {
+    if (mutatingAttachment) return;
+    if (!editing) {
+      setSelectedReleaseId('');
+      return;
+    }
+    if (!video || !attachedReleases[0]) return;
+    setMutatingAttachment(true);
+    setError('');
+    try {
+      await detachCreatorVideoFromRelease(video.id, attachedReleases[0].id);
+      setAttachedReleases(current => current.slice(1));
+    } catch (attachmentError) {
+      setError(attachmentError instanceof Error ? attachmentError.message : 'Could not detach this release.');
+    } finally {
+      setMutatingAttachment(false);
+    }
+  }
+
+  function selectedReleaseCard(release: VideoAttachmentTarget, removable = true) {
+    const creator = creatorReleases.find(item => item.id === release.id)?.creatorName || '44 Creator';
+    return <StudioSelectedAttachment artwork={release.cover_url} title={release.title} subtitle={creator}
+      removeLabel={`Remove ${release.title}`} disabled={mutatingAttachment}
+      onRemove={removable ? () => void removeSelectedRelease() : undefined} />;
   }
 
   async function removeVideo() {
@@ -349,11 +384,11 @@ export function StudioVideoEditor({
               />}
             />
             {relatedReleaseEnabled ? <div className="studio-video-release-picker-controls">
-              {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : attachedReleases[0] ? <div className="studio-video-release-row studio-video-release-row-selected">
+              {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : mobile && attachedReleases[0] ? selectedReleaseCard(attachedReleases[0]) : creatorReleases.length === 0 ? mobile ? <StudioAttachmentButton kind="release" onClick={() => setReleasePickerOpen(true)} /> : <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : attachedReleases[0] ? <div className="studio-video-release-row studio-video-release-row-selected">
                 {attachedReleases[0].cover_url ? <Image className="studio-video-release-artwork" src={attachedReleases[0].cover_url} alt="" width={56} height={56} unoptimized /> : <SharePlaceholderArtwork />}
                 <span className="studio-video-release-title">{attachedReleases[0].title}</span>
                 <button type="button" className="os-button os-button-secondary os-button-compact" disabled={mutatingAttachment} onClick={() => setReleasePickerOpen(true)}>Change</button>
-              </div> : <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} />}
+              </div> : mobile ? <StudioAttachmentButton kind="release" onClick={() => setReleasePickerOpen(true)} /> : <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} />}
             </div> : null}
           </section>
 
@@ -382,24 +417,27 @@ export function StudioVideoEditor({
             />}
           />
           {relatedReleaseEnabled ? <div className="studio-video-release-picker-controls">
-            {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : selectedReleaseId ? (() => {
+            {loadingAttachments ? <div className="dashboard-empty ui44-state ui44-state-loading" role="status">Loading releases…</div> : creatorReleases.length === 0 ? mobile ? <StudioAttachmentButton kind="release" onClick={() => setReleasePickerOpen(true)} /> : <StudioRelatedReleaseEmptyState disabled={mutatingAttachment} onSelect={() => setReleasePickerOpen(true)} /> : selectedReleaseId ? (() => {
               const selectedRelease = creatorReleases.find(release => release.id === selectedReleaseId);
+              if (mobile && selectedRelease) return selectedReleaseCard(selectedRelease, !embedded || !initialReleaseId);
               return selectedRelease ? <div className="studio-video-release-row studio-video-release-row-selected">
                 {selectedRelease.cover_url ? <Image className="studio-video-release-artwork" src={selectedRelease.cover_url} alt="" width={56} height={56} unoptimized /> : <SharePlaceholderArtwork />}
                 <span className="studio-video-release-title">{selectedRelease.title}</span>
                 {!embedded || !initialReleaseId ? <button type="button" className="os-button os-button-secondary os-button-compact" onClick={() => setReleasePickerOpen(true)}>Change</button> : null}
               </div> : null;
-            })() : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
+            })() : mobile ? <StudioAttachmentButton kind="release" onClick={() => setReleasePickerOpen(true)} /> : <StudioRelatedReleaseEmptyState onSelect={() => setReleasePickerOpen(true)} />}
           </div> : null}
-        </section>}
+      </section>}
 
+    {mobile && !editing ? <StudioMobileCreateSubmit label="Publish" busyLabel="Publishing…"
+      busy={saving} disabled={!accessReady || !isSupportedYouTubeVideoUrl(videoUrl)} /> : null}
   </form>;
 
   if (embedded) return <div className="studio-video-editor-embedded">
     <header className="studio-video-drawer-header">
       <button type="button" className="studio-video-drawer-close" aria-label="Close Add Video" onClick={onClose}><CloseDrawerIcon /></button>
       <h2>New Video</h2>
-      <button type="submit" form={formId} className="studio-video-drawer-save" aria-label={saving ? 'Saving video' : 'Save video'} title={saving ? 'Saving…' : 'Save video'} disabled={!accessReady || !isSupportedYouTubeVideoUrl(videoUrl) || saving}><CheckIcon /></button>
+      {mobile ? <span aria-hidden="true" /> : <button type="submit" form={formId} className="studio-video-drawer-save" aria-label={saving ? 'Saving video' : 'Save video'} title={saving ? 'Saving…' : 'Save video'} disabled={!accessReady || !isSupportedYouTubeVideoUrl(videoUrl) || saving}><CheckIcon /></button>}
     </header>
     {form}
   </div>;
@@ -407,7 +445,7 @@ export function StudioVideoEditor({
   return <PageShell>
     {!editing ? <StudioCreateCancel dirty={createVideoDirty} href="/studio" /> : null}
     <main className="dashboard-page studio-video-editor-page">
-      <StudioVideoToolbar pageTitle={pageTitle} mobileSaveAction={mobileSaveAction} editing={editing} />
+      <StudioVideoToolbar pageTitle={pageTitle} mobileSaveAction={mobile && !editing ? undefined : mobileSaveAction} editing={editing} />
       <HubHero title={pageTitle} hideDivider />
       {form}
     </main>

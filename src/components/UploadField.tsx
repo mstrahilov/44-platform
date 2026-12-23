@@ -32,6 +32,7 @@ type UploadFieldProps = {
   artworkSurface?: boolean;
   artworkAspectRatio?: 'square' | 'book';
   compactAudio?: boolean;
+  compactFile?: boolean;
   displayName?: string;
   onRemove?: () => void;
 };
@@ -58,6 +59,7 @@ export function UploadField({
   artworkSurface = false,
   artworkAspectRatio = 'square',
   compactAudio = false,
+  compactFile = false,
   displayName,
   onRemove,
 }: UploadFieldProps) {
@@ -113,19 +115,21 @@ export function UploadField({
     }
   }
 
-  if (compactAudio) {
+  if (compactAudio || compactFile) {
     return (
       <div className="studio-track-controls">
         <StudioTrackField
-          leading={<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 8l10-2" /><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2" /><ellipse cx="16.5" cy="16.5" rx="2.5" ry="2" /></svg>}
+          leading={compactFile
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M10 4v2m0 2v2m0 2v2m-1 3h3v-3H9z" /></svg>
+            : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 8l10-2" /><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2" /><ellipse cx="16.5" cy="16.5" rx="2.5" ry="2" /></svg>}
           filled={Boolean(value) && !uploading}
           htmlFor={!value && !uploading ? inputId : undefined}
-          removeLabel="Remove audio"
+          removeLabel={compactFile ? 'Remove file' : 'Remove audio'}
           onRemove={value && !uploading ? () => {
             onChange(''); onAudioAssetChange?.(''); onFileNameChange?.(''); onRemove?.(); setMessage('');
           } : undefined}
         >
-          <span role={uploading ? 'status' : undefined}>{uploading ? 'Uploading audio…' : value ? displayName || studioAudioDisplayName(undefined, value) || 'Uploaded audio' : buttonLabel}</span>
+          <span role={uploading ? 'status' : undefined}>{uploading ? (compactFile ? 'Uploading file…' : 'Uploading audio…') : value ? displayName || (compactFile ? value.split('/').pop() : studioAudioDisplayName(undefined, value)) || (compactFile ? 'Uploaded file' : 'Uploaded audio') : buttonLabel}</span>
         </StudioTrackField>
         <Ui44FileInput id={inputId} accept={accept} onChange={handleFileChange} disabled={uploading} className="ui44-file-input-hidden" />
         {messageTone === 'error' && message ? <div className="dashboard-status dashboard-status-error ui44-status ui44-status-error" role="alert">{message}</div> : null}

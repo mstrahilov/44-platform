@@ -5,6 +5,9 @@ import { createPortal } from 'react-dom';
 import { SectionHeader } from '@/components/Ui';
 import { CreatorVideoTitle } from '@/components/CreatorVideoTitle';
 import { StudioVideoEditor } from '@/components/StudioVideoEditor';
+import { StudioAttachmentButton } from '@/components/StudioAttachmentButton';
+import { StudioSelectedAttachment } from '@/components/StudioSelectedAttachment';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { useAuth } from '@/lib/useAuth';
 import {
   attachCreatorVideoToRelease,
@@ -36,6 +39,7 @@ export function StudioVisualsEditor({
   onVideosChange: (videos: CreatorVideoPage[]) => void;
 }) {
   const { user } = useAuth();
+  const mobile = useMobileViewport();
   const [libraryVideos, setLibraryVideos] = useState<CreatorVideoPage[]>([]);
   const videosRef = useRef(videos);
   const [loading, setLoading] = useState(true);
@@ -147,10 +151,15 @@ export function StudioVisualsEditor({
     )} />
     {enabled ? <>
       <div className="studio-visual-controls">
-        <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-feature-panel studio-visuals-panel">
+        {mobile && videos.map(video => <StudioSelectedAttachment key={video.id}
+          artwork={`https://i.ytimg.com/vi/${video.youtube_video_id}/mqdefault.jpg`}
+          title={<CreatorVideoTitle videoId={video.youtube_video_id} storedTitle={video.title} />}
+          removeLabel={`Remove ${video.title}`}
+          disabled={mutatingVideoId === video.id} onRemove={() => void removeVideo(video)} />)}
+        {(!mobile || loading || error) && <div className="dashboard-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-visible studio-feature-panel studio-visuals-panel">
           {loading ? <p className="dashboard-form-note studio-visual-empty" role="status">Loading your videos…</p> : null}
           {error ? <p className="dashboard-status dashboard-status-error studio-visual-empty" role="alert">{error}</p> : null}
-          {videos.map((video, index) => <div className={`studio-visual-video-row${index === videos.length - 1 ? ' studio-visual-video-row-last' : ''}`} key={video.id}>
+          {!mobile && videos.map((video, index) => <div className={`studio-visual-video-row${index === videos.length - 1 ? ' studio-visual-video-row-last' : ''}`} key={video.id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="studio-visual-video-artwork" src={`https://i.ytimg.com/vi/${video.youtube_video_id}/hqdefault.jpg`} alt="" />
             <div className="studio-visual-video-copy">
@@ -161,9 +170,9 @@ export function StudioVisualsEditor({
               <RemoveIcon />
             </button>
           </div>)}
-          {!loading && !error && videos.length === 0 ? <p className="dashboard-form-note studio-visual-empty">No videos attached yet.</p> : null}
-        </div>
-        {videos.length < 10 ? <div className="studio-visual-video-actions">
+          {!mobile && !loading && !error && videos.length === 0 ? <p className="dashboard-form-note studio-visual-empty">No videos attached yet.</p> : null}
+        </div>}
+        {videos.length < 10 ? mobile ? <StudioAttachmentButton kind="video" onClick={() => setDrawer('select')} /> : <div className="studio-visual-video-actions">
           <button className="os-button os-button-secondary" type="button" onClick={() => setDrawer('select')}>Select Existing</button>
           <button className="os-button os-button-primary" type="button" onClick={() => setDrawer('add')}>Add New Video</button>
         </div> : null}
@@ -178,7 +187,16 @@ export function StudioVisualsEditor({
             <h2>Select Video</h2>
             <span className="studio-video-drawer-header-action" aria-hidden="true" />
           </header>
-          {availableVideos.length ? <div className="studio-video-picker-list">
+          {mobile || availableVideos.length ? <div className="studio-video-picker-list">
+            {mobile && <button type="button" className="studio-video-picker-row studio-video-picker-new" onClick={() => setDrawer('add')}>
+              <span className="studio-related-item-picker-artwork" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
+              </span>
+              <span className="studio-video-picker-copy">NEW VIDEO</span>
+            </button>}
+            {mobile && loading && <p className="dashboard-form-note studio-video-picker-empty" role="status">Loading your videos…</p>}
+            {mobile && error && <p role="alert">{error}</p>}
+            {mobile && !loading && !error && availableVideos.length === 0 && <p className="dashboard-form-note studio-video-picker-empty">No other videos are available to attach.</p>}
             {availableVideos.map(video => <button type="button" className="studio-video-picker-row" key={video.id} disabled={mutatingVideoId === video.id} onClick={() => void addVideo(video)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`https://i.ytimg.com/vi/${video.youtube_video_id}/hqdefault.jpg`} alt="" />
@@ -188,7 +206,7 @@ export function StudioVisualsEditor({
               </span>
             </button>)}
           </div> : <p className="dashboard-form-note studio-video-picker-empty">{loading ? 'Loading your videos…' : 'No other videos are available to attach.'}</p>}
-        </> : <StudioVideoEditor embedded initialReleaseId={releaseId} onClose={() => setDrawer(null)} onSaved={handleNewVideo} />}
+        </> : <StudioVideoEditor embedded initialReleaseId={releaseId} onClose={() => setDrawer(mobile ? 'select' : null)} onSaved={handleNewVideo} />}
       </section>
     </div>, document.body) : null}
   </section>;

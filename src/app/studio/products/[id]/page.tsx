@@ -809,7 +809,7 @@ export default function EditProductPage() {
   return (
     <PageShell>
       {isMusicProduct ? <StudioCreateCancel dirty recoveryKey={recoveryKey} href={section.href} /> : null}
-      <div className="dashboard-editor">
+      <div className={isMusicProduct ? 'dashboard-editor studio-artwork-page' : 'dashboard-editor'}>
         <HubHero
           title={section.editTitle}
           hideDivider

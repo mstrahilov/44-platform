@@ -641,6 +641,7 @@ export function AssetStudioForm({ itemId = null }: { itemId?: string | null }) {
           </StudioRequiredUpload> : null}
 
           {samplePackLike ? <StudioRequiredUpload
+            compact
             title="Sample Pack File (ZIP)"
             description="Upload the ZIP file for this sample pack."
             folder="products/assets"

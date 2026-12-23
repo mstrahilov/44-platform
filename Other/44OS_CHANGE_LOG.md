@@ -1,8 +1,89 @@
 # 44OS CHANGE LOG
 
-Updated: 2026-12-22. Completed significant changes and their supporting evidence.
+Updated: 2026-12-23. Completed significant changes and their supporting evidence.
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
+
+## 2026-12-23 — Align native Studio and account surfaces
+
+- Set Messages, Notifications and Admin opening insets to 24pt and Admin
+  card gaps to 8pt. Loaded creator-request counts display zero.
+- Combined mobile Studio rows by creation date and labeled videos Video.
+  Added compact removable attachments, a New Video picker option and
+  24pt editor artwork insets. New forms use bottom Publish actions and
+  edit forms use Save Changes.
+- The iPhone 17 build and focused Studio editor UI test passed. The full
+  unit suite retains unrelated Account, root navigation and Cart fixture
+  failures. Owner visual review remains pending. No release was submitted.
+
+## 2026-12-23 — Consolidate mobile Studio overview and actions
+
+- Set the mobile Studio editor artwork, Messages and Notifications opening
+  insets to 24px. Admin summary cards start 24px below the toolbar and use
+  8px row and column gaps. The 402 × 810 browser measured these values on
+  the available routes, including both Admin card directions. The Event
+  edit route shares the editor styling and was not checked with a live event.
+- Show zero Creator Requests when the loaded summary has no count. The
+  mobile Admin browser displayed 0 for the current account.
+- Combined mobile Studio content into one chronological panel, sorted by
+  creation time. Video and Sample Pack rows use their content labels.
+- Added bottom Publish actions to new Music, Video and Event forms on mobile.
+  Updated event release selection to use the shared attachment UI.
+- Made the Studio discard actions equal size with 16px side insets and a
+  red, white-text Discard button.
+- The 402 × 810 browser showed one Studio panel with 20 rows and a 24px
+  toolbar gap. The discard buttons measured 164 × 50px each. No content was
+  published or deleted during verification. Owner review remains pending.
+
+## 2026-12-23 — Unify selected mobile Studio attachments
+
+- Reused Community mention styling for selected releases and videos, with
+  a removable X in place of the Change button.
+- Video rows show only the title and use a square-filling thumbnail.
+  Release rows retain the creator name.
+- Checked the selected video row and its removal in an unsaved mobile
+  browser draft. No production data was changed.
+
+## 2026-12-23 — Update mobile web Studio attachments and scrolling
+
+- Reused the compact attachment controls and existing pickers for Music
+  visuals and Video related releases. The New Video option has a plus
+  thumbnail and left-aligned uppercase text without a service label.
+- Constrained the mobile app shell to the viewport and kept file input focus
+  from scrolling the document below the navigation bar.
+- Checked the video picker and scrolled the Music editor in a separate
+  402 × 810 browser tab. The document stayed 810px tall and navigation stayed
+  at y=748–810 while the content pane scrolled. Phone file picker behavior
+  and owner review remain pending. No production release was made.
+- Scoped lint, typecheck and the mobile safe-area contract passed. The isolated
+  Webpack production build passed after Turbopack rejected the temporary
+  dependency symlink.
+
+## 2026-12-23 — Align iOS Studio with mobile web
+
+- Updated overview rows, artwork slots, status badges and connected event rows.
+- Switched Sample Pack ZIP and preview audio uploads to the compact
+  Music-style upload fields on web and iOS.
+- Removed Add Asset from the web and iOS Studio creation menus. Existing
+  assets remain available for editing.
+- The focused menu test failed to locate Add Music in the preview fixture.
+  Its fixture was changed to live Studio navigation and has not been rerun.
+- Added circular profile avatars beside names and usernames in the
+  collaborator picker to match mobile web.
+- Restricted the iOS video release picker to published catalog items,
+  retaining existing attachments separately for editing.
+- Aligned Music, Video, Asset and Event editor controls and validation.
+  Added ordered track collaborator selection and encrypted device-local
+  draft recovery for Music, Assets and Events.
+- Swift syntax passed for 203 files. The focused iPhone 17 Studio editor UI
+  test passed with offline fixtures. The full unit suite passed 433 of 436
+  tests, with unrelated account, cart and root navigation fixture failures.
+- Edited document links resolve. The documentation-reading music-library
+  contract check fails on its existing Library sort assertion.
+- Source changes remain local pending owner review. No production data or
+  releases were changed.
+- The Release build succeeded and launched on the existing iPhone 17 simulator
+  without a reset. Build log `build_run_sim_2026-12-23T14-38-10-921Z_pid40730_e8de53a0.log`.
 
 ## 2026-12-23 — Update mobile web inbox rows
 
