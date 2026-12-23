@@ -13627,8 +13627,8 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .artist-release-shelf .ui44-catalog-copy {
-    padding-top: 4px;
-    gap: 4px;
+    padding-top: 7px;
+    gap: 5px;
     padding-bottom: 0;
   }
 
@@ -13663,13 +13663,13 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
     font-size: 12px;
-    line-height: 14px;
+    line-height: 12px;
     font-weight: 400;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title {
-    font-size: 14px;
-    line-height: 16px;
+    font-size: 13px;
+    line-height: 13px;
   }
 
   body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-title,

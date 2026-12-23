@@ -12,10 +12,10 @@ and maintenance rules live in [System](44OS_SYSTEM.md).
 
 ## 2026-12-22 — Adjust mobile Home card typography
 
-- Release titles use 14px semibold with 16px line height. Artist names use
-  12px regular with 14px line height. Mobile catalog titles now stay on one
+- Home shelf release titles use 13px semibold with 13px line height. Artist names use
+  12px regular with 12px line height. Mobile catalog titles now stay on one
   line and truncate with an ellipsis.
-  Artist shelves use 4px from artwork to title and 4px from title to artist.
+  Home artist shelves use 7px from artwork to title and 5px from title to artist.
 - Shared catalog artwork uses a 10px corner radius. Removed the floating artwork
   override that kept it at 18px. An isolated 402px browser check confirmed
   10px on Home and Music cards.
