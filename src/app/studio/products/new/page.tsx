@@ -13,6 +13,7 @@ import {
   saveReleaseFeatures,
 } from '@/components/StudioReleaseFeatures';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import type { ProductCategory } from '@/lib/platform';
 import { currencyForCountry, type MarketMode } from '@/lib/marketPreferences';
 import { getStudioDisplayName, isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
@@ -134,6 +135,11 @@ function NewProductContent() {
   const isGameSection = section.id === 'games';
   const usesToolbarPublish = isMusicSection || isBookSection || isGameSection;
   const router = useRouter();
+  const mobile = useMobileViewport();
+  const mobileUnavailable = mobile && (isBookSection || isGameSection);
+  useEffect(() => {
+    if (mobileUnavailable) router.replace('/studio');
+  }, [mobileUnavailable, router]);
   const { user, loading } = useAuth();
   const userId = user?.id ?? '';
   const userEmail = user?.email ?? undefined;
@@ -651,6 +657,7 @@ function NewProductContent() {
   if (loading || !user) {
     return <PageShell><div className="ui44-loading-shell" role="status" aria-label="Loading" /></PageShell>;
   }
+  if (mobileUnavailable) return null;
   if ((section.id as string) === 'assets') return <AssetStudioForm />;
   return (
     <PageShell>

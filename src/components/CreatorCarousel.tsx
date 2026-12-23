@@ -26,12 +26,13 @@ function orderedCollaborators(creators: CarouselCreator[], releaseId?: string) {
   return [...creators].sort((a, b) => rank(a) - rank(b));
 }
 
-export function CreatorCarousel({ creators, preferredTabForCreator, releaseId }: {
+export function CreatorCarousel({ creators, preferredTabForCreator, releaseId, grid = false }: {
   creators: CarouselCreator[];
   preferredTabForCreator?: (id: string) => string | null;
   releaseId?: string;
+  grid?: boolean;
 }) {
-  return <div className="discover-creator-shelf creator-carousel">
+  return <div className={grid ? 'creator-directory-grid' : 'discover-creator-shelf creator-carousel'}>
     {orderedCollaborators(creators, releaseId).map(creator => {
       const name = creatorName(creator);
       const tab = preferredTabForCreator?.(creator.id);

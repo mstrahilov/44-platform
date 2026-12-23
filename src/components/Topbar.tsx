@@ -239,10 +239,13 @@ export function Topbar() {
     if (!userId) return;
     let alive = true;
     const activeUserId = userId;
-    loadAchievementNotifications(activeUserId).then(rows => {
+    Promise.all([
+      loadAchievementNotifications(activeUserId),
+      loadAchievementNotifications(activeUserId, 24, true),
+    ]).then(([deliveryRows, rows]) => {
       if (alive) {
         const visibleRows = rows.slice(0, 24);
-        primeDesktopNotificationRows(activeUserId, visibleRows);
+        primeDesktopNotificationRows(activeUserId, deliveryRows);
         setNotificationState({ userId: activeUserId, rows: visibleRows });
         setNotificationLoadError(false);
       }
@@ -256,9 +259,12 @@ export function Topbar() {
 
     async function refreshNotifications() {
       try {
-        const rows = await loadAchievementNotifications(activeUserId);
+        const [deliveryRows, rows] = await Promise.all([
+          loadAchievementNotifications(activeUserId),
+          loadAchievementNotifications(activeUserId, 24, true),
+        ]);
         const visibleRows = rows.slice(0, 24);
-        void deliverNewDesktopNotifications(activeUserId, visibleRows);
+        void deliverNewDesktopNotifications(activeUserId, deliveryRows);
         setNotificationState({ userId: activeUserId, rows: visibleRows });
         setNotificationLoadError(false);
       } catch {
@@ -441,6 +447,7 @@ export function Topbar() {
 
   const notifications = notificationState && notificationState.userId === userId ? notificationState.rows : [];
   const visibleNotifications = notifications.filter(notification => (
+    notification.kind !== 'message' &&
     notificationIsEnabled(notification) &&
     !hiddenNotificationIds.has(notification.id)
   ));

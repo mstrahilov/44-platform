@@ -8,6 +8,7 @@ import { PageShell, HubHero, EmptyMessage, RouteLoading, SectionHeader } from '@
 import { Ui44Panel } from '@/components/ui44/Spacing';
 import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import { comparePublicCatalogItems, type Product } from '@/lib/products';
 import { getProductExperience } from '@/lib/experience';
 import { isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
@@ -39,6 +40,7 @@ type OverviewState = {
 
 export default function StudioPage() {
   const router = useRouter();
+  const mobile = useMobileViewport();
   const { user, loading } = useAuth();
   const userId = user?.id;
   const [studioStatus, setStudioStatus] = useState<string | null>(() => (
@@ -46,12 +48,12 @@ export default function StudioPage() {
   ));
   const [profile, setProfile] = useState<StudioProfile | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
-  const studioToolbarActions = useMemo(() => STUDIO_CREATE_ACTIONS.map(action => ({
+  const studioToolbarActions = useMemo(() => STUDIO_CREATE_ACTIONS.filter(action => !mobile || !action.mobileHidden).map(action => ({
     id: action.href,
     label: action.label,
     icon: <StudioRowIcon name={action.icon} />,
     onSelect: () => router.push(action.href),
-  })), [router]);
+  })), [mobile, router]);
   useTopbarOverflow(user && profile && isCreatorProfile(profile) ? studioToolbarActions : undefined);
 
   useEffect(() => {
@@ -235,7 +237,7 @@ export default function StudioPage() {
             <StudioProductSection key={section.id} id={section.id} title={section.label} itemLabel={section.itemLabel} items={section.items} healthByItemId={healthByItemId} pendingSubmissionByItemId={pendingSubmissionByItemId} />
           ))}
           <StudioVideosSection videos={overview.videos} />
-          {productSections.filter(section => section.id === 'books' && section.items.length > 0).map(section => (
+          {!mobile && productSections.filter(section => section.id === 'books' && section.items.length > 0).map(section => (
             <StudioProductSection key={section.id} id={section.id} title={section.label} itemLabel={section.itemLabel} items={section.items} healthByItemId={healthByItemId} pendingSubmissionByItemId={pendingSubmissionByItemId} />
           ))}
           {productSections.filter(section => section.id === 'assets' || section.id === 'beats').some(section => section.items.length > 0) && <StudioProductSection
@@ -246,7 +248,7 @@ export default function StudioPage() {
             healthByItemId={healthByItemId}
             pendingSubmissionByItemId={pendingSubmissionByItemId}
           />}
-          {productSections.filter(section => section.id === 'games' && section.items.length > 0).map(section => (
+          {!mobile && productSections.filter(section => section.id === 'games' && section.items.length > 0).map(section => (
             <StudioProductSection key={section.id} id={section.id} title={section.label} itemLabel={section.itemLabel} items={section.items} healthByItemId={healthByItemId} pendingSubmissionByItemId={pendingSubmissionByItemId} />
           ))}
           {overview.events.length > 0 && <section className="dashboard-section" id="events">
@@ -373,16 +375,17 @@ function eventYearIsCurrent(value: string, timezone: string) {
 }
 
 
-const STUDIO_CREATE_ACTIONS = [
+const STUDIO_CREATE_ACTIONS: Array<{ label: string; href: string; icon: StudioRowIconName; mobileHidden?: boolean }> = [
   { label: 'Add Music', href: '/studio/products/new?section=music', icon: 'music' as const },
   { label: 'Add Video', href: '/studio/videos/new', icon: 'video' as const },
-  { label: 'Add Book', href: '/studio/products/new?section=books', icon: 'book' as const },
+  { label: 'Add Book', href: '/studio/products/new?section=books', icon: 'book' as const, mobileHidden: true },
   { label: 'Add Asset', href: '/studio/assets/new', icon: 'asset' as const },
-  { label: 'Add Game', href: '/studio/products/new?section=games', icon: 'game' as const },
+  { label: 'Add Game', href: '/studio/products/new?section=games', icon: 'game' as const, mobileHidden: true },
   { label: 'Add Event', href: '/studio/events/new', icon: 'calendarPlus' as const },
 ];
 
 function StudioCreateMenu() {
+  const mobile = useMobileViewport();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -421,7 +424,7 @@ function StudioCreateMenu() {
           <span className="ui44-symbol-plus" aria-hidden="true">+</span>
         </button>
         {open && <div className="ui44-paper-menu page-filter-popover studio-create-popover" role="menu" aria-label="Add Studio content">
-          {STUDIO_CREATE_ACTIONS.map(action => (
+          {STUDIO_CREATE_ACTIONS.filter(action => !mobile || !action.mobileHidden).map(action => (
             <Link key={action.href} href={action.href} className="ui44-paper-menu-item page-filter-option" role="menuitem" onClick={() => setOpen(false)}>
               <span className="studio-create-action-icon" aria-hidden="true"><StudioRowIcon name={action.icon} /></span>
               {action.label}

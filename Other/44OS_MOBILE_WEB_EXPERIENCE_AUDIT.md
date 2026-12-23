@@ -158,19 +158,24 @@ under the title, matching iOS. Music continues to show the creator. The local
 browser exposed Artbook, Sample Pack and Interactive Experience in these
 shelves. The iOS video shelf uses one full-width preview per scroll page.
 
-Route `/`, public. Home dock entry opens Discover. `/store` redirects here.
+Route `/`, public. Mobile Home hides the category rail and opens dedicated
+`/music`, `/videos` and `/assets` browse pages from the shelf arrows. Desktop
+retains the Discover rail. `/store` redirects here.
 The source is [StoreApp](../src/components/StoreApp.tsx) and
 [root page](../src/app/page.tsx). Mobile toolbar shows Search, Discover and
 Calendar when available. Search opens the global search overlay. Calendar
 opens its route. The dock shows Home, Community, Radio and Account when signed
 out, with Library added for signed-in users.
 
-The featured release is a square linked hero with an image, shade, eyebrow,
-title and Explore release action. Next come New Releases, New Creators,
-Browse Videos, Browse Books, Browse Assets and Browse Games when data exists.
-New Releases selects a latest release per creator and excludes the featured
+The featured release is a square artwork card with its title and artist
+left-aligned over the lower-left artwork, inset 16px from the left and bottom.
+The entire card opens the release. Next come Browse Music on mobile (New
+Releases on desktop), Browse Videos, Browse Assets and Browse Creators on mobile
+when data exists. The Browse Creators arrow opens the circular creator grid at
+`/creators`, ordered by join date, newest first, with profiles that have an
+avatar. Desktop retains its earlier shelf order. Browse Music selects a latest release per creator and excludes the featured
 release. The creator carousel links to the creator profile and preferred tab.
-The browse arrows switch category or navigate to Videos. Video play buttons
+The mobile browse arrows navigate to dedicated pages. Video play buttons
 open the video experience. Shelf grids scroll horizontally with proximity snap.
 Loading, catalog error, empty results and latest-release retry are separate
 states. A missing shelf is omitted.
@@ -552,9 +557,11 @@ Route `/you`, signed-in dock entry. [YouApp](../src/components/YouApp.tsx)
 shows Notifications and Settings toolbar links. The centered identity opens
 the user's profile. A connected list follows with Profile, Inbox, Studio,
 Admin for admins, Support and Log Out. Log Out signs out and returns Home.
-Browser at 390 × 844 measured the avatar 56 square at y60, immediately below
-the toolbar. Rows are 356 wide, 72–73 high with 16 padding and 16 gap,
-24px leading icons and 26px chevrons. The name sits between avatar and rows.
+The mobile identity uses a 56px avatar, 8px to the name and 20px to the
+connected panel. Rows use 16px padding, a 28px leading slot with 26px
+symbols and 12px column gaps. The shared mobile list panel has a 22px
+radius and 1px, 7% dividers. The shared chevron uses a 20px frame and
+tertiary color. The name sits between avatar and rows.
 Loading and signed-out redirects precede the account screen.
 
 ### Settings
@@ -613,6 +620,8 @@ tabs depend on the creator's catalog.
 
 Route `/notifications`, Account toolbar bell. [Notifications](../src/app/notifications/page.tsx)
 uses a connected list of activity rows with avatar, action text and time.
+Mobile rows use the shared 20px chevron frame and tertiary color. The
+standard route spinner remains visible until the initial fetch completes.
 Filter choices include All, Mentions, Replies, Messages, Likes and
 Achievements. Mark all read appears when unread entries exist. Selecting
 a notification opens its destination and marks it read. Pagination loads

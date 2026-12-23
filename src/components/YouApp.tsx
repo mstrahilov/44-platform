@@ -22,13 +22,13 @@ type AccountIconName = YouLink['icon'] | 'logout';
 function AccountIcon({ name }: { name: AccountIconName }) {
   const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...shared}>
-      {name === 'profile' && <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c.5-3.7 3.2-5.8 7.5-5.8s7 2.1 7.5 5.8" /></>}
-      {name === 'inbox' && <><path d="M8 11.5h8M8 15h5" /><path d="M4.5 5.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5.5 3v-3h-1.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" /><path d="M6.5 3h13a2 2 0 0 1 2 2" /></>}
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...shared}>
+      {name === 'profile' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="9" r="3.1" fill="currentColor" stroke="none" /><path d="M5.9 18.5c1.1-3.3 3.2-5 6.1-5s5 1.7 6.1 5a9 9 0 0 1-12.2 0Z" fill="currentColor" stroke="none" /></>}
+      {name === 'inbox' && <><path d="M9 16H7l-3 2.5V15a2.5 2.5 0 0 1-2-2.5v-7A2.5 2.5 0 0 1 4.5 3h10A2.5 2.5 0 0 1 17 5.5V7" /><path d="M11 8h9a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 20 19h-1v3l-3.5-3H11a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 11 8Z" /></>}
       {name === 'studio' && <><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></>}
       {name === 'support' && <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.6 2.6 0 1 1 4.1 2.1c-.8.6-1.4 1.1-1.4 2.2" /><path d="M12.2 17.2h.01" /></>}
-      {name === 'admin' && <><path d="M11 3a9 9 0 1 0 10 10H11V3Z" /><path d="M15 3.7a8 8 0 0 1 5.3 5.3H15V3.7Z" /></>}
-      {name === 'logout' && <><path d="M5 4.5h8a2 2 0 0 1 2 2v11" /><path d="M5 4.5v15" /><path d="M15 12h7" /><path d="m19 8 4 4-4 4" /></>}
+      {name === 'admin' && <><circle cx="12" cy="12" r="9" /><path d="M12 3v9l7.1 5.5M12 12l6.5-6.2" /></>}
+      {name === 'logout' && <><path d="M15 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2" /><path d="M11 12h11m-4-4 4 4-4 4" /></>}
     </svg>
   );
 }

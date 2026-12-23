@@ -130,7 +130,7 @@ export async function listSavedMusicReleaseIds(userId: string) {
   return [...new Set(tracks.map(track => track.item_id))];
 }
 
-type SavedMusicAlbumProduct = Pick<Product, 'id' | 'title' | 'creator' | 'cover_url' | 'hero_url' | 'release_date'> & {
+type SavedMusicAlbumProduct = Pick<Product, 'id' | 'title' | 'creator' | 'cover_url' | 'hero_url' | 'release_date' | 'item_type' | 'experience_type'> & {
   creators?: Pick<NonNullable<Product['creators']>, 'display_name'> | null;
 };
 
@@ -143,7 +143,7 @@ export type SavedMusicAlbum = {
 
 export async function listSavedMusicAlbums(userId: string) {
   const result = await supabase.from('saved_music_tracks' as never)
-    .select('saved_at,track:tracks!inner(item:catalog_items!inner(id,title,creator,cover_url,hero_url,release_date,experience_type,status,creators:profiles!author_id(display_name)))')
+    .select('saved_at,track:tracks!inner(item:catalog_items!inner(id,title,creator,item_type,cover_url,hero_url,release_date,experience_type,status,creators:profiles!author_id(display_name)))')
     .eq('user_id', userId)
     .order('saved_at', { ascending: false });
   if (result.error) throw result.error;

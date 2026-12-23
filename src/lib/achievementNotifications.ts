@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { isV1AchievementCode } from '@/lib/achievementCatalog';
+import { notificationSourceKey } from '@/lib/notificationSourceKey';
 import type { AchievementEvent, ProductAchievement } from '@/lib/platform';
 import type { AchievementToastData } from '@/components/AchievementToast';
 
@@ -71,13 +72,21 @@ export async function requestAchievementEvaluation(
 // Reply, mention, like, and message events are created by the reviewed live
 // Supabase triggers. The client synthesizes notification rows from those events.
 
-export async function loadAchievementNotifications(userId: string, limit = 24): Promise<AchievementNotification[]> {
+export async function loadAchievementNotifications(userId: string, limit = 24, visibleOnly = false): Promise<AchievementNotification[]> {
+  let eventQuery = supabase
+    .from('achievement_events')
+    .select('id,user_id,item_id,achievement_id,event_type,metadata,created_at')
+    .eq('user_id', userId);
+  if (visibleOnly) {
+    eventQuery = eventQuery.in('event_type', [
+      'achievement_unlocked', 'reply_received', 'mention_received', 'like_received',
+      'creator_access_granted', 'team_access_granted',
+    ]);
+  }
   const [{ data, error }, sellerNotices] = await Promise.all([
-    supabase
-      .from('achievement_events')
-      .select('id,user_id,item_id,achievement_id,event_type,metadata,created_at')
-      .eq('user_id', userId)
+    eventQuery
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(Math.max(1, Math.min(limit, 500))),
     supabase
       .from('creator_seller_notifications' as never)
@@ -87,7 +96,8 @@ export async function loadAchievementNotifications(userId: string, limit = 24): 
       .limit(10),
   ]);
 
-  if (error || !data) return [];
+  if (error) throw error;
+  if (!data) return [];
 
   const eventRows = data as AchievementEvent[];
   const achievementIds = Array.from(
@@ -104,17 +114,33 @@ export async function loadAchievementNotifications(userId: string, limit = 24): 
   const achievementItemIds = Array.from(new Set(eventRows
     .filter(event => event.event_type === 'achievement_unlocked' && event.item_id)
     .map(event => event.item_id as string)));
-  const [{ data: achievements }, { data: actors }, { data: achievementItems }] = await Promise.all([
+  const actorBatches = Array.from({ length: Math.ceil(actorIds.length / 100) }, (_, index) =>
+    actorIds.slice(index * 100, (index + 1) * 100));
+  const replyIds = Array.from(new Set(eventRows
+    .filter(event => ['reply_received', 'mention_received'].includes(event.event_type))
+    .map(event => event.metadata?.reply_id)
+    .filter((id): id is string => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))));
+  const replyBatches = Array.from({ length: Math.ceil(replyIds.length / 100) }, (_, index) =>
+    replyIds.slice(index * 100, (index + 1) * 100));
+  // The canonical table enforces current moderation and visibility rules.
+  const replyResults = await Promise.all(replyBatches.map(ids =>
+    supabase.from('content_replies').select('id').in('id', ids)));
+  const replyError = replyResults.find(result => result.error)?.error;
+  if (replyError) throw replyError;
+  const availableReplies = new Set(replyResults.flatMap(result => (result.data ?? []).map(row => row.id)));
+  const checkedReplies = new Set(replyIds);
+  const [{ data: achievements }, actorResults, { data: achievementItems }] = await Promise.all([
     achievementIds.length
       ? supabase.from('item_achievements').select('id,code,title,description,icon').in('id', achievementIds)
       : { data: [] },
-    actorIds.length
-      ? supabase.from('profiles').select('id,avatar_url').in('id', actorIds)
-      : { data: [] },
+    Promise.all(actorBatches.map(ids => supabase.from('profiles').select('id,avatar_url').in('id', ids))),
     achievementItemIds.length
       ? supabase.from('catalog_items').select('id,cover_url,hero_url').in('id', achievementItemIds)
       : { data: [] },
   ]);
+  const actorError = actorResults.find(result => result.error)?.error;
+  if (actorError) throw actorError;
+  const actors = actorResults.flatMap(result => result.data ?? []);
   const achievementMap = new Map((achievements ?? [])
     .filter(item => isV1AchievementCode(item.code))
     .map(item => [item.id, item]));
@@ -122,9 +148,22 @@ export async function loadAchievementNotifications(userId: string, limit = 24): 
   const itemArtworkMap = new Map((achievementItems ?? []).map(item => [item.id, item.cover_url || item.hero_url || null]));
 
   const notifications: AchievementNotification[] = [];
-  const seenReplyKeys = new Set<string>();
+  const seenSourceKeys = new Set<string>();
 
   for (const event of eventRows) {
+    const sourceKey = notificationSourceKey(event);
+    if (sourceKey && seenSourceKeys.has(sourceKey)) continue;
+    if (sourceKey) seenSourceKeys.add(sourceKey);
+    // Deleted profiles are absent from the public profile query, including
+    // accounts retained for protected transaction history. Never render their
+    // stored names from notification metadata.
+    const actorId = typeof event.metadata?.actor_user_id === 'string' ? event.metadata.actor_user_id : null;
+    if (['reply_received', 'like_received', 'message_received', 'mention_received'].includes(event.event_type)
+      && actorId && !actorAvatarMap.has(actorId)) continue;
+    const replyId = typeof event.metadata?.reply_id === 'string' ? event.metadata.reply_id : null;
+    if (['reply_received', 'mention_received'].includes(event.event_type)
+      && replyId && checkedReplies.has(replyId) && !availableReplies.has(replyId)) continue;
+
     if (event.event_type === 'achievement_unlocked') {
       const achievement = event.achievement_id ? achievementMap.get(event.achievement_id) : null;
       if (!achievement) continue;
@@ -151,15 +190,6 @@ export async function loadAchievementNotifications(userId: string, limit = 24): 
       const postSlug = typeof event.metadata?.post_slug === 'string' ? event.metadata.post_slug : null;
       const replyId = typeof event.metadata?.reply_id === 'string' ? event.metadata.reply_id : null;
       const threadIdentifier = postSlug || postId;
-      const replyBody = typeof event.metadata?.reply_body === 'string' ? event.metadata.reply_body.trim().replace(/\s+/g, ' ') : '';
-      const replyKey = replyId
-        ? `reply:${replyId}`
-        : replyBody
-          ? `reply:${actorUserId ?? actorName}:${postId ?? threadIdentifier ?? ''}:${replyBody}`
-          : `reply-event:${event.id}`;
-      if (seenReplyKeys.has(replyKey)) continue;
-      seenReplyKeys.add(replyKey);
-
       notifications.push({
         id: event.id,
         title: actorName,

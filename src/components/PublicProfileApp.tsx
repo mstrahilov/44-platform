@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/useAuth';
+import { useMobileViewport } from '@/lib/useMobileViewport';
 import type { Profile } from '@/lib/platform';
 import { comparePublicCatalogProducts, type Product } from '@/lib/products';
 import { getProductExperience, productBrowseHref } from '@/lib/experience';
@@ -74,12 +75,14 @@ export default function PublicProfilePage() {
 }
 
 function PublicProfileContent({ username }: { username: string }) {
+  const mobile = useMobileViewport();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [profile, setProfile] = useState<Profile | null>(null);
+  const profileHeroUrl = profile?.profile_image_url || profile?.avatar_url || null;
   const [sampledProfileBackground, setSampledProfileBackground] = useState<{ src: string; color: string; imageSrc: string } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [postReferenceItems, setPostReferenceItems] = useState<Product[]>([]);
@@ -107,7 +110,7 @@ function PublicProfileContent({ username }: { username: string }) {
     if (hero) syncProfileHeroDissolveStops(hero);
   }, []);
 
-  const profileBackgroundColor = profile?.avatar_url && sampledProfileBackground?.src === profile.avatar_url
+  const profileBackgroundColor = profileHeroUrl && sampledProfileBackground?.src === profileHeroUrl
     ? sampledProfileBackground.color
     : null;
 
@@ -125,17 +128,17 @@ function PublicProfileContent({ username }: { username: string }) {
 
   useEffect(() => {
     const hero = profileHeroRef.current;
-    if (!hero || !profile?.avatar_url) return;
+    if (!hero || !profileHeroUrl) return;
 
     const updateStops = () => syncProfileHeroDissolveStops(hero);
     updateStops();
     const observer = new ResizeObserver(updateStops);
     observer.observe(hero);
     return () => observer.disconnect();
-  }, [profile?.avatar_url]);
+  }, [profileHeroUrl]);
 
   function handleProfileArtworkLoad(event: SyntheticEvent<HTMLImageElement>) {
-    const src = profile?.avatar_url;
+    const src = profileHeroUrl;
     if (!src) return;
     const color = sampleProfileArtworkColor(event.currentTarget);
     if (color) {
@@ -152,7 +155,7 @@ function PublicProfileContent({ username }: { username: string }) {
   // event during hydration. Sample the mounted hero as well so the profile
   // transition is deterministic for cached and optimizer-fallback images.
   useEffect(() => {
-    const src = profile?.avatar_url;
+    const src = profileHeroUrl;
     const hero = profileHeroRef.current;
     if (!src || sampledProfileBackground?.src === src || !hero) return;
 
@@ -174,9 +177,9 @@ function PublicProfileContent({ username }: { username: string }) {
     image.addEventListener('load', sample);
     sample();
     return () => image.removeEventListener('load', sample);
-  }, [profile?.avatar_url, sampledProfileBackground?.src]);
+  }, [profileHeroUrl, sampledProfileBackground?.src]);
 
-  const profileHeroImageSource = profile?.avatar_url && sampledProfileBackground?.src === profile.avatar_url
+  const profileHeroImageSource = profileHeroUrl && sampledProfileBackground?.src === profileHeroUrl
     ? sampledProfileBackground.imageSrc
     : null;
 
@@ -431,14 +434,14 @@ function PublicProfileContent({ username }: { username: string }) {
         ];
         if (musicProducts.length > 0) creatorTabs.push({ id: 'music', label: 'Music' });
         if (videos.length > 0) creatorTabs.push({ id: 'videos', label: 'Videos' });
-        if (bookProducts.length > 0) creatorTabs.push({ id: 'books', label: 'Books' });
+        if (!mobile && bookProducts.length > 0) creatorTabs.push({ id: 'books', label: 'Books' });
         if (assets.length > 0) creatorTabs.push({ id: 'assets', label: 'Assets' });
         if (events.length > 0) creatorTabs.push({ id: 'events', label: 'Events' });
         return creatorTabs;
       }
       return [{ id: 'posts' as const, label: 'Posts' }];
     },
-    [assets.length, bookProducts.length, events.length, isCreator, musicProducts.length, videos.length],
+    [assets.length, bookProducts.length, events.length, isCreator, mobile, musicProducts.length, videos.length],
   );
 
   const displayName = profile?.display_name ?? profile?.username ?? 'Member';
@@ -515,7 +518,7 @@ function PublicProfileContent({ username }: { username: string }) {
         data-profile-background-ready={profileBackgroundColor ? 'true' : undefined}
       >
         <section className="social-profile-head">
-          {profile.avatar_url ? <div
+          {profileHeroUrl ? <div
             ref={setProfileHeroRef}
             className="social-profile-hero"
             onContextMenu={event => openContextMenu(event, [
@@ -532,7 +535,7 @@ function PublicProfileContent({ username }: { username: string }) {
           >
             <PublicArtwork
               className="social-profile-hero-image"
-              src={profile.avatar_url}
+              src={profileHeroUrl}
               alt={`${displayName} profile photo`}
               sizes={DETAIL_ARTWORK_SIZES}
               loading="eager"
@@ -649,7 +652,7 @@ function PublicProfileContent({ username }: { username: string }) {
           </ArtifactGrid>
         )}
 
-        {tab === 'books' && (
+        {!mobile && tab === 'books' && (
           <ArtifactGrid empty="No books published yet.">
             {bookProducts.map(product => (
               <SocialArtifactCard

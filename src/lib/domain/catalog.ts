@@ -17,13 +17,13 @@ export type DiscoveryCreator = Pick<
   'id' | 'slug' | 'username' | 'display_name' | 'avatar_url' | 'bio' | 'created_at'
 >;
 
-function isVisibleInNewCreators(profile: DiscoveryCreator) {
+function isVisibleDiscoveryCreator(profile: DiscoveryCreator) {
   const reserved = new Set(['44', '44os', 'fortyfour', 'fortyfouros']);
   return Boolean(profile.avatar_url?.trim()) && [profile.slug, profile.username, profile.display_name]
     .every(value => !reserved.has((value ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')));
 }
 
-export async function listNewDiscoveryCreators(): Promise<DiscoveryCreator[]> {
+async function listDiscoveryCreators(): Promise<DiscoveryCreator[]> {
   const creators = new Map<string, DiscoveryCreator>();
   const pageSize = 200;
   let cursor: { created_at: string; id: string } | null = null;
@@ -38,13 +38,21 @@ export async function listNewDiscoveryCreators(): Promise<DiscoveryCreator[]> {
     if (result.error) throw result.error;
     const rows = (result.data ?? []) as DiscoveryCreator[];
     for (const profile of rows) {
-      if (isVisibleInNewCreators(profile)) creators.set(profile.id, profile);
+      if (isVisibleDiscoveryCreator(profile)) creators.set(profile.id, profile);
     }
     if (rows.length < pageSize) break;
     const last = rows[rows.length - 1];
     cursor = { created_at: last.created_at, id: last.id };
   }
   return [...creators.values()];
+}
+
+export function listNewDiscoveryCreators() {
+  return listDiscoveryCreators();
+}
+
+export function listAllDiscoveryCreators() {
+  return listDiscoveryCreators();
 }
 
 export async function listLatestMusicReleasesByCreator(excludedItemId?: string | null) {
@@ -93,6 +101,46 @@ export async function listCommunityReferenceItems(limit = 120): Promise<Communit
 }
 
 const DISCOVERY_ITEM_SELECT = 'id,author_id,slug,title,creator,item_type,short_description,long_description,price_cents,is_free,featured,tags,cover_url,hero_url,experience_type,fulfillment_type,download_purchase_enabled,status,year,release_date,sort_order,created_at,creators:profiles!author_id(id,slug,username,display_name,avatar_url,country_code,display_currency,home_country_code,home_currency)';
+
+export type ArtistDiscoveryShelf = { creator: NonNullable<Product['creators']>; releases: Product[]; count: number };
+
+export async function listArtistDiscoveryShelves(excludedItemId?: string | null): Promise<ArtistDiscoveryShelf[]> {
+  const items: Product[] = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from('catalog_items').select(DISCOVERY_ITEM_SELECT)
+      .eq('status', 'published').eq('experience_type', 'music')
+      .order('id', { ascending: true }).range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const page = (data ?? []) as Product[];
+    items.push(...page);
+    if (page.length < pageSize) break;
+  }
+
+  const groups = new Map<string, ArtistDiscoveryShelf & { latestReleaseTime: number }>();
+  const reserved = new Set(['44', '44os', 'fortyfour', 'fortyfouros']);
+  const uploadTime = (item: Product) => Date.parse(item.created_at) || 0;
+  const releaseTime = (item: Product) => item.release_date ? Date.parse(item.release_date) || uploadTime(item) : uploadTime(item);
+  for (const item of items) {
+    const creator = item.creators;
+    if (!creator || item.item_type.trim().toLowerCase() === 'beat') continue;
+    if ([creator.slug, creator.username, creator.display_name].some(value => reserved.has((value ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')))) continue;
+    const group = groups.get(creator.id) ?? { creator, releases: [], count: 0, latestReleaseTime: 0 };
+    // The featured release still determines its artist's shelf position.
+    group.latestReleaseTime = Math.max(group.latestReleaseTime, releaseTime(item));
+    if (item.id !== excludedItemId) {
+      group.releases.push(item);
+      group.count++;
+    }
+    groups.set(creator.id, group);
+  }
+  return [...groups.values()].filter(group => group.releases.length > 0)
+    .sort((a, b) => b.latestReleaseTime - a.latestReleaseTime
+    || (a.creator.display_name || a.creator.username || '').localeCompare(b.creator.display_name || b.creator.username || '')).map(group => ({
+    ...group,
+    releases: group.releases.sort((a, b) => releaseTime(b) - releaseTime(a) || uploadTime(b) - uploadTime(a) || a.id.localeCompare(b.id)).slice(0, 10),
+  }));
+}
 
 const DISCOVERY_CACHE_TTL_MS = 15_000;
 let discoveryCache: {

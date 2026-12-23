@@ -61,6 +61,11 @@ mobile. Display ordering leaves track credits unchanged. Circular profile
 avatars use cover framing anchored at the top center on web and iOS. Square
 uploads retain the crop selected by the member. Legacy portrait uploads use
 the top-centered square portion. Profile hero artwork remains separate.
+New web profile uploads store the full framed photo in `profile_image_url`
+and the member-selected square crop in `avatar_url`. The profile header
+uses the full photo within its existing top-aligned, bounded frame and
+dissolves into the page background. Profiles without a full photo retain
+their existing avatar-based header.
 
 Studio audio and collaborator fields share a compact 52px control with an 8px
 inset around the avatar and trailing remove control. Their leading icon rail
@@ -84,6 +89,13 @@ Primary surfaces are Home/Discover, Store, Library, Community, Radio, Studio,
 Calendar, Admin, Team, Search, Support, Inbox, Orders, Account, and public
 profiles. `Item` is the permanent domain noun. The canonical database table is
 `catalog_items`, and the universal identifier is `item_id`.
+
+Mobile web Discover excludes Books and Games. Mobile Library excludes them
+and offers Album, Single, Mixtape and EP format filters alongside All Formats.
+Assets remain available in All Formats. Mobile Studio offers Add Music,
+Add Video, Add Asset and Add Event. Desktop presentation remains separate.
+The archived free book catalog has no active Library entries or entitlements
+after the guarded retirement migration. Catalog and entitlement history remain.
 
 Store is discovery. Library is the durable record of a person’s relationship
 with saved, owned, purchased, and unlocked Items. Provider state must never
@@ -790,6 +802,20 @@ by account and protected by owner-scoped row-level security. Read state is
 available across signed-in sessions; opening notification history does not
 itself mark notifications read. Device push preferences remain separate from
 in-app history.
+Direct messages appear in Inbox and may generate device alerts, but do not
+appear in notification history, filters or unread counts. Visible notification
+queries omit internal evaluation events and check linked reply availability
+against the canonical Community records. Clients retain historical
+events with unknown source IDs for review.
+Social notification identity follows the source reply, message or mention.
+An achievement notification is identified by its achievement ID.
+Likes use the post, actor and event timestamp so a later re-like remains
+distinct. Legacy events without a reliable source identity require review
+before removal. The pending deduplication migration enforces these identities
+before push delivery is queued.
+Social notifications must not retain or display activity from deleted accounts.
+The pending deleted-actor migration removes identifiable sender events on
+account deletion and rejects new ones for unavailable profiles.
 
 ## Data, migrations, and providers
 
@@ -826,6 +852,10 @@ green check is not an approval to ship. Do not deploy platform changes, submit
 to Apple, merge release branches, or change production data without an
 explicit owner release decision. Record the exact commit, build, environment,
 and acceptance evidence in Milestones.
+
+The owner performs all production build pushes from their terminal.
+Agents prepare and verify changes and provide release instructions when
+requested. Agents must not push builds to production.
 
 ## Engineering workflow
 

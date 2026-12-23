@@ -118,6 +118,33 @@ body.theme-dark {
   background: var(--44ui-interactive-hover);
 }
 
+/* Browse navigation is a mobile tab rail. */
+.section-tab-rail.mobile-browse-tabs {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .section-tab-rail.mobile-browse-tabs {
+    display: flex;
+  }
+
+  .store-standalone-browse .mobile-browse-tabs {
+    margin-bottom: 24px;
+  }
+
+  .section-tab-rail.mobile-browse-tabs {
+    margin-block-start: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-standalone-browse:has(.mobile-browse-tabs) {
+    padding-top: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .app-page.store-app-page.store-standalone-browse > .store-discover-opening {
+    margin-bottom: 0 !important;
+  }
+}
+
 @media (max-width: 768px) {
   .ui44-panel-paper,
   .ui44-panel-glass {
@@ -5098,8 +5125,28 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-art {
 }
 
 @media (max-width: 768px) {
+  body:is(.theme-dark, .theme-light) .view-hub:has(> .store-home-page) {
+    /* The creator label row and navigation border already contribute 5px. */
+    padding-bottom: 19px;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .discover-creator-shelf {
+    padding-bottom: 0;
+  }
+
   body:is(.theme-dark, .theme-light) .store-home-page {
     row-gap: 24px;
+  }
+
+  /* Match Community's 16px toolbar-to-first-content inset. */
+  body:is(.theme-dark, .theme-light) .store-standalone-browse {
+    padding-top: 16px;
+    row-gap: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-standalone-browse > .ui44-page-header,
+  body:is(.theme-dark, .theme-light) .store-standalone-browse .store-browse-header {
+    display: none;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page > .store-discover-opening {
@@ -5113,11 +5160,16 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-art {
   }
 
   body:is(.theme-dark, .theme-light) .store-home-content {
-    gap: var(--44ui-discover-section-gap, 32px);
+    gap: 24px;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-content > .app-section {
     gap: var(--44ui-discover-content-gap, 12px);
+  }
+
+  /* Account for the centered heading's 8px inset within its 44px arrow row. */
+  body:is(.theme-dark, .theme-light) .store-home-content > .app-section + .app-section {
+    margin-top: -8px;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf.app-grid {
@@ -8718,7 +8770,7 @@ body:is(.theme-dark, .theme-light)
 body:is(.theme-dark, .theme-light) .you-navigation-icon {
   width: 22px;
   height: 22px;
-  color: var(--os-color-ink-secondary);
+  color: #fff;
 }
 
 body:is(.theme-dark, .theme-light) .you-navigation-copy {
@@ -8749,6 +8801,45 @@ body:is(.theme-dark, .theme-light) .you-navigation-chevron {
   body:is(.theme-dark, .theme-light) .you-page {
     width: 100%;
     gap: 20px;
+  }
+
+  body:is(.theme-dark, .theme-light) .ui44-list-surface.ui44-panel.ui44-panel-glass {
+    border-radius: var(--44ui-radius-content);
+  }
+
+  body.theme-dark { --44ui-row-chevron: rgba(235, 235, 245, 0.30); }
+  body.theme-light { --44ui-row-chevron: rgba(60, 60, 67, 0.30); }
+
+  body:is(.theme-dark, .theme-light) .ui44-row-chevron {
+    width: 20px;
+    height: 20px;
+    justify-self: end;
+    margin-inline-end: -5px;
+    stroke-width: 2.2;
+    stroke: var(--44ui-row-chevron);
+  }
+
+  body:is(.theme-dark, .theme-light) .you-navigation .you-navigation-row {
+    grid-template-columns: 28px minmax(0, 1fr) 20px;
+    gap: 12px;
+  }
+
+  body:is(.theme-dark, .theme-light) .you-navigation-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .you-navigation-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  body:is(.theme-dark, .theme-light) .you-navigation-copy strong {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
   }
 
   body:is(.theme-dark, .theme-light)
@@ -12346,6 +12437,10 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
 /* Keep mobile tab-to-content spacing in step with the native Home and
    Community stacks, which use OSSpacing.large (24pt) after their tab rail. */
 @media (max-width: 768px) {
+  .store-front-door-opening .section-tab-rail:not(.mobile-browse-tabs) {
+    display: none;
+  }
+
   body:is(.theme-dark, .theme-light) .app-page.store-app-page > .store-discover-opening {
     margin-bottom: -16px !important;
   }
@@ -12629,6 +12724,19 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .ui44-track-subti
   color: var(--os-color-ink);
   font-size: 2rem;
   font-weight: 600;
+}
+
+.creator-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 24px 12px;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .creator-directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Legacy profile photos may be portrait images. Keep their top edge visible
@@ -13519,42 +13627,113 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     scroll-snap-type: inline mandatory;
   }
 
+  body:is(.theme-dark, .theme-light) .app-page.store-app-page.store-home-page .artist-release-shelf.app-grid {
+    align-items: start;
+    height: var(--artist-shelf-height, auto);
+    padding-bottom: 0;
+    overflow-y: hidden;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .artist-release-shelf .ui44-catalog-copy {
+    padding-bottom: 0;
+  }
+
   body:is(.theme-dark, .theme-light) .app-page.store-app-page.store-home-page .store-mobile-shelf .product-tile {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
 
+  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title,
+  .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title,
+  .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+
+  body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-title,
+  body.theme-dark .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
+    color: #fff;
+  }
+
+  body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
+    color: #b3b3b3;
+  }
+
   body:is(.theme-dark, .theme-light) .store-home-page .discover-feature {
     min-height: 0;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    box-shadow: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-art {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
     aspect-ratio: 1;
     border-radius: 18px;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-shade {
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, transparent 100%);
+    inset: auto 0 0;
+    height: 84px;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-shade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 30%, transparent 100%);
+    mask-image: linear-gradient(0deg, #000 0%, #000 30%, transparent 100%);
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-copy {
-    gap: 8px;
-    padding: 24px;
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    min-width: 0;
+    gap: 4px;
+    padding: 16px;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-eyebrow {
-    font: 700 12px/16px var(--os-font-app);
-    letter-spacing: normal;
-  }
-
-  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-copy > strong {
+  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-title {
     overflow: hidden;
+    color: #fff;
     font: 700 22px/28px var(--os-font-app);
     letter-spacing: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-link {
+  body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-artist {
     margin-top: 0;
-    font: 600 15px/20px var(--os-font-app);
+    overflow: hidden;
+    color: #fff;
+    font: 400 15px/20px var(--os-font-app);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -13601,13 +13780,6 @@ body:is(.theme-dark, .theme-light) .notification-page-row .dashboard-row-subtitl
 
 body:is(.theme-dark, .theme-light) .notification-page-title-line .notification-page-new-dot {
   flex: 0 0 9px;
-}
-
-body:is(.theme-dark, .theme-light) .notification-page-chevron {
-  display: block;
-  width: 26px;
-  height: 26px;
-  color: var(--os-color-ink-muted);
 }
 
 /* Community action rows: keep like/reply groups on fixed columns while
@@ -15015,6 +15187,7 @@ body:is(.theme-dark, .theme-light) :is(.os-topbar, .os-mobile-toolbar) .ui44-sym
     height: 3px;
   }
 }
+
 /* Mobile navigation uses the same neutral text colors as the tab rail. */
 @media (max-width: 768px) {
   .sidebar-nav-mobile .mobile-dock-item {

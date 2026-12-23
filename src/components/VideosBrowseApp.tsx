@@ -95,7 +95,7 @@ export default function VideosBrowseApp({ onFilterActiveChange }: {
   }, [renderCount, visibleVideos.length, supportsAutoLoad]);
 
   const filterMenu = (
-                <FilterPopover label="Filter Videos" active={filterActive} hideTrigger>
+                <FilterPopover label="Filter Videos" active={filterActive} hideTrigger popoverClassName="store-filter-popover">
                   {() => <>
                     <label className="store-filter-group store-filter-group-inline">
                       <span className="store-filter-select-row">

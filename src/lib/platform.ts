@@ -18,6 +18,7 @@ export interface Profile {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  profile_image_url?: string | null;
   bio?: string | null;
   role?: string | null;
   creator_type?: string | null;

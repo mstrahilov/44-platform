@@ -4,6 +4,184 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-22 — Tighten mobile Home sections
+
+- The final creator names sit 24px above the mobile navigation bar at
+  maximum scroll. An isolated browser check confirmed the gap.
+- Set the gap from the lowest visible artist name to the next title to 24px.
+  Shelves now resize with wrapped titles and horizontal scrolling. Title,
+  arrow and artwork alignment remain unchanged. Browser checks confirmed
+  24px for both one-line and two-line titles.
+
+## 2026-12-22 — Adjust mobile browse tabs
+
+- Restored the shared stretched tab styling and selected-tab underline.
+  Labels are centered in their tabs, leaving space inside the outer edges.
+- Home, Music, Videos and Creators content sits 24px below the tab rail.
+  Inactive labels use the navigation's neutral gray and selection uses accent.
+- An isolated 402px browser check confirmed spacing, equal widths and colors.
+
+## 2026-12-22 — Simplify mobile Home shelves
+
+- Mobile Home keeps New Creators below the artist shelves and removes
+  Browse Videos and Browse Assets. Their browse routes remain available.
+
+## 2026-12-22 — Add creator sorting and update shelf headings
+
+- Creators uses the shared circular route loader and filter popover, with
+  Recently Joined and Alphabetical sorting.
+- Home artist shelves now read “New from [artist]”.
+- Isolated mobile browser checks verified sorting and shelf headings.
+
+## 2026-12-22 — Rank artist shelves by release date
+
+- Mobile Home ranks each artist by their latest published music release date,
+  including the featured release. The featured card remains excluded from
+  shelf contents. Missing release dates fall back to upload time.
+- Shelves refresh on Home entry, window focus, and every minute while visible.
+  Read-only catalog inspection, typecheck and scoped lint verified the change.
+
+## 2026-12-22 — Restore mobile browse tabs
+
+- Removed Browse Music from mobile Home. Artist shelves are followed by
+  Browse Videos, Browse Assets and Browse Creators.
+- Aligned the tab-to-content gap across the mobile browse pages at 16px.
+  Isolated 402px browser checks verified the gap and Home shelf order.
+- Replaced the four Home category panels with Featured, Music, Videos and
+  Creators tabs. Assets remains accessible from its Home shelf.
+- Artist shelf cards now sort by release date, falling back to upload time
+  when a release date is unavailable. Shelf order remains based on upload time.
+- Typecheck, scoped lint, CSS generation and isolated mobile tab checks passed.
+
+## 2026-12-22 — Add artist discovery shelves
+
+- Mobile Home displays a Discover shelf above Browse Music for each primary
+  artist with published music remaining after excluding the featured release.
+  Shelves and their up to ten releases are ordered by upload time, newest
+  first. Each arrow links to the artist profile.
+- Typecheck, scoped lint and isolated mobile browser checks verified six
+  current shelves and their profile links. No production push was made.
+
+## 2026-12-22 — Add mobile Home category cards
+
+- Four glass panels beneath the featured release link to Music, Videos,
+  Assets and Creators. They use the Account row title typography.
+- Typecheck, scoped lint, CSS generation and isolated mobile layout checks
+  passed. Desktop Home is unchanged.
+
+## 2026-12-22 — Add the Creators browse directory
+
+- Mobile Home places Browse Creators after Browse Assets and links its arrow
+  to `/creators`. The directory lists published creator and admin profiles
+  with avatars, newest joined first, using the shared circular creator cards.
+- Typecheck, scoped lint, CSS generation and isolated mobile browser checks
+  passed. No production deployment was performed.
+
+## 2026-12-22 — Trial dedicated mobile browse pages
+
+- Mobile Home hides the category rail and links Browse Music, Browse Videos
+  and Browse Assets to `/music`, `/videos` and `/assets`. Existing browse
+  functionality and legacy store routes remain available.
+- Typecheck, scoped lint, CSS generation, local HTTP route checks and an
+  isolated mobile Home preview passed. Owner visual review is pending.
+
+## 2026-12-22 — Restore the featured release overlay
+
+- Mobile Home places the title and artist over the lower-left artwork with
+  a 16px inset. The entire card remains clickable. Desktop is unchanged.
+
+## 2026-12-22 — Simplify the Home featured release
+
+- The linked artwork card now displays the release title and artist name.
+  Removed the Featured Release eyebrow and Explore release action.
+
+## 2026-12-22 — Retire books from mobile web
+
+- Removed Books from mobile Discover, Library, Search, creator profile tabs
+  and Studio creation. Mobile Studio also omits Games. Library format
+  choices now use Album, Single, Mixtape and EP.
+- Applied the guarded free-book cleanup to Supabase and recorded migration
+  `20261222060000`. Verification found zero book Library rows, active
+  entitlements and active offers. Archived catalog and audit history remain.
+  Web changes are local. No build was pushed and iOS code was unchanged.
+
+## 2026-12-22 — Preserve full-frame profile photos
+
+- Web profile editing now previews the entire source photo and lets members
+  choose the square avatar crop. New uploads retain a separate full-frame
+  profile image. The header stays bounded, top-aligned and dissolved below.
+- Existing profiles retain their current image. A nullable forward migration
+  adds the full-frame URL without backfilling or modifying existing data.
+- Crop geometry, scoped lint, typecheck, isolated production build, local
+  smoke and contract checks, and a synthetic portrait preview/export passed.
+  Production status is recorded in Milestones.
+- Recorded the owner's instruction to handle production build pushes
+  personally from the terminal. No production push or migration was run.
+
+## 2026-12-22 — Notification visibility and source integrity
+
+- Removed direct messages from in-app notification lists and badges on web
+  and iOS while retaining Inbox and push delivery. Filters now follow All,
+  Likes, Replies, Mentions, Achievements.
+- Both clients check linked replies against canonical sources,
+  deduplicate achievement and social source identities, and omit unavailable
+  senders. Native continuation pages also deduplicate against loaded sources.
+- Prepared database guards, read-state-preserving social event cleanup,
+  read-only source and delivery audits, and SQL regression tests. TELLALI
+  cleanup was reported successful by the owner. Talia's missing canonical
+  sources remain unconfirmed in legacy storage.
+- Web typecheck, scoped lint and build and the focused iPhone 17 notification
+  UI test passed. Native unit tests passed 427/432, with five unrelated
+  failures. Full web lint reports five unrelated errors. Local PostgreSQL
+  could not be reached. No production changes or deployment were made.
+
+## 2026-12-22 — Prepare notification deduplication
+
+- Added source-based display deduplication on web and iOS. A pending
+  migration merges confirmed duplicate social events, preserves read state,
+  and adds database uniqueness before push delivery. Legacy messages without
+  source IDs and similar-looking distinct replies remain untouched.
+- Added a read-only audit of event types, duplicate source keys, candidates
+  and deployed triggers. The exact production cause remains unverified until
+  the audit is run. No production data was changed.
+
+## 2026-12-22 — Remove deleted senders from notifications
+
+- Web excludes social notifications whose sender profile is unavailable.
+  A pending Supabase migration removes existing identifiable notifications
+  from deleted accounts and prevents new ones from being inserted.
+- The browser no longer showed the reported evntura entries. Scoped lint,
+  typecheck and the web build passed. The SQL test could not connect to local
+  Postgres. The migration has not been applied to production.
+
+## 2026-12-22 — Align web Notifications chevrons and loading
+
+- The owner accepted the Account hub. Mobile web Notifications now uses the
+  shared chevron and shows the standard spinner during the initial fetch.
+- Scoped lint, typecheck and CSS generation passed. Notification content and
+  native screens remain unchanged for review.
+
+## 2026-12-22 — Refine Account symbols and connected rows
+
+- Mobile web shared list panels use a 22px radius and a smaller tertiary
+  chevron. Native connected-list dividers use the same 7% hairline.
+- Updated Account symbols and mobile row typography. Native Account now
+  uses the web's 56pt avatar, 8pt name gap and 20pt panel gap.
+- Account remains pending owner review. Inbox and Notifications content
+  remain outside this pass.
+- Web build, typecheck and scoped lint passed. Swift syntax, the focused
+  iPhone 17 logout test and the Debug launch passed. The browser check
+  confirmed Account content at desktop width.
+
+## 2026-12-22 — Align the main Account hub
+
+- Added Log Out to the native Account hub and matched the Admin subtitle
+  to web. Web leading symbols now use white at 22px with updated Profile
+  and Inbox drawings. Notification, chevron and subpage styling is unchanged.
+- Scoped web lint, typecheck and an isolated production build passed.
+  Swift syntax, the focused iPhone 17 offline logout UI test and the Debug
+  simulator launch passed. Owner visual review remains pending.
+
 ## 2026-12-22 — Close Community alignment
 
 - The owner accepted the Community feed, post page and nested reply chain.

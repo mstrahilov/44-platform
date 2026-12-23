@@ -118,7 +118,7 @@ function SearchResults({ user, authLoading, liveQuery }: { user: ReturnType<type
   }
 
   const productGroups = useMemo(
-    () => SEARCH_CATEGORIES.filter(category => !mobile || category.experience !== 'interactive').map(category => ({
+    () => SEARCH_CATEGORIES.filter(category => !mobile || (category.experience !== 'interactive' && category.experience !== 'book')).map(category => ({
       ...category,
       products: products.filter(product => getProductExperience(product) === category.experience && matchesQuery(product, query)).slice(0, 12),
     })),

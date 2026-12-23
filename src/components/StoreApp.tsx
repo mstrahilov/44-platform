@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { CreatorCarousel } from '@/components/CreatorCarousel';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageShell, ProductCard, ProductGrid, HubHero, HubSection, EmptyMessage, RouteLoading } from '@/components/Ui';
 import { getProductExperience, type ProductExperience } from '@/lib/experience';
@@ -10,11 +10,14 @@ import { comparePublicCatalogProducts, newestPublishedMusicPerCreator, type Prod
 import type { StoreCategory } from '@/lib/storeRoutes';
 import { useAuth } from '@/lib/useAuth';
 import { useMobileViewport } from '@/lib/useMobileViewport';
+import { isMobileCatalogItem } from '@/lib/mobileCatalog';
 import {
   listHomeFeaturedItemIds,
   listNewDiscoveryCreators,
   loadStoreDiscoveryCatalog,
   listLatestMusicReleasesByCreator,
+  listArtistDiscoveryShelves,
+  type ArtistDiscoveryShelf,
   type DiscoveryCreator,
 } from '@/lib/domain/catalog';
 import { listHomeVideoPreviews, type HomeVideoPreview } from '@/lib/domain/releaseFeatures';
@@ -31,6 +34,8 @@ import { useTopbarMobileTrailingAction } from '@/components/TopbarContext';
 import { PublicArtwork } from '@/components/PublicArtwork';
 import { VideoThumbnailPreviewCard } from '@/components/VideoThumbnailPreviewCard';
 import VideosBrowseApp from '@/components/VideosBrowseApp';
+import { MobileBrowseTabs } from '@/components/MobileBrowseTabs';
+import { creatorHref } from '@/lib/platform';
 
 const CATEGORY_EXPERIENCE: Partial<Record<StoreCategory, ProductExperience>> = {
   music: 'music',
@@ -127,7 +132,7 @@ function compareRecentlyAddedProducts(a: Product, b: Product) {
   return createdAtDifference || a.id.localeCompare(b.id);
 }
 
-export default function StoreApp({ category, frontDoor = false }: { category: StoreCategory; frontDoor?: boolean }) {
+export default function StoreApp({ category, frontDoor = false, standalone = false }: { category: StoreCategory; frontDoor?: boolean; standalone?: boolean }) {
   const router = useRouter();
   const mobile = useMobileViewport();
   const { user, loading: authLoading } = useAuth();
@@ -137,6 +142,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [ownedProductIds, setOwnedProductIds] = useState<Set<string>>(new Set());
   const [followedProfileIds, setFollowedProfileIds] = useState<Set<string>>(new Set());
   const [newCreators, setNewCreators] = useState<DiscoveryCreator[]>([]);
+  const [artistShelves, setArtistShelves] = useState<ArtistDiscoveryShelf[]>([]);
   const [homeVideoPreviews, setHomeVideoPreviews] = useState<HomeVideoPreview[]>([]);
   const [featuredItemIds, setFeaturedItemIds] = useState<string[]>([]);
   const [latestReleases, setLatestReleases] = useState<Product[] | null>(null);
@@ -159,7 +165,8 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   const [beatMood, setBeatMood] = useState('all');
   const [beatInstrument, setBeatInstrument] = useState('all');
   const [beatTier, setBeatTier] = useState('all');
-  const products = catalog?.ownerId === viewerId ? catalog.products : EMPTY_PRODUCTS;
+  const catalogProducts = catalog?.ownerId === viewerId ? catalog.products : EMPTY_PRODUCTS;
+  const products = useMemo(() => mobile ? catalogProducts.filter(isMobileCatalogItem) : catalogProducts, [catalogProducts, mobile]);
   const loading = catalogLoading || catalog?.ownerId !== viewerId;
   const featuredProduct = useMemo(() => featuredItemIds
     .map(itemId => products.find(product => product.id === itemId))
@@ -169,8 +176,8 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
 
   useEffect(() => {
     if (!mobile) return;
-    if (category === 'games') { router.replace('/'); return; }
-    if (frontDoor && activeFilter === 'interactive') {
+    if (category === 'games' || category === 'books') { router.replace('/'); return; }
+    if (frontDoor && (activeFilter === 'interactive' || activeFilter === 'book')) {
       const url = new URL(window.location.href);
       url.searchParams.delete('tab');
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
@@ -190,6 +197,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     window.addEventListener('popstate', syncDiscoverTab);
     return () => window.removeEventListener('popstate', syncDiscoverTab);
   }, [category, frontDoor]);
+
+  useEffect(() => {
+    if (!mobile || !frontDoor) return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    const destination = tab === 'music' ? '/music' : tab === 'videos' ? '/videos' : tab === 'sample-packs' ? '/assets' : null;
+    if (destination) router.replace(destination);
+  }, [mobile, frontDoor, router]);
 
   useEffect(() => {
     if (authLoading || loading || category !== 'all') return;
@@ -232,6 +246,30 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   }, [authLoading, frontDoor, viewerId]);
 
   useEffect(() => {
+    if (authLoading || loading || !frontDoor || !mobile) return;
+    let alive = true;
+    let refreshing = false;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || refreshing) return;
+      refreshing = true;
+      void listArtistDiscoveryShelves(featuredProductId)
+        .then(shelves => { if (alive) setArtistShelves(shelves); })
+        .catch(() => undefined)
+        .finally(() => { refreshing = false; });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [authLoading, featuredProductId, frontDoor, loading, mobile]);
+
+  useEffect(() => {
     if (authLoading || !frontDoor) return;
     let alive = true;
     void listNewDiscoveryCreators()
@@ -241,13 +279,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   }, [authLoading, frontDoor]);
 
   useEffect(() => {
-    if (authLoading || !frontDoor) return;
+    if (authLoading || !frontDoor || mobile) return;
     let alive = true;
     void listHomeVideoPreviews(8)
       .then(videos => { if (alive) setHomeVideoPreviews(videos); })
       .catch(() => { if (alive) setHomeVideoPreviews([]); });
     return () => { alive = false; };
-  }, [authLoading, frontDoor]);
+  }, [authLoading, frontDoor, mobile]);
 
   useEffect(() => {
     let alive = true;
@@ -374,7 +412,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     || Boolean(query.trim());
   const showStoreFilter = videoTab || !frontDoor || effectiveFilter !== 'all' || hasActiveFacetFilters;
   const copy = CATEGORY_COPY[category];
-  const pageTitle = 'Discover';
+  const pageTitle = standalone ? CATEGORY_COPY[category].title.replace('Browse ', '') : mobile && frontDoor ? 'Home' : 'Discover';
   const surfaceName = frontDoor
     ? effectiveFilter === 'all' ? 'Home' : browsingBeats ? 'Beats' : STORE_FILTER_LABELS[effectiveFilter]
     : category === 'sample-packs' ? 'Assets' : category === 'beats' ? 'Beats' : copy.title.replace('Browse ', '');
@@ -506,7 +544,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
     return <RouteLoading label="Loading Discover" />;
   }
 
-  const discoverOptions = mobile ? MOBILE_DISCOVER_CATEGORIES.filter(option => option.category !== 'games') : MOBILE_DISCOVER_CATEGORIES;
+  const discoverOptions = mobile ? MOBILE_DISCOVER_CATEGORIES.filter(option => option.category !== 'games' && option.category !== 'books') : MOBILE_DISCOVER_CATEGORIES;
   function discoverOptionSelected(option: (typeof MOBILE_DISCOVER_CATEGORIES)[number]) {
     if (option.category === 'videos') return videoTab;
     if (videoTab) return false;
@@ -557,9 +595,10 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
   ) : null;
 
   const storeOpening = (
-    <div className="store-discover-opening section-tab-page-opening">
+    <div className={`store-discover-opening section-tab-page-opening${frontDoor ? ' store-front-door-opening' : ''}`}>
       {storeHeader}
-      {mobileDiscoverRail}
+      {(frontDoor || standalone) && <MobileBrowseTabs active={frontDoor ? 'featured' : category === 'music' ? 'music' : 'assets'} />}
+      {!standalone && !(mobile && frontDoor) && mobileDiscoverRail}
     </div>
   );
 
@@ -603,7 +642,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
               ) : <>
                 <div className="store-home-content">
                   {featuredProduct ? <DiscoverFeature product={featuredProduct} /> : null}
-                  {(newReleaseProducts.length > 0 || latestReleasesError) && (
+                  {mobile && artistShelves.map(({ creator, releases }) => {
+                    const name = creator.display_name || creator.username || 'Creator';
+                    return <HubSection key={creator.id} title={`New from ${name}`} action={<Ui44SectionArrow href={creatorHref(creator)} label={`View ${name}'s profile`} />}>
+                      <ArtistReleaseShelf releases={releases} ownedProductIds={ownedProductIds} />
+                    </HubSection>;
+                  })}
+                  {!mobile && (newReleaseProducts.length > 0 || latestReleasesError) && (
                     <HubSection title="New Releases" action={<Ui44SectionArrow label="Open Browse Music" onClick={() => browseCategory('music', 'release-date')} />}>
                       {latestReleasesError ? <div role="alert">
                         Could not load all creators’ latest releases.
@@ -616,13 +661,16 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
                       </ProductGrid>
                     </HubSection>
                   )}
-                  {newCreators.length > 0 && <HubSection title="New Creators">
+                  {!mobile && newCreators.length > 0 && <HubSection title="New Creators">
                     <CreatorCarousel creators={newCreators} preferredTabForCreator={id => preferredCreatorContentTab(id, products)} />
                   </HubSection>}
-                  {homeVideoPreviews.length > 0 && <HomeVideoShelf videos={homeVideoPreviews} onBrowse={() => router.push('/videos')} />}
-                  {assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}
-                  {bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
+                  {!mobile && homeVideoPreviews.length > 0 && <HomeVideoShelf videos={homeVideoPreviews} onBrowse={browseVideos} />}
+                  {!mobile && assetShelf.length > 0 && <HomeProductShelf title="Browse Assets" products={assetShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('asset')} singleLineTitles={frontDoor} />}
+                  {!mobile && bookShelf.length > 0 && <HomeProductShelf title="Browse Books" products={bookShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('book')} singleLineTitles={frontDoor} />}
                   {!mobile && gameShelf.length > 0 && <HomeProductShelf title="Browse Games" products={gameShelf} ownedProductIds={ownedProductIds} onBrowse={() => browseCategory('interactive')} singleLineTitles={frontDoor} />}
+                  {mobile && newCreators.length > 0 && <HubSection title="New Creators" action={<Ui44SectionArrow href="/creators" label="View New Creators" />}>
+                    <CreatorCarousel creators={newCreators} preferredTabForCreator={id => preferredCreatorContentTab(id, products)} />
+                  </HubSection>}
                 </div>
               </>}
             </>
@@ -634,7 +682,7 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
 
   return (
     <PageShell>
-      <main className="app-page store-app-page">
+      <main className={`app-page store-app-page${standalone ? ' store-standalone-browse' : ''}`}>
         {storeOpening}
         {loading ? (
           <EmptyMessage status>Loading...</EmptyMessage>
@@ -657,12 +705,13 @@ export default function StoreApp({ category, frontDoor = false }: { category: St
 function DiscoverFeature({ product }: { product: Product }) {
   const imageUrl = product.hero_url || product.cover_url;
   return <Link href={`/store/item/${product.slug || product.id}`} className="discover-feature">
-    {imageUrl ? <PublicArtwork src={imageUrl} alt="" sizes="(max-width: 768px) 100vw, (max-width: 1500px) 80vw, 1200px" loading="eager" fetchPriority="high" className="discover-feature-artwork" /> : null}
-    <span className="discover-feature-shade" aria-hidden="true" />
+    <span className="discover-feature-art">
+      {imageUrl ? <PublicArtwork src={imageUrl} alt="" sizes="(max-width: 768px) 100vw, (max-width: 1500px) 80vw, 1200px" loading="eager" fetchPriority="high" className="discover-feature-artwork" /> : null}
+      <span className="discover-feature-shade" aria-hidden="true" />
+    </span>
     <span className="discover-feature-copy">
-      <span className="discover-feature-eyebrow">FEATURED RELEASE</span>
-      <strong>{product.title}</strong>
-      <span className="discover-feature-link">Explore release →</span>
+      <span className="discover-feature-title">{product.title}</span>
+      <span className="discover-feature-artist">{product.creators?.display_name || product.creator}</span>
     </span>
   </Link>;
 }
@@ -676,6 +725,51 @@ function preferredCreatorContentTab(creatorId: string, products: Product[]) {
   if (creatorProducts.some(product => getProductExperience(product) === 'interactive')) return 'games';
   if (creatorProducts.some(product => getProductExperience(product) === 'physical')) return 'merch';
   return null;
+}
+
+function ArtistReleaseShelf({ releases, ownedProductIds }: { releases: Product[]; ownedProductIds: Set<string> }) {
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const bounds = shelf.getBoundingClientRect();
+      if (!bounds.width) return;
+      let bottom = bounds.top;
+      for (const card of shelf.querySelectorAll<HTMLElement>('.product-tile')) {
+        const cardBounds = card.getBoundingClientRect();
+        if (cardBounds.right <= bounds.left || cardBounds.left >= bounds.right) continue;
+        const subtitle = card.querySelector('.ui44-catalog-subheadline');
+        bottom = Math.max(bottom, subtitle?.getBoundingClientRect().bottom ?? cardBounds.bottom);
+      }
+      if (bottom > bounds.top) {
+        const height = `${Math.ceil(bottom - bounds.top)}px`;
+        if (shelf.style.getPropertyValue('--artist-shelf-height') !== height) {
+          shelf.style.setProperty('--artist-shelf-height', height);
+        }
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(shelf);
+    shelf.querySelectorAll('.product-tile').forEach(card => observer.observe(card));
+    shelf.addEventListener('scroll', schedule, { passive: true });
+    measure();
+    return () => {
+      observer.disconnect();
+      shelf.removeEventListener('scroll', schedule);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [releases]);
+
+  return <div ref={shelfRef} className="app-grid ui44-catalog-grid store-mobile-shelf artist-release-shelf">
+    {releases.map(product => <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle />)}
+  </div>;
 }
 
 function HomeVideoShelf({ videos, onBrowse }: { videos: HomeVideoPreview[]; onBrowse: () => void }) {

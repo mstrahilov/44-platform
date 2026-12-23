@@ -11,6 +11,126 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Mobile Creators sorting and shelf headings — owner review pending.**
+  The shared loader and sort popover are in place. Browser checks verified
+  both sort options and the New from headings.
+  Mobile Home now retains only New Creators below the artist shelves.
+
+- [ ] **Restored mobile browse tabs — owner review pending.** Featured,
+  Music, Videos and Creators tabs and release-date card ordering are local.
+  The shared stretched tab styling and accent underline are restored.
+  At 402px the first label starts near 30px. The 24px content gap was
+  verified on all four pages.
+  Artist shelf ranking now uses the latest release date, including featured
+  releases, and refreshes while Home is visible.
+  Mobile Home omits Browse Music. Typecheck, lint and isolated mobile
+  tab spacing and shelf-order checks passed.
+
+- [ ] **Mobile artist discovery shelves — owner review pending.** Local
+  browser checks verified six qualifying artists, up to ten cards each and
+  profile links. Typecheck and scoped lint passed.
+
+- [ ] **Mobile Home category cards — owner review pending.** Four links
+  appear beneath the featured release. Local mobile layout, typecheck and
+  scoped lint were verified.
+
+- [ ] **Mobile Creators directory — owner review pending.** Browse Creators
+  appears below Browse Assets and links to `/creators`. Local browser checks
+  confirmed shelf order and the circular directory grid. Typecheck and scoped
+  lint passed.
+
+- [ ] **Mobile Home browse navigation — local trial awaiting owner review.**
+  Home opens dedicated Music, Videos and Assets pages from shelf arrows.
+  Typecheck, scoped lint, CSS generation, route responses and an isolated
+  mobile Home preview passed. Desktop retains its Home tabs. No deployment
+  has been performed.
+
+- [ ] **Mobile web book retirement — local UI ready for owner review.**
+  Discover, Library, Search, profile tabs and Studio hide Books on mobile.
+  Library filters use music release types and creator choices follow the
+  selected format. iOS and desktop UI were left unchanged.
+  The owner authorized the free-book cleanup. Supabase migration
+  `20261222060000` was executed and recorded as applied. Read-only
+  verification found zero book Library rows, active entitlements and active
+  offers. Archived catalog and entitlement audit history remain.
+  Typecheck, scoped lint, production build, smoke, hardening and the mobile
+  catalog contract passed. Isolated headless Chrome verified the Discover
+  tabs as Featured, Music, Videos and Assets. Authenticated mobile Library
+  and Studio visual review remains with the owner.
+
+- [ ] **Full-frame web profile photos — Release verification pending.**
+  New uploads retain a full-frame profile image and a separately selected
+  square avatar. Existing profiles retain their current framing. Local crop
+  geometry, typecheck, scoped lint, an isolated production build, smoke,
+  hardening, observability, surface checks and a synthetic portrait
+  preview/export passed. Apply the forward migration before deploying the web
+  change.
+  The owner handles production pushes from their terminal. No production
+  migration or deployment was performed in this pass.
+
+- [ ] **Notification integrity — Local implementation ready, owner database review pending:**
+  The supplied production audit found no duplicate source keys. TELLALI's
+  four distinct canonical replies share a body fingerprint and root parent
+  within six seconds. The owner reported successful targeted notification
+  cleanup. Talia's five IDs span nine seconds and only one was found in the
+  canonical table. The supplied results do not establish whether the other
+  four exist in legacy storage or were deleted. The original client or
+  retry mechanism is unproven.
+  Both clients now exclude messages from in-app history and badges, retain
+  device delivery, and use All, Likes, Replies, Mentions, Achievements.
+  Visible queries exclude internal events and check reply availability in
+  the canonical table. The audit also checks legacy records. Achievement IDs and social source IDs are
+  deduplicated for display. Native pagination also checks previously loaded
+  source IDs.
+  Pending SQL protects repeated replies within ten seconds and deduplicates
+  identified social events while preserving read state. Review migration
+  history before applying anything because the owner previously ran SQL
+  manually. The [source integrity audit](../supabase/diagnostics/notification_source_integrity_audit.sql)
+  is read-only and checks source relationships, repeated replies, achievement
+  identities and delivery fanout. The
+  [duplicate audit](../supabase/diagnostics/notification_duplicate_audit.sql)
+  checks deployed triggers and source keys. Do not remove distinct source
+  replies based on text alone. The targeted
+  [TELLALI cleanup](../supabase/diagnostics/cleanup_verified_tellali_notifications.sql)
+  validates exact IDs and intentionally fails if already cleaned.
+  Web typecheck, scoped lint and build and the focused iPhone 17 notification
+  UI test passed. Full web lint has five unrelated errors. Native unit tests
+  passed 427/432 with existing Account, Studio, cart and toolbar failures.
+  Local PostgreSQL was unavailable, so SQL tests remain unverified. Owner
+  review and production audit results are required before any production
+  changes. No production data was modified in this pass.
+
+- [x] **Account home alignment — Owner accepted 2026-12-22:**
+  The main hub uses Profile, Inbox, Studio, Admin for admins, Support and
+  Log Out on both platforms. Native Log Out signs out directly from the hub.
+  Admin reads “Manage people and releases” on both. Web leading symbols
+  are white at 22px, matching the native 22pt size. Notification and chevron
+  styling and all subpages remain unchanged. Web scoped lint, typecheck and
+  isolated production build passed. Swift syntax and the focused iPhone 17
+  logout UI test passed using offline fixtures. The latest Debug build
+  launched on the existing simulator. The Account rows were inspected in
+  a separate browser tab.
+  The latest Account pass aligns the 56pt avatar, 8pt name gap and 20pt
+  panel gap. Shared mobile web list panels use a 22px radius and a smaller
+  tertiary chevron matching the native glyph. Native connected-list dividers
+  now use the web's 7% hairline. Account symbols were updated for Profile,
+  Inbox, Admin and Log Out, with 26px artwork in a 28px slot. Inbox content
+  and Notifications remain for separate review. The regenerated CSS, web
+  production build, typecheck, scoped lint, Swift syntax, focused iPhone 17
+  logout test and Debug launch passed. Browser Account content was verified
+  at desktop width. The owner accepted the Account hub.
+
+- [ ] **Notifications mobile web chevron and loading — Review pending:**
+  Notifications now inherits the shared mobile chevron size and color.
+  The route shows the standard spinner until the initial fetch completes.
+  Empty copy appears only after a successful empty result.
+  Web also hides notifications from unavailable sender profiles. The
+  `20261222010000_remove_deleted_actor_notifications.sql` migration
+  removes identifiable deleted-sender events and blocks new ones. Browser
+  review confirmed the reported sender disappeared. Lint, typecheck and
+  build passed. Local SQL verification remains pending because Postgres
+  was unavailable. Production migration requires owner approval.
+
 - [x] **Community main feed and filters — User-accepted 2026-12-22:**
   Added My Posts below All Posts on iOS and aligned the option popover,
   card spacing, action symbols and mobile release title. The final mobile

@@ -83,7 +83,7 @@ Sources: [canonical CSS](../src/styles/44-ui/canonical-system.css),
 | Standard text action | 50px height, 14px radius, 16px horizontal padding, 17px text with 22px line height. |
 | Toolbar icon controls | 44px control in a 60px content band. Safe area adds to the band. |
 | Toolbar horizontal rail | 16px. The 60px band leaves 8px above and below a 44px control. |
-| Standard chevron | 26px, neutral trailing icon on navigable rows. |
+| Standard chevron | Mobile web uses a 20px SVG frame with a 2.2px stroke, aligned to the native footnote chevron. Tertiary color uses 30% opacity. Desktop retains its 26px frame. |
 | Artwork borders | Filled art is borderless. Empty upload targets use a 1px border. |
 
 Use the platform's accessible focus, contrast and touch behavior on iOS.
@@ -157,7 +157,7 @@ Sources: [item page](../src/app/store/item/%5Bidentifier%5D/page.tsx),
 | Reply action | Transparent Glass material, 8px vertical and 16px horizontal padding, 14px radius, panel border. |
 | Nested reply connection | 2px line between avatars, using the row divider tint. Keep the active speech bubble and count accented while open. |
 | Messages | Conversation list and composer share the 16px page rail. Avoid doubling horizontal padding inside the route. |
-| Account | Avatar begins below the toolbar. Navigation rows use 16px padding and 16px icon to text spacing. Log Out is the final row under Support with a trailing chevron. |
+| Account | 56px avatar below the toolbar, 8px to the name and 20px to the panel. Rows use 16px padding, a 28px symbol slot and 12px column gaps. The connected panel has a 22px radius and 1px, 7% hairlines. Log Out is the final row. |
 
 Sources: [Social](../src/components/Social.tsx),
 [New Post](../src/app/community/new/page.tsx),

@@ -6147,6 +6147,12 @@ body:is(.theme-dark, .theme-light) .os-topbar .os-topbar-tab.os-topbar-tab-secti
   box-shadow: 0 22px 70px rgba(0, 0, 0, .16);
 }
 
+.discover-feature-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .discover-feature-artwork {
   position: absolute;
   inset: 0;
@@ -6170,36 +6176,25 @@ body:is(.theme-dark, .theme-light) .os-topbar .os-topbar-tab.os-topbar-tab-secti
   padding: clamp(26px, 4vw, 56px);
 }
 
-.discover-feature-eyebrow {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.discover-feature-copy > strong {
+.discover-feature-title {
   font-size: clamp(32px, 5vw, 68px);
   font-weight: 760;
   letter-spacing: -.045em;
   line-height: .96;
 }
 
-.discover-feature-copy > span:not(.discover-feature-eyebrow, .discover-feature-link) {
+.discover-feature-artist {
   max-width: 520px;
   color: rgba(255, 255, 255, .82);
   font-size: clamp(14px, 1.3vw, 18px);
   line-height: 1.45;
-}
-
-.discover-feature-link {
   margin-top: 6px;
-  font-size: 13px;
   font-weight: 750;
 }
 
 body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-copy,
-body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-eyebrow,
-body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-copy > strong,
-body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-link {
+body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-title,
+body:is(.theme-dark, .theme-light) .discover-feature .discover-feature-artist {
   color: #fff;
 }
 
@@ -11894,6 +11889,29 @@ body.theme-dark .os-button:is(.os-button-primary, .os-button-secondary) {
   transform-origin: center;
   pointer-events: none;
   will-change: transform;
+}
+
+.profile-crop-preview-full img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  will-change: auto;
+}
+
+.profile-crop-selection {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid white;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+
+.profile-crop-selection::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
 }
 
 .profile-crop-controls {

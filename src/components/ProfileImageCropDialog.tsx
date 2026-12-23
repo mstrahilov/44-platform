@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useUi44DialogFocus } from '@/components/ui44/Dialog';
 import { Ui44RangeInput } from '@/components/ui44/Inputs';
+import { profileCropRect, type CropCenter } from '@/lib/profileImageCrop';
 
 export function ProfileImageCropDialog({
   file,
@@ -13,14 +14,18 @@ export function ProfileImageCropDialog({
   file: File;
   busy: boolean;
   onCancel: () => void;
-  onConfirm: (file: File) => Promise<void>;
+  onConfirm: (avatar: File, fullImage: File) => Promise<void>;
 }) {
   const [sourceUrl, setSourceUrl] = useState('');
   const [zoom, setZoom] = useState(1);
-  const [offsetX, setOffsetX] = useState(0);
-  const [offsetY, setOffsetY] = useState(0);
+  const [center, setCenter] = useState<CropCenter>({ x: 0.5, y: 0.5 });
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState('');
   const dragRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
-  const dialogRef = useUi44DialogFocus<HTMLElement>({ active: true, onDismiss: onCancel });
+  const dialogRef = useUi44DialogFocus<HTMLElement>({ active: true, onDismiss: () => {
+    if (!busy && !processing) onCancel();
+  } });
 
   useEffect(() => {
     const reader = new FileReader();
@@ -32,45 +37,44 @@ export function ProfileImageCropDialog({
   }, [file]);
 
   async function confirm() {
-    if (!sourceUrl || busy) return;
-    const image = await loadImage(sourceUrl);
-    const outputWidth = 1024;
-    const outputHeight = 1024;
-    const canvas = document.createElement('canvas');
-    canvas.width = outputWidth;
-    canvas.height = outputHeight;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-
-    const baseScale = Math.max(outputWidth / image.naturalWidth, outputHeight / image.naturalHeight);
-    const scale = baseScale * zoom;
-    const cropWidth = Math.min(image.naturalWidth, outputWidth / scale);
-    const cropHeight = Math.min(image.naturalHeight, outputHeight / scale);
-    const availableX = Math.max(0, image.naturalWidth - cropWidth);
-    const availableY = Math.max(0, image.naturalHeight - cropHeight);
-    const sourceX = availableX / 2 + (offsetX / 100) * (availableX / 2);
-    const sourceY = availableY / 2 + (offsetY / 100) * (availableY / 2);
-
-    context.drawImage(
-      image,
-      sourceX,
-      sourceY,
-      cropWidth,
-      cropHeight,
-      0,
-      0,
-      outputWidth,
-      outputHeight,
-    );
-
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
-    if (!blob) return;
-    await onConfirm(new File([blob], `avatar-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+    if (!sourceUrl || !dimensions || busy || processing) return;
+    setProcessing(true);
+    setError('');
+    try {
+      const image = await loadImage(sourceUrl);
+      const crop = profileCropRect(image.naturalWidth, image.naturalHeight, zoom, center);
+      const avatar = document.createElement('canvas');
+      avatar.width = avatar.height = 1024;
+      const avatarContext = avatar.getContext('2d');
+      const full = document.createElement('canvas');
+      const scale = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
+      full.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      full.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const fullContext = full.getContext('2d');
+      if (!avatarContext || !fullContext) throw new Error('Image processing unavailable');
+      // Re-encoding removes camera metadata while retaining the full framing.
+      for (const context of [avatarContext, fullContext]) {
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+      }
+      avatarContext.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, 1024, 1024);
+      fullContext.drawImage(image, 0, 0, full.width, full.height);
+      const [avatarBlob, fullBlob] = await Promise.all([canvasJpeg(avatar), canvasJpeg(full)]);
+      const stamp = Date.now();
+      await onConfirm(
+        new File([avatarBlob], `avatar-${stamp}.jpg`, { type: 'image/jpeg' }),
+        new File([fullBlob], `profile-${stamp}.jpg`, { type: 'image/jpeg' }),
+      );
+    } catch (error) {
+      setError(error instanceof Error && error.message !== 'Image encoding failed'
+        ? error.message
+        : 'Could not prepare this image. Please try another photo.');
+    } finally {
+      setProcessing(false);
+    }
   }
 
-  const previewStyle = {
-    transform: `translate(${offsetX * -0.35}%, ${offsetY * -0.35}%) scale(${zoom})`,
-  };
+  const crop = dimensions ? profileCropRect(dimensions.width, dimensions.height, zoom, center) : null;
 
   function beginDrag(event: ReactPointerEvent<HTMLDivElement>) {
     if (busy) return;
@@ -85,8 +89,12 @@ export function ProfileImageCropDialog({
     const deltaX = event.clientX - drag.x;
     const deltaY = event.clientY - drag.y;
     dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    setOffsetX(value => clamp(value - (deltaX * 100) / Math.max(1, bounds.width * 0.35), -100, 100));
-    setOffsetY(value => clamp(value - (deltaY * 100) / Math.max(1, bounds.height * 0.35), -100, 100));
+    if (!dimensions || !crop) return;
+    const next = profileCropRect(dimensions.width, dimensions.height, zoom, {
+      x: crop.center.x + deltaX / Math.max(1, bounds.width),
+      y: crop.center.y + deltaY / Math.max(1, bounds.height),
+    });
+    setCenter(next.center);
   }
 
   function endDrag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -97,32 +105,49 @@ export function ProfileImageCropDialog({
 
   return (
     <div className="profile-crop-overlay ui44-dialog-overlay" role="presentation">
-      <button type="button" className="profile-crop-scrim ui44-dialog-scrim" aria-label="Cancel image editing" onClick={onCancel} />
+      <button type="button" className="profile-crop-scrim ui44-dialog-scrim" aria-label="Cancel image editing" onClick={onCancel} disabled={busy || processing} />
       <section ref={dialogRef} className="profile-crop-dialog ui44-dialog-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip" role="dialog" aria-modal="true" aria-labelledby="profile-crop-title">
         <div className="profile-crop-header">
-          <button type="button" className="profile-crop-text-button" onClick={onCancel} disabled={busy}>Cancel</button>
+          <button type="button" className="profile-crop-text-button" onClick={onCancel} disabled={busy || processing}>Cancel</button>
           <h2 id="profile-crop-title" className="ui44-type ui44-type-subsection-title">Adjust profile photo</h2>
-          <button type="button" className="profile-crop-text-button profile-crop-confirm" onClick={() => void confirm()} disabled={busy}>
-            {busy ? 'Uploading…' : 'Use photo'}
+          <button type="button" className="profile-crop-text-button profile-crop-confirm" onClick={() => void confirm()} disabled={busy || processing || !dimensions}>
+            {busy || processing ? 'Uploading…' : 'Use photo'}
           </button>
         </div>
 
         <div
-          className="profile-crop-preview profile-crop-preview-avatar"
+          className="profile-crop-preview profile-crop-preview-full"
+          style={dimensions ? {
+            aspectRatio: `${dimensions.width} / ${dimensions.height}`,
+            maxWidth: `min(440px, ${360 * dimensions.width / dimensions.height}px, ${45 * dimensions.width / dimensions.height}dvh)`,
+          } : undefined}
           onPointerDown={beginDrag}
           onPointerMove={dragImage}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {sourceUrl ? <img src={sourceUrl} alt="Crop preview" style={previewStyle} draggable={false} /> : null}
+          {sourceUrl ? <img src={sourceUrl} alt="Full photo for cropping" draggable={false}
+            onLoad={event => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+            onError={() => setError('This image could not be opened. Please choose another photo.')} /> : null}
+          {crop && dimensions && <div className="profile-crop-selection" aria-hidden="true" style={{
+            left: `${crop.x / dimensions.width * 100}%`,
+            top: `${crop.y / dimensions.height * 100}%`,
+            width: `${crop.size / dimensions.width * 100}%`,
+            height: `${crop.size / dimensions.height * 100}%`,
+          }} />}
         </div>
 
         <div className="profile-crop-controls">
-          <p className="profile-crop-instruction">Drag the photo to reposition it.</p>
+          <p className="profile-crop-instruction">Drag the square to choose your circular avatar. Your profile uses the full photo.</p>
+          {error && <p role="alert" className="profile-crop-instruction">{error}</p>}
           <label>
             <span>Zoom</span>
-            <Ui44RangeInput min="1" max="3" step="0.01" value={zoom} onChange={event => setZoom(Number(event.target.value))} />
+            <Ui44RangeInput min="1" max="3" step="0.01" value={zoom} onChange={event => {
+              const nextZoom = Number(event.target.value);
+              if (dimensions && crop) setCenter(profileCropRect(dimensions.width, dimensions.height, nextZoom, crop.center).center);
+              setZoom(nextZoom);
+            }} />
           </label>
         </div>
       </section>
@@ -130,8 +155,10 @@ export function ProfileImageCropDialog({
   );
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
+function canvasJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => canvas.toBlob(
+    blob => blob ? resolve(blob) : reject(new Error('Image encoding failed')), 'image/jpeg', 0.92,
+  ));
 }
 
 function loadImage(source: string) {

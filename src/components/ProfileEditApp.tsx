@@ -38,6 +38,7 @@ export default function EditProfilePage() {
   const [username, setUsername] = useState('');
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [newProfileImageUrl, setNewProfileImageUrl] = useState<string | undefined>();
   const [externalLinks, setExternalLinks] = useState<ExternalLinkDraft[]>([]);
   const [externalLinkPlatforms, setExternalLinkPlatforms] = useState<ExternalLinkPlatform[]>([]);
   const [initialExternalLinks, setInitialExternalLinks] = useState<ExternalLinkDraft[]>([]);
@@ -110,6 +111,7 @@ export default function EditProfilePage() {
       username: cleanUsername || null,
       bio: bio.trim() || null,
       avatar_url: avatarUrl.trim() || null,
+      ...(newProfileImageUrl !== undefined ? { profile_image_url: newProfileImageUrl } : {}),
     };
     try {
       await updateOwnProfile(user.id, payload);
@@ -131,20 +133,22 @@ export default function EditProfilePage() {
     event.target.value = '';
   }
 
-  async function uploadCroppedImage(file: File) {
+  async function uploadCroppedImage(file: File, fullImage: File) {
     if (!user) return;
     setUploading('avatar');
     setError('');
     try {
-      const result = await uploadPublicFile({
-        file,
-        folder: 'profiles/avatars',
-        userId: user.id,
-      });
-      setAvatarUrl(result.publicUrl);
+      const [avatar, profileImage] = await Promise.all([
+        uploadPublicFile({ file, folder: 'profiles/avatars', userId: user.id }),
+        uploadPublicFile({ file: fullImage, folder: 'profiles/images', userId: user.id }),
+      ]);
+      setAvatarUrl(avatar.publicUrl);
+      setNewProfileImageUrl(profileImage.publicUrl);
       setPendingImage(null);
     } catch (uploadError) {
-      setError(getUploadErrorMessage(uploadError));
+      const message = getUploadErrorMessage(uploadError);
+      setError(message);
+      throw new Error(message);
     } finally {
       setUploading('');
     }

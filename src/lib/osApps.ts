@@ -369,6 +369,10 @@ export type MobileTopbarState =
   | { mode: 'quiet' };
 
 export function getMobileTopbarTitle(pathname: string): string {
+  if (pathname === '/creators') return 'Creators';
+  if (pathname === '/music') return 'Music';
+  if (pathname === '/videos') return 'Videos';
+  if (pathname === '/assets') return 'Assets';
   if (pathname === '/library/playlists/new') return 'New Playlist';
   if (pathname.match(/^\/library\/playlists\/[^/]+\/add$/)) return 'Add Track';
   if (pathname.match(/^\/library\/playlists\/[^/]+$/)) return '';
@@ -418,7 +422,6 @@ const MOBILE_STORE_SEARCH_ROUTES = new Set([
   '/store/beats',
   '/store/sample-packs',
   '/store/merch',
-  '/videos',
 ]);
 
 export function getMobileTopbarState(pathname: string): MobileTopbarState {

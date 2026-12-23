@@ -21,14 +21,13 @@ import {
 import { OS44Button } from '@/components/OS44Button';
 import { Ui44RowChevron } from '@/components/ui44/Rows';
 
-type TabId = 'all' | 'mentions' | 'replies' | 'messages' | 'likes' | 'achievements';
+type TabId = 'all' | 'likes' | 'replies' | 'mentions' | 'achievements';
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'mentions', label: 'Mentions' },
-  { id: 'replies', label: 'Replies' },
-  { id: 'messages', label: 'Messages' },
   { id: 'likes', label: 'Likes' },
+  { id: 'replies', label: 'Replies' },
+  { id: 'mentions', label: 'Mentions' },
   { id: 'achievements', label: 'Achievements' },
 ];
 
@@ -42,6 +41,7 @@ export default function NotificationsPage() {
   const [readErrorAction, setReadErrorAction] = useState<'load' | 'item' | 'all'>('load');
   const [failedReadId, setFailedReadId] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('44:notifications-filter-state', { detail: { active: activeTab !== 'all' } }));
@@ -55,22 +55,28 @@ export default function NotificationsPage() {
   }, [loading, router, user]);
 
   useEffect(() => {
+    let active = true;
     async function load() {
       if (!user) return;
       try {
         const [rows, readState] = await Promise.all([
-          loadAchievementNotifications(user.id, 500),
+          loadAchievementNotifications(user.id, 500, true),
           loadNotificationReadState(user.id),
         ]);
+        if (!active) return;
         setNotifications(rows);
         setNewIds(new Set(rows.filter(item => notificationIsEnabled(item) && !readState.seenIds.has(item.id)).map(item => item.id)));
         setReadError('');
       } catch {
+        if (!active) return;
         setReadError('Notifications or their read state could not be loaded. Try again.');
         setReadErrorAction('load');
+      } finally {
+        if (active) setLoadedUserId(user.id);
       }
     }
     void load();
+    return () => { active = false; };
   }, [loadAttempt, user]);
 
   useEffect(() => {
@@ -80,7 +86,7 @@ export default function NotificationsPage() {
     async function refresh() {
       try {
         const [rows, readState] = await Promise.all([
-          loadAchievementNotifications(userId, 500),
+          loadAchievementNotifications(userId, 500, true),
           loadNotificationReadState(userId),
         ]);
         setNotifications(rows);
@@ -109,9 +115,9 @@ export default function NotificationsPage() {
     };
   }, [user]);
 
-  const enabledNotifications = notifications.filter(item => notificationIsEnabled(item));
+  const enabledNotifications = notifications.filter(item => item.kind !== 'message' && notificationIsEnabled(item));
 
-  if (loading || !user) {
+  if (loading || !user || loadedUserId !== user.id) {
     return <RouteLoading label="Loading Notifications" />;
   }
 
@@ -120,7 +126,6 @@ export default function NotificationsPage() {
     if (activeTab === 'achievements') return item.kind === 'achievement';
     if (activeTab === 'replies') return item.kind === 'reply';
     if (activeTab === 'mentions') return item.kind === 'mention';
-    if (activeTab === 'messages') return item.kind === 'message';
     if (activeTab === 'likes') return item.kind === 'like';
     return false;
   });
@@ -156,11 +161,10 @@ export default function NotificationsPage() {
   }
 
   const emptyCopyByTab: Record<TabId, string> = {
-    all: 'Messages, mentions, replies, achievements, and other account activity will appear here.',
+    all: 'Likes, replies, mentions, achievements, and other account activity will appear here.',
     achievements: 'Achievements you unlock across the platform will appear here.',
     mentions: 'Posts and replies that mention you will appear here.',
     replies: 'Replies to your posts and comments will appear here.',
-    messages: 'New inbox messages will appear here.',
     likes: 'Likes on your posts will appear here.',
   };
   const notificationTools = (
@@ -235,7 +239,7 @@ export default function NotificationsPage() {
                 </article>
               ))}
             </div>
-          ) : (
+          ) : readError && readErrorAction === 'load' ? null : (
             <div className="app-empty-text">{emptyCopyByTab[activeTab]}</div>
           )}
         </section>
