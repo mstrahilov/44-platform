@@ -4,6 +4,22 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-22 — Remove mobile card shadows
+
+- Shared catalog artwork and mobile card surfaces no longer cast shadows.
+  Focus outlines remain available. A 402px local browser check confirmed
+  shadow-free Home catalog artwork and creator avatars in both themes.
+
+## 2026-12-22 — Adjust mobile Home card typography
+
+- Release titles use 14px semibold with 16px line height. Artist names use
+  12px regular with 14px line height. Mobile catalog titles now stay on one
+  line and truncate with an ellipsis.
+  Artist shelves use 4px from artwork to title and 4px from title to artist.
+- Shared catalog artwork uses a 10px corner radius. Removed the floating artwork
+  override that kept it at 18px. An isolated 402px browser check confirmed
+  10px on Home and Music cards.
+
 ## 2026-12-22 — Tighten mobile Home sections
 
 - The final creator names sit 24px above the mobile navigation bar at

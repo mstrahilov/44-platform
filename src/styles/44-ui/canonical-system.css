@@ -2049,6 +2049,7 @@ body.theme-light {
   --44ui-radius-artwork-nested: 8px;
   --44ui-radius-artwork-community: 18px;
   --44ui-radius-artwork-floating: 18px;
+  --44ui-radius-catalog-artwork: 10px;
   --44ui-radius-artwork: var(--44ui-radius-artwork-floating);
   --44ui-radius-compact: 14px;
   --44ui-radius-system: 16px;
@@ -5089,10 +5090,6 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-card:focus-visible .ui44-catalo
     gap: 18px;
   }
 
-  body:is(.theme-dark, .theme-light) .ui44-catalog-art {
-    border-radius: 18px;
-  }
-
   body:is(.theme-dark, .theme-light) .ui44-catalog-copy {
     gap: 4px;
     padding: 12px 0 2px;
@@ -5109,11 +5106,6 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-card:focus-visible .ui44-catalo
   body:is(.theme-dark, .theme-light) .ui44-catalog-meta {
     font: 400 13px/18px var(--44ui-font-app);
   }
-}
-
-/* Native catalog artwork uses the shared 18pt continuous panel radius. */
-body:is(.theme-dark, .theme-light) .ui44-catalog-art {
-  border-radius: 18px;
 }
 
 .store-home-content {
@@ -13635,6 +13627,8 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .artist-release-shelf .ui44-catalog-copy {
+    padding-top: 4px;
+    gap: 4px;
     padding-bottom: 0;
   }
 
@@ -13643,7 +13637,6 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     scroll-snap-stop: always;
   }
 
-  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title,
   .store-home-page .home-video-preview-card .video-thumbnail-preview-title {
     display: -webkit-box;
     overflow: hidden;
@@ -13651,6 +13644,14 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     text-overflow: ellipsis;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+
+  body:is(.theme-dark, .theme-light) .ui44-catalog-title {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: unset;
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title,
@@ -13661,9 +13662,14 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-subheadline {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 12px;
+    line-height: 14px;
     font-weight: 400;
+  }
+
+  body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf .ui44-catalog-title {
+    font-size: 14px;
+    line-height: 16px;
   }
 
   body.theme-dark .store-home-page .store-mobile-shelf .ui44-catalog-title,
@@ -14299,8 +14305,7 @@ body:is(.theme-dark, .theme-light)
     :is(
       .view-album-cover,
       .radio-hero .radio-hero-cover,
-      .ui44-catalog-art,
-      .product-tile-art,
+      .product-tile-art:not(.ui44-catalog-art),
       .store-home-page .discover-feature,
       .library-video-card-artwork,
       .studio-visual-video-artwork,
@@ -14321,6 +14326,23 @@ body:is(.theme-dark, .theme-light)
 body:is(.theme-dark, .theme-light)
   :is(.view-album-cover, .radio-hero .radio-hero-cover) {
   border-radius: var(--44ui-radius-artwork-floating) !important;
+}
+
+/* CatalogCard and library tiles share this artwork class. Keep their radius
+   independent of the floating artwork rule used by heroes and other surfaces. */
+body:is(.theme-dark, .theme-light) .ui44-catalog-art {
+  border-radius: var(--44ui-radius-catalog-artwork) !important;
+}
+
+@media (max-width: 768px) {
+  /* Mobile cards stay flat, including focused artwork. Focus outlines remain. */
+  body:is(.theme-dark, .theme-light)
+    :is(.ui44-catalog-card, .ui44-catalog-art, .product-tile-art, .app-card,
+      .os-product-card, .os-category-card, .os-category-icon-card,
+      .social-artifact-cover, .discover-creator-avatar, .discover-feature,
+      .video-thumbnail-preview-card, .video-thumbnail-preview-frame) {
+    box-shadow: none !important;
+  }
 }
 
   /* Legacy input aliases now share the same nested-field geometry as the
