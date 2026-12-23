@@ -11,6 +11,13 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Installed iPhone web app Home artwork — device review pending.**
+  Home now requests 600px WebP covers for eligible public catalog items and
+  defers distant artist-shelf covers and retains each source after loading.
+  A local mobile-sized browser verified zero source removals while scrolling
+  down and back. Confirm
+  on the affected iPhone web app.
+
 - [ ] **Mobile Creators sorting and shelf headings — owner review pending.**
   The shared loader and sort popover are in place. Browser checks verified
   both sort options and the New from headings.

@@ -60,7 +60,7 @@ export function SectionHeader({
   );
 }
 
-export function ProductCard({ product, owned: ownedProp, singleLineTitle = false, subtitleOverride }: { product: Product; owned: boolean; singleLineTitle?: boolean; subtitleOverride?: string }) {
+export function ProductCard({ product, owned: ownedProp, singleLineTitle = false, subtitleOverride, deferArtworkUntilNearViewport = false }: { product: Product; owned: boolean; singleLineTitle?: boolean; subtitleOverride?: string; deferArtworkUntilNearViewport?: boolean }) {
   const { openContextMenu } = useContextMenu();
   const { user } = useAuth();
   const cart = useCart();
@@ -122,11 +122,12 @@ export function ProductCard({ product, owned: ownedProp, singleLineTitle = false
   ];
 
   return <CatalogCard href={href} title={product.title} subtitle={creatorLabel}
-    image={image} shape={shape} singleLineTitle={singleLineTitle}
+    image={image} shape={shape} singleLineTitle={singleLineTitle} deferArtworkUntilNearViewport={deferArtworkUntilNearViewport}
+    thumbnailItemId={deferArtworkUntilNearViewport ? product.id : undefined}
     onContextMenu={event => openContextMenu(event, entries)} />;
 }
 
-export function CatalogCard({ href, title, subtitle, image, shape = 'square', singleLineTitle = false, onContextMenu }: {
+export function CatalogCard({ href, title, subtitle, image, shape = 'square', singleLineTitle = false, onContextMenu, deferArtworkUntilNearViewport = false, thumbnailItemId }: {
   href: string;
   title: string;
   subtitle: string;
@@ -134,11 +135,13 @@ export function CatalogCard({ href, title, subtitle, image, shape = 'square', si
   shape?: 'portrait' | 'square';
   singleLineTitle?: boolean;
   onContextMenu?: React.MouseEventHandler<HTMLAnchorElement>;
+  deferArtworkUntilNearViewport?: boolean;
+  thumbnailItemId?: string;
 }) {
   return (
     <Link href={href} className="product-tile ui44-catalog-card" onContextMenu={onContextMenu}>
       <div className={`product-tile-art product-tile-art-${shape} ui44-catalog-art`}>
-        {image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} />}
+        {image && <PublicArtwork src={image} alt="" sizes={CATALOG_ARTWORK_SIZES} deferUntilNearViewport={deferArtworkUntilNearViewport} thumbnailItemId={thumbnailItemId} />}
       </div>
       <div className="product-tile-info ui44-catalog-copy">
         <div className={`product-tile-title ui44-catalog-title${singleLineTitle ? ' ui44-catalog-title-single-line' : ''}`}>{title}</div>

@@ -4,6 +4,26 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-22 — Adjust mobile card shadows by theme
+
+- Restored existing mobile card shadows in light mode. Dark-mode cards remain
+  shadow-free. Desktop styling is unchanged.
+
+## 2026-12-22 — Adjust mobile Home shelf spacing
+
+- Consecutive Home shelf headings now sit 32px below the preceding artist
+  label, up from 24px. Card-internal spacing is unchanged.
+
+## 2026-12-22 — Reduce mobile Home artwork memory pressure
+
+- Artist shelves request 600px WebP thumbnails for eligible published covers,
+  load covers ahead of scrolling and retain their sources after the first load.
+  Failed or unsupported thumbnails fall back to originals. Card geometry stays
+  fixed and release pages retain original artwork.
+- Local mobile-sized Chromium checks verified thumbnail dimensions and zero
+  source removals while scrolling down and back. Installed iPhone web app
+  verification remains pending.
+
 ## 2026-12-22 — Remove mobile card shadows
 
 - Shared catalog artwork and mobile card surfaces no longer cast shadows.

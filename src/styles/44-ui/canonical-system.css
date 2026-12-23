@@ -5159,11 +5159,6 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-card:focus-visible .ui44-catalo
     gap: var(--44ui-discover-content-gap, 12px);
   }
 
-  /* Account for the centered heading's 8px inset within its 44px arrow row. */
-  body:is(.theme-dark, .theme-light) .store-home-content > .app-section + .app-section {
-    margin-top: -8px;
-  }
-
   body:is(.theme-dark, .theme-light) .store-home-page .store-mobile-shelf.app-grid {
     grid-auto-columns: calc((100% - 12px) / 2);
     gap: var(--44ui-discover-shelf-gap, 12px);
@@ -14334,22 +14329,22 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-art {
   border-radius: var(--44ui-radius-catalog-artwork) !important;
 }
 
-@media (max-width: 768px) {
-  /* Mobile cards stay flat, including focused artwork. Focus outlines remain. */
-  body:is(.theme-dark, .theme-light)
-    :is(.ui44-catalog-card, .ui44-catalog-art, .product-tile-art, .app-card,
-      .os-product-card, .os-category-card, .os-category-icon-card,
-      .social-artifact-cover, .discover-creator-avatar, .discover-feature,
-      .video-thumbnail-preview-card, .video-thumbnail-preview-frame) {
-    box-shadow: none !important;
-  }
-}
-
   /* Legacy input aliases now share the same nested-field geometry as the
      canonical Ui44 inputs. */
   body:is(.theme-dark, .theme-light)
     :is(.ui44-input, .os-input-field, .os-input-textarea, .tag-select-control) {
     border-radius: var(--44ui-radius-field) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Dark mobile cards stay flat. Light-mode elevation remains unchanged. */
+  body.theme-dark
+    :is(.ui44-catalog-card, .ui44-catalog-art, .product-tile-art, .app-card,
+      .os-product-card, .os-category-card, .os-category-icon-card,
+      .social-artifact-cover, .discover-creator-avatar, .discover-feature,
+      .video-thumbnail-preview-card, .video-thumbnail-preview-frame) {
+    box-shadow: none !important;
   }
 }
 

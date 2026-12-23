@@ -313,6 +313,10 @@ atmospheres, Radio, and the music player. Do not route these assets through the
 Vercel image optimizer: a valid public image can receive the hosted optimizer's
 quota/payment response, and CSS backgrounds cannot recover from that failure.
 The public storage response supplies anonymous CORS for profile color sampling.
+Mobile Home artist shelves may request 600px WebP covers from the catalog cover
+endpoint. It accepts published item IDs and only reads configured public-bucket
+images. Unsupported or failed thumbnails fall back to the direct original.
+Release pages and downloads retain the original artwork.
 
 ### Admin social-media capture
 

@@ -765,7 +765,7 @@ function ArtistReleaseShelf({ releases, ownedProductIds }: { releases: Product[]
   }, [releases]);
 
   return <div ref={shelfRef} className="app-grid ui44-catalog-grid store-mobile-shelf artist-release-shelf">
-    {releases.map(product => <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle />)}
+    {releases.map(product => <ProductCard key={product.id} product={product} owned={ownedProductIds.has(product.id)} singleLineTitle deferArtworkUntilNearViewport />)}
   </div>;
 }
 
