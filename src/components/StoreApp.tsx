@@ -741,7 +741,6 @@ function ArtistReleaseShelf({ releases, ownedProductIds }: { releases: Product[]
       let bottom = bounds.top;
       for (const card of shelf.querySelectorAll<HTMLElement>('.product-tile')) {
         const cardBounds = card.getBoundingClientRect();
-        if (cardBounds.right <= bounds.left || cardBounds.left >= bounds.right) continue;
         const subtitle = card.querySelector('.ui44-catalog-subheadline');
         bottom = Math.max(bottom, subtitle?.getBoundingClientRect().bottom ?? cardBounds.bottom);
       }
@@ -758,11 +757,9 @@ function ArtistReleaseShelf({ releases, ownedProductIds }: { releases: Product[]
     const observer = new ResizeObserver(schedule);
     observer.observe(shelf);
     shelf.querySelectorAll('.product-tile').forEach(card => observer.observe(card));
-    shelf.addEventListener('scroll', schedule, { passive: true });
     measure();
     return () => {
       observer.disconnect();
-      shelf.removeEventListener('scroll', schedule);
       window.cancelAnimationFrame(frame);
     };
   }, [releases]);

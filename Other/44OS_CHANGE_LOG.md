@@ -8,10 +8,10 @@ and maintenance rules live in [System](44OS_SYSTEM.md).
 
 - The final creator names sit 24px above the mobile navigation bar at
   maximum scroll. An isolated browser check confirmed the gap.
-- Set the gap from the lowest visible artist name to the next title to 24px.
-  Shelves now resize with wrapped titles and horizontal scrolling. Title,
-  arrow and artwork alignment remain unchanged. Browser checks confirmed
-  24px for both one-line and two-line titles.
+- Artist shelves reserve space for the tallest card across the entire shelf.
+  The next title stays in place when scrolling between one-line and two-line
+  titles. Browser checks confirmed unchanged shelf height and title position
+  during horizontal scrolling.
 
 ## 2026-12-22 — Adjust mobile browse tabs
 
