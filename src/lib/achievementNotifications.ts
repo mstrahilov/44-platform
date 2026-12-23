@@ -16,6 +16,7 @@ export interface AchievementNotification extends AchievementToastData {
   achievementCode?: string | null;
   achievementIcon?: string | null;
   achievementArtworkUrl?: string | null;
+  preview?: string | null;
 }
 
 function broadcastAchievementNotification(notification: AchievementNotification) {
@@ -124,11 +125,23 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
     replyIds.slice(index * 100, (index + 1) * 100));
   // The canonical table enforces current moderation and visibility rules.
   const replyResults = await Promise.all(replyBatches.map(ids =>
-    supabase.from('content_replies').select('id').in('id', ids)));
+    supabase.from('content_replies').select('id,body').in('id', ids)));
   const replyError = replyResults.find(result => result.error)?.error;
   if (replyError) throw replyError;
   const availableReplies = new Set(replyResults.flatMap(result => (result.data ?? []).map(row => row.id)));
   const checkedReplies = new Set(replyIds);
+  const replyBodies = new Map(replyResults.flatMap(result =>
+    (result.data ?? []).map(row => [row.id, row.body] as const)));
+  const postIds = Array.from(new Set(eventRows
+    .filter(event => ['like_received', 'reply_received', 'mention_received'].includes(event.event_type))
+    .map(event => event.metadata?.post_id)
+    .filter((id): id is string => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))));
+  const postResults = await Promise.all(Array.from({ length: Math.ceil(postIds.length / 100) }, (_, index) =>
+    supabase.from('content_entries').select('id,body,title').in('id', postIds.slice(index * 100, (index + 1) * 100))));
+  const postError = postResults.find(result => result.error)?.error;
+  if (postError) throw postError;
+  const postBodies = new Map(postResults.flatMap(result =>
+    (result.data ?? []).map(row => [row.id, row.body || row.title] as const)));
   const [{ data: achievements }, actorResults, { data: achievementItems }] = await Promise.all([
     achievementIds.length
       ? supabase.from('item_achievements').select('id,code,title,description,icon').in('id', achievementIds)
@@ -161,6 +174,11 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
     if (['reply_received', 'like_received', 'message_received', 'mention_received'].includes(event.event_type)
       && actorId && !actorAvatarMap.has(actorId)) continue;
     const replyId = typeof event.metadata?.reply_id === 'string' ? event.metadata.reply_id : null;
+    const postId = typeof event.metadata?.post_id === 'string' ? event.metadata.post_id : null;
+    // A deleted or inaccessible post cannot be a valid navigation target.
+    if (['like_received', 'reply_received', 'mention_received'].includes(event.event_type)
+      && postId && postIds.includes(postId) && !postBodies.has(postId)) continue;
+    const preview = (replyId ? replyBodies.get(replyId) : postId ? postBodies.get(postId) : null)?.trim() || null;
     if (['reply_received', 'mention_received'].includes(event.event_type)
       && replyId && checkedReplies.has(replyId) && !availableReplies.has(replyId)) continue;
 
@@ -200,6 +218,7 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
           ? `/community/thread/${threadIdentifier}${replyId ? `/reply/${replyId}` : ''}`
           : '/notifications',
         kind: 'reply',
+        preview,
         actorUserId,
         actorAvatarUrl: actorUserId ? actorAvatarMap.get(actorUserId) ?? null : null,
       });
@@ -220,6 +239,7 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
         productId: null,
         href: postSlug || postId ? `/community/thread/${postSlug || postId}` : '/notifications',
         kind: 'like',
+        preview,
         actorUserId,
         actorAvatarUrl: actorUserId ? actorAvatarMap.get(actorUserId) ?? null : null,
       });
@@ -256,13 +276,14 @@ export async function loadAchievementNotifications(userId: string, limit = 24, v
       notifications.push({
         id: event.id,
         title: actorName,
-        description: replyId ? 'mentioned you in a reply' : 'mentioned you in a post',
+        description: 'mentioned you',
         createdAt: event.created_at,
         productId: null,
         href: threadIdentifier
           ? `/community/thread/${threadIdentifier}${replyId ? `/reply/${replyId}` : ''}`
           : '/notifications',
         kind: 'mention',
+        preview,
         actorUserId,
         actorAvatarUrl: actorUserId ? actorAvatarMap.get(actorUserId) ?? null : null,
       });

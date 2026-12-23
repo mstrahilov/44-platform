@@ -808,9 +808,11 @@ itself mark notifications read. Device push preferences remain separate from
 in-app history.
 Direct messages appear in Inbox and may generate device alerts, but do not
 appear in notification history, filters or unread counts. Visible notification
-queries omit internal evaluation events and check linked reply availability
-against the canonical Community records. Clients retain historical
-events with unknown source IDs for review.
+queries omit internal evaluation events and check linked post and reply
+availability against canonical Community records. Clients retain historical
+events with unknown source IDs for review. Dismissing a notification hides
+it for that account while preserving the underlying activity. Deleting a
+post or reply removes its associated social notifications.
 Social notification identity follows the source reply, message or mention.
 An achievement notification is identified by its achievement ID.
 Likes use the post, actor and event timestamp so a later re-like remains

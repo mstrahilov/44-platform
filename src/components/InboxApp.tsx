@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageShell, RouteLoading } from '@/components/Ui';
@@ -32,6 +32,7 @@ import { loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { isMissingRelationError } from '@/lib/schemaCompat';
 import { authorDisplayName, compactDate } from '@/lib/social';
 import { OS44Button } from '@/components/OS44Button';
+import { shouldDismissNotificationSwipe } from '@/lib/notificationGestures';
 
 type Conversation = InboxConversation;
 type ConversationMember = InboxConversationMember;
@@ -47,6 +48,68 @@ function MessageSendGlyph() {
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
       <path d="M8 12V4.5M4.75 7.5 8 4.25l3.25 3.25" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function SwipeConversationRow({ children, onOpen, onDelete, name, className }: {
+  children: React.ReactNode;
+  onOpen: () => void;
+  onDelete: () => void;
+  name: string;
+  className: string;
+}) {
+  const gesture = useRef<{ x: number; y: number; id: number; width: number; horizontal: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const [open, setOpen] = useState(false);
+  const [offset, setOffset] = useState<number | null>(null);
+  function start(event: ReactPointerEvent<HTMLDivElement>) {
+    suppressClick.current = false;
+    if (!window.matchMedia('(max-width: 768px)').matches || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if ((event.target as Element).closest('.inbox-delete-action')) return;
+    gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, width: event.currentTarget.clientWidth, horizontal: false };
+  }
+  function move(event: ReactPointerEvent<HTMLDivElement>) {
+    const current = gesture.current;
+    if (!current || current.id !== event.pointerId) return;
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
+    if (!current.horizontal) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { gesture.current = null; return; }
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      current.horizontal = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    setOffset(Math.max(-current.width, Math.min(0, (open ? -72 : 0) + dx)));
+  }
+  function end(event: ReactPointerEvent<HTMLDivElement>, cancelled = false) {
+    const current = gesture.current;
+    if (!current || current.id !== event.pointerId) return;
+    gesture.current = null;
+    setOffset(null);
+    if (cancelled || !current.horizontal) return;
+    suppressClick.current = true;
+    const dx = event.clientX - current.x;
+    if (shouldDismissNotificationSwipe(dx, current.width, open)) { setOpen(false); onDelete(); }
+    else setOpen(dx < -36 || (open && dx <= 36));
+  }
+  const reveal = -(offset ?? (open ? -72 : 0));
+  return (
+    <div className="inbox-swipe-row" data-dragging={offset !== null}
+      style={reveal > 0 ? { background: `linear-gradient(to left, #c93642 ${reveal}px, transparent ${reveal}px)` } : undefined}
+      onPointerDown={start} onPointerMove={move} onPointerUp={event => end(event)}
+      onPointerCancel={event => end(event, true)}
+      onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}>
+      <button type="button" className="inbox-delete-action" aria-label={`Delete conversation with ${name}`}
+        style={{ transform: `translateX(${Math.max(0, 72 - reveal)}px)` }}
+        onFocus={() => setOpen(true)} onClick={() => { setOpen(false); onDelete(); }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <button type="button" className={className} aria-label={`Open conversation with ${name}`}
+        style={{ transform: `translateX(-${reveal}px)` }}
+        onClick={() => { if (open) setOpen(false); else onOpen(); }}>
+        {children}
+      </button>
+    </div>
   );
 }
 
@@ -80,6 +143,7 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
   const [sending, setSending] = useState(false);
   const [archiveConfirmationOpen, setArchiveConfirmationOpen] = useState(false);
   const [archivingConversation, setArchivingConversation] = useState(false);
+  const [deleteConversationId, setDeleteConversationId] = useState<string | null>(null);
   const [setupGateOpen, setSetupGateOpen] = useState(false);
   const composeRoute = routeConversationId === 'new';
   const [composing, setComposing] = useState(composeRoute);
@@ -437,6 +501,27 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
     }
   }
 
+  async function deleteInboxConversation() {
+    if (!deleteConversationId || !user || archivingConversation) return;
+    const id = deleteConversationId;
+    setArchivingConversation(true);
+    setInboxError('');
+    try {
+      // Remove only this member's inbox entry. The other participant retains
+      // their conversation and message history.
+      await archiveConversation(id, user.id);
+      setConversations(current => current.filter(conversation => conversation.id !== id));
+      setMembers(current => current.filter(member => member.conversation_id !== id));
+      setMessages(current => current.filter(message => message.conversation_id !== id));
+      setDeleteConversationId(null);
+    } catch (error) {
+      setDeleteConversationId(null);
+      setInboxError(directMessageError(error as { message?: string }));
+    } finally {
+      setArchivingConversation(false);
+    }
+  }
+
   if (loading) {
     return <RouteLoading label="Loading Messages" />;
   }
@@ -501,14 +586,14 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
                 !composing ? <div className="app-empty-text" role={inboxLoading ? 'status' : undefined}>{inboxLoading ? 'Loading messages…' : 'No messages yet.'}</div> : null
               ) : (
                 conversationSummaries.map(({ conversation, other, last, unread }) => (
-                  <button
+                  <SwipeConversationRow
                     key={conversation.id}
-                    type="button"
+                    name={authorDisplayName(other)}
+                    onDelete={() => setDeleteConversationId(conversation.id)}
                     className={unread
                       ? 'social-action social-inbox-conversation-row social-inbox-unread ui44-list-row ui44-list-row-interactive ui44-list-row-selected'
                       : 'social-action social-inbox-conversation-row ui44-list-row ui44-list-row-interactive'}
-                    aria-label={`Open conversation with ${authorDisplayName(other)}`}
-                    onClick={() => {
+                    onOpen={() => {
                       setActiveId(conversation.id);
                       setMobileListOpen(false);
                       router.push(`/conversation/${conversation.id}`);
@@ -520,7 +605,7 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
                       <span>{last?.body || 'No messages yet'}</span>
                     </Ui44RowCopy>
                     <Ui44RowChevron className="social-inbox-chevron" />
-                  </button>
+                  </SwipeConversationRow>
                 ))
               )}
               {inboxNextCursor !== null && <OS44Button type="button" className="os-button os-button-secondary os-button-compact social-inbox-load-more" onClick={() => { void loadMoreInbox(); }} disabled={loadingMoreInbox}>{loadingMoreInbox ? 'Loading…' : 'Load more conversations'}</OS44Button>}
@@ -643,6 +728,17 @@ function MessagesContent({ conversationId: routeConversationId }: { conversation
           </section>
       </main>
       <CommunitySetupGate open={setupGateOpen} onClose={() => setSetupGateOpen(false)} />
+      <ConfirmDialog
+        open={deleteConversationId !== null}
+        title="Delete this conversation?"
+        description="This removes the conversation from your inbox. The other participant keeps their copy."
+        confirmLabel="Delete Conversation"
+        cancelLabel="Cancel"
+        destructive
+        busy={archivingConversation}
+        onConfirm={() => { void deleteInboxConversation(); }}
+        onCancel={() => { if (!archivingConversation) setDeleteConversationId(null); }}
+      />
       <ConfirmDialog
         open={archiveConfirmationOpen}
         title="Archive this conversation?"

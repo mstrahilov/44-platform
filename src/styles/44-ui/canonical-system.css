@@ -123,6 +123,113 @@ body.theme-dark {
   display: none;
 }
 
+/* Notification actions stay behind the row until it is swiped or focused. */
+.notification-swipe-row {
+  position: relative;
+  overflow: clip;
+}
+
+.notification-swipe-row + .notification-swipe-row {
+  border-top: 1px solid var(--44ui-row-divider);
+}
+
+body:is(.theme-dark, .theme-light) .notification-swipe-row .notification-page-row {
+  position: relative;
+  z-index: 1;
+  transition: transform 180ms ease;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.notification-swipe-row .notification-art img {
+  -webkit-user-drag: none;
+}
+
+.notification-swipe-row .notification-dismiss-button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.notification-dismiss-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.notification-swipe-row[data-dragging="true"] :is(.notification-page-row, .notification-dismiss-button) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-swipe-row :is(.notification-page-row, .notification-dismiss-button) {
+    transition: none;
+  }
+}
+
+.inbox-swipe-row .inbox-delete-action {
+  display: none;
+}
+
+.social-inbox-list > .inbox-swipe-row + .inbox-swipe-row,
+.social-inbox-list > .ui44-list-row + .inbox-swipe-row {
+  border-top: 1px solid var(--44ui-row-divider);
+}
+
+@media (max-width: 768px) {
+  .social-inbox-row-copy > span {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .inbox-swipe-row {
+    position: relative;
+    overflow: clip;
+  }
+
+  .inbox-swipe-row .social-inbox-conversation-row {
+    position: relative;
+    z-index: 1;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 180ms ease;
+  }
+
+  .inbox-swipe-row .inbox-delete-action {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    border: 0;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    transition: transform 180ms ease;
+  }
+
+  .inbox-swipe-row[data-dragging="true"] :is(.social-inbox-conversation-row, .inbox-delete-action) {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .inbox-swipe-row :is(.social-inbox-conversation-row, .inbox-delete-action) {
+    transition: none;
+  }
+}
+
 @media (max-width: 768px) {
   .section-tab-rail.mobile-browse-tabs {
     display: flex;
@@ -13744,19 +13851,18 @@ body:is(.theme-dark, .theme-light) .notification-page-row-achievement {
   gap: 16px;
 }
 
-body:is(.theme-dark, .theme-light) .notification-art-achievement-release {
+body:is(.theme-dark, .theme-light) .notification-art-achievement-circle {
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
-  border-radius: 12px;
-  color: transparent;
+  border-radius: 50%;
+  background: var(--44ui-input-background);
+  color: var(--os-color-ink);
 }
 
-body:is(.theme-dark, .theme-light) .notification-page-row-achievement .notification-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+body:is(.theme-dark, .theme-light) .notification-art-achievement-circle .ui44-achievement-glyph {
+  width: 24px;
+  height: 24px;
 }
 
 body:is(.theme-dark, .theme-light) .notification-page-title-line {
@@ -13773,10 +13879,14 @@ body:is(.theme-dark, .theme-light) .notification-page-title-line .dashboard-row-
   white-space: nowrap;
 }
 
-body:is(.theme-dark, .theme-light) .notification-page-row .dashboard-row-subtitle {
+body:is(.theme-dark, .theme-light) .notification-page-row .notification-page-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 body:is(.theme-dark, .theme-light) .notification-page-title-line .notification-page-new-dot {
@@ -13872,15 +13982,40 @@ body:is(.theme-dark, .theme-light)
 }
 
 @media (max-width: 768px) {
-  body:is(.theme-dark, .theme-light) .notification-page-row-achievement {
-    grid-template-columns: 40px minmax(0, 1fr) 26px;
+  body:is(.theme-dark, .theme-light) .notification-page-row {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    align-items: start;
+    column-gap: 8px;
+    padding-inline: 16px;
   }
 
-  body:is(.theme-dark, .theme-light) .notification-art-achievement-release {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+  body:is(.theme-dark, .theme-light) .notification-page-row .notification-art {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
   }
+
+  body:is(.theme-dark, .theme-light) .notification-page-row .notification-page-title-line {
+    min-height: 32px;
+    align-items: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .notification-page-row .notification-page-chevron {
+    align-self: center;
+    margin-inline-end: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .notification-page-row .dashboard-row-title {
+    font: 600 14px/18px var(--44ui-font-app);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body:is(.theme-dark, .theme-light) .notification-page-row .notification-page-preview {
+    font: 400 14px/18px var(--44ui-font-app);
+    margin-top: -7px;
+  }
+
 }
 
 /* Plain-text recovery action in the existing-account login step. Reset the

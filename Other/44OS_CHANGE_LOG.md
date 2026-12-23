@@ -4,6 +4,93 @@ Updated: 2026-12-22. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-23 — Update mobile web inbox rows
+
+- Allow two lines of message preview text on mobile web.
+- Reuse the notification swipe threshold to reveal a red removal action or
+  open confirmation on a full swipe. Confirmed removal uses the existing
+  member-scoped archive operation and preserves the other participant's history.
+- Verified mobile preview styling in the browser. No live conversations were
+  removed during verification.
+
+## 2026-12-23 — Record notification acceptance
+
+- The owner accepted notifications on iOS and mobile web. Database cleanup
+  testing and production release remain tracked separately in Milestones.
+
+## 2026-12-23 — Align notification dismissal and deleted-content handling
+
+- Restored 170 hidden notification IDs for OLSTEN44 with owner authorization,
+  preserving read state. No other account was changed.
+- Added iOS right-swipe dismissal using account-level hidden state. Web now
+  respects server-side restoration and both clients omit unavailable post
+  destinations.
+- Prepared a forward migration to remove social notifications on post or
+  reply deletion and clean existing orphaned references. Three missing-post
+  references were found for the owner account. The migration is unapplied.
+- The focused iPhone 17 notification UI test and dismissal unit test passed.
+  The full unit suite finished with 429 passing and five unrelated failures
+  in tab, cart, Studio and account tests. Updated stale notification assertions.
+  The Release app built and launched on the existing simulator.
+- Web build, typecheck, scoped lint and notification contracts passed.
+  Local database tests remain blocked by the unavailable Docker daemon.
+
+## 2026-12-23 — Add mobile web notification gestures
+
+- Left swipes reveal a red dismiss area with a white X, expanding across
+  the row as the swipe continues.
+  A swipe past 75% of the row dismisses on release. Dismissal uses the
+  existing account-level hidden state and leaves the source notification intact.
+- Right swipes from the left edge navigate back, with Account as the fallback.
+- Verified the reveal and back navigation in the mobile browser. The gesture
+  threshold contract, scoped lint and typecheck passed. Live dismissal was
+  not exercised against account data.
+
+## 2026-12-22 — Update mobile web notification rows
+
+- Combined actor and action titles, shortened mention copy, and added
+  two-line previews from visible posts and replies.
+- Achievement rows now use circular library glyphs and show the achievement
+  name beneath the title.
+- Web notifications omit achievements from the list and filter. Mobile rows
+  use 32px circles and 8px title gaps, with circles centered against the
+  title line.
+- Mobile web retains its 16px screen gutter and uses 16px inside the
+  panel on both sides. The chevron’s shared negative margin is removed
+  for these rows. Verified in the mobile browser.
+- iOS uses matching row spacing and omits Mark All as Read from the filter
+  menu. Both filters retain All, Likes, Replies and Mentions.
+- Reduced notification title typography to 14px on mobile web and 14pt on
+  iOS, with Dynamic Type scaling retained. Mobile web previews now use 14px
+  regular text. The iOS preview remains unchanged.
+- Swift syntax passed. Native build verification was blocked by sandbox
+  permissions on Xcode's compiler and package caches.
+- Scoped lint, typecheck, production build and notification source contract
+  passed. An authenticated local browser showed the updated rows. Owner review
+  and the iOS alignment remain pending. No production deployment was made.
+
+## 2026-12-22 — Align iOS Library formats and Studio actions
+
+- Library filters now offer All Formats, Album, Single, Mixtape and EP.
+  Books and games are excluded from the visible collection and Library search.
+- Studio hides Library Saves and Total Plays, along with book and game
+  sections and creation actions. The add menu offers Music, Video, Asset
+  and Event.
+- Focused Library and Studio UI checks passed on iPhone 17. The signed
+  Release build was installed for owner review.
+- The new Library format unit test passed. The full unit suite still reports
+  26 unrelated issues in Studio, cart, account and root-toolbar assertions.
+
+## 2026-12-22 — Align iOS Home artist shelves with mobile web
+
+- Restored the four Home categories and added per-artist release shelves,
+  ordered by latest release date. Featured releases count toward ordering
+  but do not repeat in the shelves.
+- Matched Home artwork, card typography and spacing to mobile web. The
+  featured card shows its title and artist over a bottom blur.
+- Added the creator directory and its sort options. The focused iPhone 17
+  category UI smoke passed. Device comparison remains pending.
+
 ## 2026-12-22 — Adjust mobile card shadows by theme
 
 - Restored existing mobile card shadows in light mode. Dark-mode cards remain

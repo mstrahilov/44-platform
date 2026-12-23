@@ -63,7 +63,8 @@ export async function loadNotificationReadState(userId: string): Promise<Notific
   const row = data as { seen_notification_ids?: string[] | null; hidden_notification_ids?: string[] | null } | null;
   const state = {
     seenIds: new Set([...(row?.seen_notification_ids ?? []), ...localSeen]),
-    hiddenIds: new Set([...(row?.hidden_notification_ids ?? []), ...localHidden]),
+    // A saved server row is authoritative, including after an account restore.
+    hiddenIds: row ? new Set(row.hidden_notification_ids ?? []) : localHidden,
   };
   writeLocalState(userId, state);
   return state;

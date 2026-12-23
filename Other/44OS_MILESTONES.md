@@ -11,6 +11,54 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Mobile web inbox previews and swipe removal — owner review pending.**
+  Conversation previews wrap to two lines. Swiping left reveals the red
+  removal action, and a full swipe opens confirmation. Removal applies to
+  the current member's inbox only. The mobile browser showed the updated
+  previews and swipe styling. iOS remains unchanged.
+
+- [x] **Notification row presentation — iOS and mobile web owner accepted.**
+  Social rows combine the actor and action and show a two-line preview of
+  visible post or reply text. Achievements are excluded from the web list
+  and filter.
+  The authenticated local browser showed combined titles and clipped previews.
+  Mobile web titles use 14px semibold and previews use 14px regular.
+  iOS uses 14pt titles and previews with Dynamic Type scaling. Both platforms
+  use 32pt/px avatars, 8pt/px trailing row insets, 8pt/px title gaps, and
+  centered titles. Mobile web uses a 16px viewport gutter and 16px row
+  padding on both sides inside the panel. The mobile browser showed the
+  inset panel and aligned avatars and chevrons. iOS uses a 16pt leading
+  row inset and omits Mark All as Read.
+  The signed Release build launched on the existing iPhone 17 simulator.
+  The authenticated notification screen showed social rows and two-line
+  previews. The owner confirmed both platforms look good.
+
+- [x] **Notifications — owner accepted.**
+  OLSTEN44's 170 hidden notification IDs were restored with the owner's
+  authorization. A read-only check found three social notifications pointing
+  to missing posts. Both clients now omit unavailable destinations and iOS
+  supports right-swipe dismissal. The owner accepted the notification UI.
+  The focused iPhone 17 notification swipe UI test and dismissal unit test passed.
+
+- [ ] **Notification database cleanup — release follow-up.**
+  The prepared forward migration removes linked social notifications when
+  posts or replies are deleted and cleans existing orphans. The migration
+  and pgTAP tests await a running local Supabase instance. It has not been
+  applied to production.
+
+- [x] **iOS Home artist shelves — owner accepted.**
+  Home uses Featured, Music, Videos and Creators. Artist shelves rank by
+  latest release date, including the featured release for ranking, and omit
+  that release from the shelf. Each shelf shows up to ten releases and links
+  to the artist profile. New Creators remains at the bottom.
+  The focused iPhone 17 tab UI smoke passed. The owner confirmed the
+  running app and Home tabs look good.
+
+- [ ] **iOS Library formats and Studio mobile visibility — review pending.**
+  Library hides books and games and offers Album, Single, Mixtape and EP
+  alongside All Formats. Studio hides the overview metrics and book/game
+  creation actions. Verify the signed Release build on iPhone 17.
+
 - [ ] **Installed iPhone web app Home artwork — device review pending.**
   Home now requests 600px WebP covers for eligible public catalog items and
   defers distant artist-shelf covers and retains each source after loading.
