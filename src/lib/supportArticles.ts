@@ -498,7 +498,7 @@ export const SUPPORT_ARTICLES = COMMERCE_PAUSED
       description: 'Save supported work and revisit it from your Library.',
       keywords: ['save', 'add', 'library', 'remove', 'restore'],
       sections: [
-        { heading: 'Save work to Library', paragraphs: ['Use Add to Library on supported releases to keep them in your collection.'] },
+        { heading: 'Save work to Library', paragraphs: ['Use Save to Library on supported releases to keep them in your collection.'] },
         { heading: 'Remove and re-add', paragraphs: ['Removing an Item hides it from your active Library view. You can add available work again later.'] },
       ],
     };

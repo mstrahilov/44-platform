@@ -11,6 +11,34 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Mobile web Library collections — owner review pending.** The Library
+  landing uses title-only account-style rows in the order Playlists, Releases,
+  Creators, Tracks, followed by Recently Added with the eight latest saved
+  releases.
+  Collection pages use the toolbar title and a 16px top inset, matching
+  Community. Releases and Tracks default to Recently Added. Creators includes
+  profiles from all saved music releases and defaults to the latest saved
+  release per creator, with Alphabetical as an
+  alternate sort. Releases are now grouped from each user's saved tracks.
+  Every visible saved music release is backfilled into Tracks. The owner
+  confirmed the backfill restored the existing Releases view. The trigger for
+  automatic sync on future Library saves has not been confirmed. Removing one
+  track preserves the rest; removing the last track removes that release from
+  Releases. The owner applied the backfill and sync trigger, and confirmed a
+  single-track release disappears from both Releases and Tracks after removal.
+  Multi-track partial removal remains the final owner check. iOS is unchanged
+  pending web approval. Music ownership on Home follows saved-track membership:
+  Save to Library saves every release track, and Remove from Library clears the
+  release tracks. Home and Library release menus show Save/Remove Release,
+  Add to Playlist, Add to Queue, Share in the same order. Track menus use
+  Favorite, Add/Remove Track, Add to Queue, Add to Playlist. The landing row
+  uses a vinyl icon for Releases and a single-note
+  icon for Tracks, with all collection symbols vertically centered. A follow-up
+  SQL migration refreshes track save timestamps when a release is re-saved so
+  it returns to the top of Recently Added; the owner reported it succeeded. New
+  Playlist artwork now uses the same shared square UploadField and outer
+  content inset as Studio Add Release.
+
 - [ ] **Favorite track action — migration and owner review pending.** Release
   track menus on web and iOS offer Favorite or Unfavorite, Add to Queue,
   Add to Playlist in order. The owner reported the migration succeeded.

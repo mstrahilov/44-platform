@@ -2,14 +2,14 @@
 
 import { PlaylistArtworkPlaceholder } from '@/components/PlaylistArtworkPlaceholder';
 
-import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/Ui';
 import { PublicArtwork } from '@/components/PublicArtwork';
 import { useTopbarBack, useTopbarTitle } from '@/components/TopbarContext';
-import { getUploadErrorMessage, uploadPublicFile } from '@/lib/uploads';
 import { useAuth } from '@/lib/useAuth';
 import { addReleaseToPlaylist, addTrackToPlaylist, createPlaylist, listPlaylistIdsContainingTrack, listPlaylists, type Playlist } from '@/lib/domain/playlists';
+import { UploadField } from '@/components/UploadField';
 
 const PICKER_PATH = '/library/add-to-playlist';
 
@@ -45,7 +45,6 @@ export function PlaylistPickerPage() {
   const [coverUrl, setCoverUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  const inputId = useId();
   const trackId = params.get('trackId') || undefined;
   const releaseItemId = params.get('releaseItemId') || undefined;
   const returnTo = safeReturnPath(params.get('returnTo'));
@@ -144,31 +143,13 @@ export function PlaylistPickerPage() {
     }
   }
 
-  async function handleArtwork(file?: File) {
-    if (!file || !user) return;
-    setUploading(true);
-    setError('');
-    try {
-      const uploaded = await uploadPublicFile({ file, folder: 'playlists', userId: user.id });
-      setCoverUrl(uploaded.publicUrl);
-    } catch (value) {
-      setError(getUploadErrorMessage(value));
-    } finally {
-      setUploading(false);
-    }
-  }
-
   return <PageShell>
     <main className={`dashboard-page playlist-picker-page${creating ? ' playlist-picker-page-creating' : ''}`}>
       {creating ? (
-        <form className="playlist-create-page playlist-picker-create-page" onSubmit={create}>
-          <label className={`playlist-create-art${coverUrl ? ' playlist-create-art-filled' : ''}`} htmlFor={inputId} style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}>
-            {!coverUrl ? <ArtworkIcon className="playlist-create-art-icon" /> : null}
-            <span className="sr-only">Choose playlist artwork</span>
-          </label>
-          <input id={inputId} className="ui44-file-input-hidden" type="file" accept="image/*" onChange={event => void handleArtwork(event.target.files?.[0])} disabled={uploading || saving} />
+        <form className="playlist-create-page playlist-picker-create-page studio-artwork-create-form" onSubmit={create}>
+          <UploadField label="Artwork" folder="playlists" userId={user?.id || ''} value={coverUrl} accept="image/*" previewKind="image" artworkSurface onChange={setCoverUrl} onUploadingChange={setUploading} />
           <div className="library-search-field playlist-create-title-field">
-            <input value={title} onChange={event => setTitle(event.target.value)} placeholder="Playlist Name" aria-label="Playlist Name" maxLength={80} autoFocus disabled={saving} />
+            <input value={title} onChange={event => setTitle(event.target.value)} placeholder="Playlist Name" aria-label="Playlist Name" maxLength={80} disabled={saving} />
           </div>
           {uploading ? <p role="status">Uploading artwork…</p> : null}
           {error ? <p className="ui44-status ui44-status-error" role="alert">{error}</p> : null}
@@ -213,5 +194,3 @@ function sortPlaylistsOldestFirst(playlists: Playlist[]) {
     return Date.parse(a.created_at) - Date.parse(b.created_at);
   });
 }
-
-function ArtworkIcon({ className }: { className?: string }) { return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 4.5-4.5 3.5 3 2.5-2.5L20 17" /></svg>; }

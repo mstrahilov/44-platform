@@ -176,7 +176,7 @@ function resolveProductActionEntries({
     return [
       ...(!owned ? [{
         id: 'library',
-        label: 'Add to Library',
+        label: 'Save to Library',
         ...(userId
           ? { onSelect: () => { void onAddToLibrary(); } }
           : { href: '/login' }),

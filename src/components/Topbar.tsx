@@ -75,12 +75,6 @@ const IconMore = ({ size = 19 }: { size?: number }) => (
   </svg>
 );
 
-const IconSort = () => (
-  <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 3v16m0 0-4-4m4 4 4-4M15 19V3m0 0 4 4m-4-4-4 4" />
-  </svg>
-);
-
 const IconClose = () => (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
     <path d="M6 6l12 12M18 6L6 18" />
@@ -139,7 +133,6 @@ export function Topbar() {
   const [notifMenuOpen, setNotifMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [libraryFilterActive, setLibraryFilterActive] = useState(false);
   const [communityFilterActive, setCommunityFilterActive] = useState(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('filter') === 'following'
   ));
@@ -199,14 +192,6 @@ export function Topbar() {
       toolbar.classList.remove('os-topbar-scrolled');
     };
   }, [pathname]);
-
-  useEffect(() => {
-    function updateLibraryFilter(event: Event) {
-      setLibraryFilterActive(Boolean((event as CustomEvent<{ active?: boolean }>).detail?.active));
-    }
-    window.addEventListener('44:library-filter-state', updateLibraryFilter);
-    return () => window.removeEventListener('44:library-filter-state', updateLibraryFilter);
-  }, []);
 
   useEffect(() => {
     function updateCommunityFilter(event: Event) {
@@ -481,7 +466,7 @@ export function Topbar() {
   const isNewPlaylist = pathname === '/library/playlists/new';
   const isPlaylistTrackPicker = /^\/library\/playlists\/[^/]+\/add$/.test(pathname);
   const isPlaylistPickerRoute = pathname === '/library/add-to-playlist';
-  const isSavedTracksPage = pathname === '/library/music/saved-tracks';
+  const isSavedTracksPage = pathname === '/library/tracks';
   const isPlaylistDetailPage = /^\/library\/playlists\/[^/]+$/.test(pathname) && !isNewPlaylist;
   const playlistTrackPickerHref = back?.href ?? '/library';
   const mobileTopbarTitle = isPlaylistDetailPage || isSavedTracksPage || pathname === '/radio' ? '' : toolbarTitle ?? (isNewCommunityPost ? (isEditingCommunityPost ? 'Edit Post' : 'New Post') : isNewPlaylist ? 'New Playlist' : isPlaylistTrackPicker ? 'Add Track' : getMobileTopbarTitle(pathname));
@@ -496,7 +481,7 @@ export function Topbar() {
   const isStudioRoot = pathname === '/studio';
   const isProfilePage = /^\/profile\/[^/]+$/.test(pathname);
   const isRadioRoot = pathname === '/radio';
-  const isLibraryRoot = pathname === '/library' || (pathname.startsWith('/library/') && !pathname.startsWith('/library/item/') && !pathname.startsWith('/library/playlists/') && !pathname.startsWith('/library/music/') && pathname !== '/library/search' && pathname !== '/library/add-to-playlist');
+  const isLibraryRoot = pathname === '/library';
   const isDiscoverSurface = pathname === '/' || pathname === '/videos' || (pathname.startsWith('/store') && !pathname.startsWith('/store/item/'));
   const isDetailRoute = mobileTopbarState.mode === 'back' || Boolean(back);
   const hasSectionTabs = Boolean(tabs?.some(tab => tab.variant === 'section'));
@@ -668,7 +653,7 @@ export function Topbar() {
       <IconCheck />
     </button>
   ) : isSavedTracksPage ? (
-    <button type="button" data-filter-popover-trigger="true" aria-pressed={false} className="ui44-symbol-button" aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button>
+    <button type="button" data-filter-popover-trigger="true" aria-pressed={false} className="ui44-symbol-button ui44-symbol-button-filter page-filter-button" aria-label="Filter Tracks" title="Filter Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Tracks' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>
   ) : isNotificationsPage ? (
     <button type="button" data-filter-popover-trigger="true" aria-pressed={notificationFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${notificationFilterActive ? ' page-filter-button-has-selection' : ''}`} aria-label="Filter Notifications" title="Filter Notifications" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Notifications' } }))}>
       <span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span>
@@ -697,8 +682,6 @@ export function Topbar() {
     <Link href="/settings" className="ui44-symbol-button" aria-label="Settings" title="Settings">
       <span className="os-icon os-icon-settings os-icon-sm" aria-hidden="true" />
     </Link>
-  ) : isLibraryRoot ? (
-    <button type="button" data-filter-popover-trigger="true" aria-pressed={libraryFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button${libraryFilterActive ? ' page-filter-button-has-selection' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>
   ) : isDetailRoute && overflowActions?.length ? (
     <button type="button" className="ui44-symbol-button" aria-label="More actions" title="More actions" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}>
       <IconMore />
@@ -829,9 +812,6 @@ export function Topbar() {
             </button>
           )}
         </div>
-        {isSavedTracksPage ? <button type="button" data-filter-popover-trigger="true" aria-pressed={false} className="ui44-symbol-button os-topbar-icon-button" aria-label="Sort Saved Tracks" title="Sort Saved Tracks" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Sort Saved Tracks' } }))}><IconSort /></button> : null}
-        {isLibraryRoot ? <button type="button" data-filter-popover-trigger="true" aria-pressed={libraryFilterActive} className={`ui44-symbol-button ui44-symbol-button-filter page-filter-button os-topbar-icon-button library-filter-desktop-trigger${libraryFilterActive ? ' page-filter-button-has-selection' : ''}`} aria-label="Filter Library" title="Filter Library" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Library' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button>
-          : null}
         {isNotificationsPage ? <button type="button" data-filter-popover-trigger="true" aria-pressed={notificationFilterActive} className={`ui44-symbol-button os-topbar-icon-button ui44-symbol-button-filter${notificationFilterActive ? ' ui44-symbol-button-active' : ''}`} aria-label="Filter Notifications" title="Filter Notifications" onClick={() => window.dispatchEvent(new CustomEvent('44:toggle-filter-popover', { detail: { label: 'Filter Notifications' } }))}><span className="page-filter-icon" aria-hidden="true"><i /><i /><i /></span></button> : null}
         {isProfilePage && overflowActions?.length ? <div className="os-topbar-profile-menu">
           <button type="button" className="ui44-symbol-button os-topbar-icon-button" aria-label="Profile options" title="Profile options" aria-haspopup="menu" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}><IconMore /></button>

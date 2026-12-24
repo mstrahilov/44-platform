@@ -141,6 +141,25 @@ export type SavedMusicAlbum = {
   saved_at: string;
 };
 
+export type SavedMusicRelease = {
+  item_id: string;
+  product: Product;
+  saved_at: string;
+};
+
+/** Releases are the grouped view of the user's saved tracks. A release leaves this list when its last track is removed. */
+export async function listSavedMusicReleases(userId: string): Promise<SavedMusicRelease[]> {
+  const savedTracks = await listSavedMusicTracks(userId);
+  const releases = new Map<string, SavedMusicRelease>();
+  for (const track of savedTracks) {
+    const existing = releases.get(track.item_id);
+    if (!existing || track.saved_at > existing.saved_at) {
+      releases.set(track.item_id, { item_id: track.item_id, product: track.product, saved_at: track.saved_at });
+    }
+  }
+  return [...releases.values()].sort((left, right) => right.saved_at.localeCompare(left.saved_at));
+}
+
 export async function listSavedMusicAlbums(userId: string) {
   const result = await supabase.from('saved_music_tracks' as never)
     .select('saved_at,track:tracks!inner(item:catalog_items!inner(id,title,creator,item_type,cover_url,hero_url,release_date,experience_type,status,creators:profiles!author_id(display_name)))')

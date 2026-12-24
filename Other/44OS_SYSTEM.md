@@ -200,18 +200,18 @@ and open comparisons for each surface.
 | Track lists and playlists | `src/components/PlaylistTrackList.tsx`, `src/components/PlaylistApp.tsx`, `src/components/SavedTracksLibrary.tsx` | `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Item/ItemDetailView.swift` | Same track identity, artist navigation, row actions, and playlist editing outcome; native menus and web hover/focus affordances may differ. |
 | Community and profiles | `src/app/community/page.tsx`, `src/app/community/thread/[id]/page.tsx`, `src/app/profile/[username]/page.tsx` | `44OS/Features/Community/CommunityView.swift`, `44OS/Features/Profile/PublicProfileView.swift` | Same post, mention, follow/message, and profile-navigation intent; record permissions and mutation/error states. |
 | Notifications | `src/app/notifications/page.tsx` | `44OS/Features/Notifications/NotificationView.swift` | Same notification meaning, read state, destination, and achievement/community presentation; device alert delivery is platform-specific. |
-| Library | `src/components/LibraryApp.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift` | The web Library is one unified saved-item collection with a shared toolbar filter (recently added/release date, available formats, and creators); existing playlists remain entries and the New Playlist tile is not part of the collection. Responsive grid versus native layout can vary. |
+| Library | `src/components/LibraryApp.tsx`, `src/components/LibraryCollectionPages.tsx`, `src/components/SavedTracksLibrary.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Library/PlaylistDetailView.swift` | Web Library separates Playlists, Releases, Creators, and Tracks into dedicated views. Releases include visible saved music releases and releases represented by saved tracks. Creators derive from those saved releases; Tracks displays individual saved tracks. The iOS Library remains its existing unified collection until web review and native parity are scheduled. |
 | Radio | `src/app/radio/page.tsx`, `src/components/Topbar.tsx` | `44OS/Features/Radio/RadioView.swift` | Same synchronized station and now-playing meaning. Web uses a play/stop control on the left and a three-dot context menu on the right containing Add to Playlist and Share; on mobile, artwork uses a 64px side rail and the current title stays on one line with the shared overflow-scroll treatment. Native button/menu presentation may differ. |
 
 Studio is a creator catalog-management surface, not an analytics dashboard. Its
 opening content begins with the Music section; library-save and total-play
 summary metrics are not rendered or queried by the Studio overview.
 
-### Standard mobile web catalog and Library filter
+### Standard mobile web catalog filter
 
-Home/Discover catalog categories and the unified Library use the same filter
+Home/Discover catalog categories and mobile Library Tracks use the same filter
 contract. The implementation is shared through `StoreFilterSelect`,
-`FilterPopover`, `StoreApp`, `LibraryApp`, `Topbar`, and the generated rules in
+`FilterPopover`, `StoreApp`, `SavedTracksLibrary`, `Topbar`, and the generated rules in
 `src/styles/44-ui/canonical-system.css`. This is the standard filter for mobile
 web; a future native control may use SwiftUI presentation while preserving the
 same semantics.
@@ -219,8 +219,8 @@ same semantics.
 The filter consists of a circular toolbar button with the three-line filter
 glyph and an opaque paper popover containing stacked rows for:
 
-- **Sort** — `Recently Added` (the Library default) and `Release Date` when the
-  surface supports both.
+- **Sort** — `Release Date` (the Home Music default) and `Recently Added` when
+  the surface supports both.
 - **Format** — `All Formats`, followed by the item formats actually present in
   the current account or catalog view.
 - **Creator** — `All Creators`, followed by the creators represented in the
@@ -257,14 +257,18 @@ material, row typography, 16px panel inset, and 48px mobile row hit area; a
 surface may add a route-specific action or loading row without forking the
 surface primitive.
 
-Library format changes are contextual. A selected creator is preserved when
+Tracks format changes are contextual. A selected creator is preserved when
 that creator has a saved item in the newly selected format. If not, the
 creator resets to `All Creators` so the format can still return results.
-Changing to `All Formats` preserves the creator. Library selections persist in
-session storage until the user changes them. Library search is a filtered view
-of the same collection: it shows one flat card grid without category headings,
-opens on the same 16px content rail as Library, keeps titles to one ellipsized
-line, and hides the placeholder while the search field is focused.
+Changing to `All Formats` preserves the creator. Library collection pages keep
+their collection name in the toolbar and start content 16px below it, matching
+the Community opening inset. Tracks are a flat list and never include Favorites
+playlist membership. Saving a release adds all its
+tracks to `saved_music_tracks`; saving or removing an individual track changes
+only that track. Releases combine visible music `library_entries` with release
+IDs represented by saved tracks, deduplicated by release. Creators are the
+distinct profiles from that complete saved-release set. The protected
+Favorites playlist is independent from the Tracks collection.
 
 ### Creator event visibility and deletion
 

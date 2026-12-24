@@ -38,7 +38,7 @@ import { beatReviewSurfacesEnabled, loadBeatCatalogSummaries } from '@/lib/domai
 import { listActiveMerchVariants, type MerchVariant } from '@/lib/domain/merchVariants';
 import { listPublicMerchImages, type MerchProductImage } from '@/lib/domain/merchImages';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
-import { removeLibraryItem } from '@/lib/domain/library';
+import { listSavedMusicTracks, removeLibraryItem, setSavedMusicRelease, setSavedMusicTrack } from '@/lib/domain/library';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
 import { OS44Button } from '@/components/OS44Button';
 import { ReleaseArtworkAtmosphere } from '@/components/ReleaseArtworkAtmosphere';
@@ -83,6 +83,7 @@ function ProductStoreDetail({
   const { openContextMenu } = useContextMenu();
   const [product, setProduct] = useState<Product | null>(null);
   const [tracks, setTracks] = useState<ProductTrack[]>([]);
+  const [savedTrackState, setSavedTrackState] = useState<{ key: string; ids: Set<string> } | null>(null);
   const { profiles: collaborators, linksFor } = useTrackCollaborators(tracks);
   const [toast, setToast] = useState<AchievementToastData | null>(null);
   const [owned, setOwned] = useState(false);
@@ -191,9 +192,12 @@ function ProductStoreDetail({
     const itemId = product?.id;
     async function fetchOwnership(userId: string) {
       if (!itemId) return;
-      const data = await getItemLibraryOwnership(userId, itemId);
+      const [data, savedTracks] = await Promise.all([
+        getItemLibraryOwnership(userId, itemId),
+        product && getProductExperience(product) === 'music' ? listSavedMusicTracks(userId, itemId) : Promise.resolve(null),
+      ]);
       if (!active) return;
-      setOwned(Boolean(data));
+      setOwned(savedTracks ? savedTracks.length > 0 : Boolean(data));
       setOwnedLibraryItemId(data?.id ?? null);
       setOwnedAcquisitionType(data?.acquisition_type ?? null);
       setHasActiveDownload(data?.has_active_download ?? false);
@@ -209,7 +213,20 @@ function ProductStoreDetail({
       setHasActiveDownload(false);
     });
     return () => { active = false; };
-  }, [product?.id, ownershipUserId]);
+  }, [product, ownershipUserId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!ownershipUserId || !product?.id || getProductExperience(product) !== 'music') return () => { active = false; };
+    const key = `${ownershipUserId}:${product.id}`;
+    void listSavedMusicTracks(ownershipUserId, product.id).then(rows => {
+      if (active) setSavedTrackState({ key, ids: new Set(rows.map(row => row.track_id)) });
+    }).catch(() => { if (active) setSavedTrackState({ key, ids: new Set() }); });
+    return () => { active = false; };
+  }, [ownershipUserId, product]);
+
+  const savedTrackKey = `${ownershipUserId ?? ''}:${product?.id ?? ''}`;
+  const savedTrackIds = useMemo(() => savedTrackState?.key === savedTrackKey ? savedTrackState.ids : new Set<string>(), [savedTrackKey, savedTrackState]);
 
   useEffect(() => {
     const highlightedTrackId = searchParams.get('track');
@@ -237,6 +254,13 @@ function ProductStoreDetail({
     try {
       const data = await saveItemToLibrary(user.id, product.id);
       if (!data) throw new Error('Could not confirm the release was saved. Please try again.');
+      if (getProductExperience(product) === 'music') {
+        await setSavedMusicRelease(product.id, true);
+        setSavedTrackState(currentState => {
+          const current = currentState?.key === `${user.id}:${product.id}` ? currentState.ids : new Set<string>();
+          return { key: `${user.id}:${product.id}`, ids: new Set([...current, ...tracks.map(track => track.id)]) };
+        });
+      }
       setOwned(true);
       setOwnedAcquisitionType(data?.acquisition_type ?? 'free');
       setOwnedLibraryItemId(data?.id ?? null);
@@ -244,20 +268,40 @@ function ProductStoreDetail({
     } catch (saveError) {
       alert(saveError instanceof Error ? saveError.message : 'Could not add this Item to your Library.');
     }
-  }, [product, user]);
+  }, [product, tracks, user]);
 
   const removeFromLibrary = useCallback(async () => {
-    if (!product || !user || !ownedLibraryItemId) return;
+    if (!product || !user) return;
     try {
-      await removeLibraryItem(user.id, ownedLibraryItemId);
+      if (getProductExperience(product) === 'music') await setSavedMusicRelease(product.id, false);
+      if (ownedLibraryItemId) await removeLibraryItem(user.id, ownedLibraryItemId);
       setOwned(false);
       setOwnedLibraryItemId(null);
       setOwnedAcquisitionType(null);
       setHasActiveDownload(false);
+      if (getProductExperience(product) === 'music') {
+        setSavedTrackState({ key: `${user.id}:${product.id}`, ids: new Set() });
+      }
     } catch (removeError) {
       alert(removeError instanceof Error ? removeError.message : 'Could not remove this Item from your Library.');
     }
   }, [ownedLibraryItemId, product, user]);
+
+  const saveTrack = useCallback(async (trackId: string) => {
+    if (!user) return;
+    const shouldSave = !savedTrackIds.has(trackId);
+    try {
+      await setSavedMusicTrack(trackId, shouldSave);
+      setSavedTrackState(currentState => {
+        const current = currentState?.key === savedTrackKey ? currentState.ids : new Set<string>();
+        const next = new Set(current);
+        if (shouldSave) next.add(trackId); else next.delete(trackId);
+        return { key: savedTrackKey, ids: next };
+      });
+    } catch (reason) {
+      alert(reason instanceof Error ? reason.message : 'Could not update Tracks.');
+    }
+  }, [savedTrackIds, savedTrackKey, user]);
 
   function shareItemLink() {
     if (typeof window === 'undefined') return;
@@ -345,11 +389,11 @@ function ProductStoreDetail({
     releaseHref: productBrowseHref(product),
   })) : [], [product, tracks, inferredTrackDurations]);
   useTopbarOverflow(useMemo(() => product ? [
-    ...(owned ? [{ id: 'library', label: 'Remove from Library', onSelect: () => { void removeFromLibrary(); } }] : canSaveProductToLibrary(product) ? [{ id: 'library', label: 'Add to Library', onSelect: () => { void addToLibrary(); } }] : []),
+    ...(owned ? [{ id: 'library', label: 'Remove Release', onSelect: () => { void removeFromLibrary(); } }] : canSaveProductToLibrary(product) ? [{ id: 'library', label: 'Save Release', onSelect: () => { void addToLibrary(); } }] : []),
     ...(isMusicRelease && tracks.length > 0 ? [{ id: 'playlist-release', label: 'Add to Playlist', onSelect: openReleasePlaylistPicker }] : []),
     ...(isMusicRelease ? [{ id: 'queue-release', label: 'Add to Queue', onSelect: () => queueReleaseNext(playableTracks) }] : []),
     { id: 'share', label: 'Share', onSelect: shareItemLink },
-  ] : undefined, [addToLibrary, openReleasePlaylistPicker, product, owned, isMusicRelease, removeFromLibrary, queueReleaseNext, playableTracks, tracks.length]));
+  ] : undefined, [addToLibrary, openReleasePlaylistPicker, product, owned, isMusicRelease, removeFromLibrary, queueReleaseNext, playableTracks, tracks]));
 
   const routeArtwork = product ? product.cover_url || product.hero_url : null;
 
@@ -414,7 +458,7 @@ function ProductStoreDetail({
     merchOptionState: isMerch ? !merchVariants.length ? 'unavailable' : selectedMerchVariant ? 'ready' : 'choose' : undefined,
   });
   const primaryActions: ProductDetailAction[] = ['book', 'asset', 'interactive'].includes(productExperience)
-    ? resolvedPrimaryActions.filter(action => !['View in Library', 'Add to Library'].includes(action.label))
+    ? resolvedPrimaryActions.filter(action => !['View in Library', 'Add to Library', 'Save to Library'].includes(action.label))
     : resolvedPrimaryActions;
   const contentHeading = getContentHeading(product);
   const creatorDisplayName = product.creators?.display_name || product.creator || '44 Creator';
@@ -528,6 +572,7 @@ function ProductStoreDetail({
                 onPlay: () => toggleReleaseTrack(track),
                 actions: [
                   ...(user ? [favoriteTrackAction(track.id)] : []),
+                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Add Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
                   { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
                   { id: 'playlist', label: 'Add to Playlist', onSelect: () => openPlaylistPicker(track.id) },
                 ],
@@ -535,6 +580,7 @@ function ProductStoreDetail({
                   { id: 'play', label: 'Play', onSelect: () => toggleReleaseTrack(track), disabled: !track.audio_url },
                   { id: 'play-next', label: 'Play Next', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
                   { kind: 'divider', id: 'track-actions' },
+                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Add Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
                   { id: 'creator', label: 'View Creator', href: creatorTabLink },
                 ]),
               };
@@ -713,8 +759,8 @@ function resolveStoreActions({
       owned
         ? { label: 'View in Library', href: libraryHref, secondary: true }
         : userSignedIn
-          ? { label: 'Add to Library', onClick: onAddToLibrary, secondary: true }
-          : { label: 'Add to Library', href: '/login', secondary: true },
+          ? { label: 'Save to Library', onClick: onAddToLibrary, secondary: true }
+          : { label: 'Save to Library', href: '/login', secondary: true },
       ...(paidDownloadAvailable && !hasDownloadUnlock
         ? [cartHasItem
           ? { label: 'View Download Cart', href: '/cart', secondary: true }

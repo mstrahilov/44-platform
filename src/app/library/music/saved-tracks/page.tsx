@@ -1,7 +1,7 @@
-import { SavedTracksLibrary } from '@/components/SavedTracksLibrary';
+import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default function SavedTracksPage() {
-  return <SavedTracksLibrary />;
+  redirect('/library/tracks');
 }

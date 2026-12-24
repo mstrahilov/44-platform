@@ -8,7 +8,7 @@ import { useMusicPlayer, type MusicQueueTrack } from '@/components/MusicPlayer';
 import { useAuth } from '@/lib/useAuth';
 import { getCatalogItem, getMusicAchievementBundle } from '@/lib/domain/itemDetails';
 import { listReleaseCreatorVideos, type ReleaseCreatorVideo } from '@/lib/domain/releaseFeatures';
-import { isSavedMusicContractMissing, listSavedMusicTracks, listVisibleLibraryItems, setSavedMusicRelease, type SavedMusicTrack } from '@/lib/domain/library';
+import { isSavedMusicContractMissing, listSavedMusicTracks, listVisibleLibraryItems, removeLibraryItem, setSavedMusicRelease, setSavedMusicTrack, type SavedMusicTrack } from '@/lib/domain/library';
 import { productLibraryHref } from '@/lib/experience';
 import type { Product } from '@/lib/products';
 import { creatorHref, type ProductAchievement } from '@/lib/platform';
@@ -37,8 +37,9 @@ function SavedAlbum({ itemId, userId }: { itemId: string; userId: string }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [playlistTrackId, setPlaylistTrackId] = useState<string | null>(null);
+  const [playlistReleaseId, setPlaylistReleaseId] = useState<string | null>(null);
   const { currentTrack, isPlaying, toggleTrack, queueReleaseNext } = useMusicPlayer();
-  useTopbarBack({ href: '/library/music', label: 'Music' });
+  useTopbarBack({ href: '/library/releases', label: 'Releases', alwaysNavigate: true });
 
   useEffect(() => {
     let live = true;
@@ -84,26 +85,43 @@ function SavedAlbum({ itemId, userId }: { itemId: string; userId: string }) {
     productId: itemId,
   })), [itemId, product, tracks]);
 
+  const removeTrack = useCallback(async (trackId: string) => {
+    setSaving(true); setError('');
+    try {
+      await setSavedMusicTrack(trackId, false);
+      const remaining = tracks.filter(track => track.track_id !== trackId);
+      setTracks(remaining);
+      if (!remaining.length) router.replace('/library/releases');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not remove this track.');
+    } finally { setSaving(false); }
+  }, [router, tracks]);
+
   const removeRelease = useCallback(async () => {
     setSaving(true); setError('');
-    try { await setSavedMusicRelease(itemId, false); setTracks([]); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not remove this album.'); }
-    finally { setSaving(false); }
-  }, [itemId]);
+    try {
+      await setSavedMusicRelease(itemId, false);
+      const libraryEntry = (await listVisibleLibraryItems(userId)).find(row => row.item_id === itemId);
+      if (libraryEntry) await removeLibraryItem(userId, libraryEntry.id);
+      router.replace('/library/releases');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not remove this release.');
+    } finally { setSaving(false); }
+  }, [itemId, router, userId]);
 
   useTopbarOverflow(useMemo(() => product ? [
+    { id: 'remove-release', label: 'Remove Release', onSelect: () => { void removeRelease(); }, disabled: saving },
+    { id: 'playlist-release', label: 'Add to Playlist', onSelect: () => setPlaylistReleaseId(itemId) },
     { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseNext(queue), disabled: !queue.length },
     { id: 'share', label: 'Share', onSelect: () => { void navigator.clipboard?.writeText(new URL(`/store/item/${product.slug}`, window.location.origin).toString()); } },
-    { id: 'public-album', label: 'Open Public Album', onSelect: () => router.push(`/store/item/${product.slug}`) },
-    { id: 'remove-album', label: 'Remove from Library', onSelect: () => { void removeRelease(); }, disabled: saving },
-  ] : undefined, [product, queue, queueReleaseNext, removeRelease, router, saving]));
+  ] : undefined, [itemId, product, queue, queueReleaseNext, removeRelease, saving]));
 
   if (loading) return <CenteredMessage status>Loading saved album…</CenteredMessage>;
   if (error && !product) return <CenteredMessage status>{error}</CenteredMessage>;
   if (!product || !tracks.length) return <CenteredMessage status>This album is no longer in your Music Library.</CenteredMessage>;
 
   return <main className="view-detail-single library-detail-page library-music-release">
-    {playlistTrackId ? <PlaylistPicker userId={userId} trackId={playlistTrackId} onClose={() => setPlaylistTrackId(null)} /> : null}
+    {playlistTrackId || playlistReleaseId ? <PlaylistPicker userId={userId} trackId={playlistTrackId ?? undefined} releaseItemId={playlistReleaseId ?? undefined} onClose={() => { setPlaylistTrackId(null); setPlaylistReleaseId(null); }} /> : null}
     <ReleaseArtworkAtmosphere artworkUrl={product.cover_url || product.hero_url} />
     <ProductDetailHeader
       product={product}
@@ -130,6 +148,7 @@ function SavedAlbum({ itemId, userId }: { itemId: string; userId: string }) {
           onPlay: () => { if (queueIndex >= 0) toggleTrack(queue, queueIndex); },
           actions: [
             favoriteTrackAction(track.track_id),
+            { id: 'remove-saved-track', label: 'Remove Track', onSelect: () => { void removeTrack(track.track_id); }, disabled: saving },
             { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseNext([queue[queueIndex]]), disabled: queueIndex < 0 },
             { id: 'playlist', label: 'Add to Playlist', onSelect: () => setPlaylistTrackId(track.track_id) },
           ],

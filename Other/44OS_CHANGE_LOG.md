@@ -4,6 +4,61 @@ Updated: 2026-12-23. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-24 — Library Releases and recent saves
+
+- Renamed the saved Albums collection to Releases and included both visible
+  legacy Library release saves and releases represented by saved tracks. The
+  follow-up track-membership change now derives Releases from saved tracks, so
+  removing the final saved track removes its release from the collection.
+- Renamed Artists to Creators, removed row descriptions, and matched the row
+  icons at one shared 26px canvas size (rounded album outline, single creator,
+  music note). The root collection row inset and all collection page insets now
+  match Community’s 16px toolbar-to-content gap; the hidden filter placeholder
+  no longer adds grid spacing. Creator grid avatars use circular artwork crops.
+- Updated Creators to derive from the saved release collection, with Recently
+  Added ordered by each creator’s latest saved release. Releases and Tracks
+  default to Recently Added. The Library landing now shows eight recently saved
+  releases beneath its collection rows. Collection names live in the toolbar,
+  with a shared 16px top inset matching Community; the Recently Added section
+  uses 32px spacing below the rows.
+- Release saves persist all release tracks. The owner applied the backfill and
+  automatic sync trigger, and confirmed existing Releases reappeared. The
+  release detail offers per-track removal; the owner confirmed removing a
+  single-track release removes it from Tracks and Releases. Multi-track partial
+  removal is the remaining owner check. Home release ownership now follows
+  saved-track membership, and Save to Library / Remove from Library saves or
+  clears the complete release. Home and Library release menus now use the same
+  order: Save/Remove Release, Add to Playlist, Add to Queue, Share. Track menus
+  use Favorite, Add/Remove Track, Add to Queue, Add to Playlist, with removal in
+  the normal menu style. Library collection icons now use centered vinyl and
+  single note symbols. The owner
+  reported the saved timestamp migration succeeded.
+  New Playlist now uses the same square
+  artwork upload dimensions and toolbar inset as Studio Add Release. No web
+  deployment was made.
+
+- New Playlist and the Add to Playlist creation flow now use the same Studio
+  artwork upload surface and “Artwork / Tap to upload” prompt as New Music.
+  The name field sits below the artwork with its inner focus border removed.
+
+## 2026-12-24 — Mobile web Library collections
+
+- Replaced the unified Library landing grid with account-style Playlists,
+  Albums, Artists, and Tracks rows. Playlists now has its own route and a
+  toolbar create button. Albums, Artists, and Tracks expose route filters.
+- Kept Albums and Artists derived from `saved_music_tracks`, with Albums
+  grouping releases and Artists linking to creator profiles. Tracks uses the
+  existing saved-track table and Home Music filters. Track and release menu
+  actions now save/remove tracks and albums through existing security-definer
+  RPCs; no new migration is needed.
+- No deployment or production data change was made. Localhost is running for
+  owner review. At a 415px browser viewport, the signed-in browser showed the
+  four collection rows and saved Tracks data. The playlist plus opened the
+  new-playlist route; filters were visible on Albums, Artists, and Tracks,
+  and selecting Single narrowed the Tracks list. A stale duplicate toolbar
+  action and an unstable toolbar registration were corrected after browser
+  verification. Visual acceptance remains pending.
+
 ## 2026-12-23 — Favorite toggle and track menu
 
 - Track menus on web and iOS reflect Favorites membership and offer

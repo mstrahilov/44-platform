@@ -391,6 +391,83 @@ body.playlist-detail-route .view-hub {
   background: transparent;
 }
 
+.library-home-navigation {
+  margin-top: 16px;
+}
+
+.library-home-page {
+  gap: 0;
+}
+
+.library-collection-page {
+  margin-top: 16px;
+  gap: 0;
+}
+
+.library-collection-page > .page-filter-menu-external-trigger {
+  display: none;
+}
+
+.library-recently-added {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.library-recently-added > h2 {
+  margin: 0;
+  font: 700 22px/26px var(--44ui-font-app);
+  letter-spacing: 0;
+}
+
+.library-creators-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.library-creator-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--os-color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.library-creator-grid-avatar {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--44ui-material-glass);
+  color: var(--os-color-ink);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.library-creator-grid-avatar :is(img, .public-artwork) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.library-creator-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--44ui-type-title-size, 16px);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .library-home-page > .app-header {
+    display: none;
+  }
+}
+
 .saved-tracks-detail-page {
   --ui44-item-track-leading: 28px;
 }
@@ -446,34 +523,27 @@ body.playlist-detail-route .view-hub {
 }
 
 .playlist-create-page {
-  min-height: 100%;
-  padding: 28px var(--os-content-inset) calc(var(--os-mobile-shell-bottom) + 32px);
-}
-
-.playlist-create-art {
   display: grid;
-  place-items: center;
-  width: min(100%, 420px);
-  aspect-ratio: 1;
-  margin: 0 auto 28px;
-  border: 1px solid var(--44ui-panel-border);
-  border-radius: 28px;
-  background: var(--44ui-material-glass);
-  background-position: center;
-  background-size: cover;
-  color: var(--os-text-secondary);
-  cursor: pointer;
-}
-
-.playlist-create-art-icon {
-  width: 42px;
-  height: 42px;
-  color: var(--os-text-secondary);
+  gap: 22px;
+  min-height: 100%;
+  /* PageShell already contributes the shared horizontal content inset, just
+     like Studio's Add Release form. */
+  padding: 24px 0 calc(var(--os-mobile-shell-bottom) + 32px);
 }
 
 .playlist-create-title-field {
-  width: min(100%, 420px);
+  width: min(100%, 560px);
   margin: 0 auto;
+}
+
+.playlist-create-title-field input,
+.playlist-create-title-field input:focus,
+.playlist-create-title-field input:focus-visible {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 
 .playlist-create-label {
@@ -8867,9 +8937,17 @@ body:is(.theme-dark, .theme-light)
 }
 
 body:is(.theme-dark, .theme-light) .you-navigation-icon {
+  display: grid;
   width: 22px;
   height: 22px;
+  align-self: center;
+  place-items: center;
   color: #fff;
+}
+
+body:is(.theme-dark, .theme-light) .you-navigation-icon svg {
+  display: block;
+  flex: none;
 }
 
 body:is(.theme-dark, .theme-light) .you-navigation-copy {
@@ -14464,7 +14542,6 @@ body:is(.theme-dark, .theme-light)
       .studio-artwork-surface,
       .playlist-tile-art,
       .playlist-catalog-art,
-      .playlist-create-art,
       .admin-home-preview img,
       .admin-home-preview-empty,
       .admin-content-detail-page .view-album-cover,
@@ -14516,7 +14593,6 @@ body:is(.theme-dark, .theme-light)
     .studio-related-item-row > img,
     .studio-video-release-artwork,
     .studio-artwork-surface-filled,
-    .playlist-create-art-filled,
     .playlist-picker-artwork:has(> img),
     .ui44-catalog-art,
     .playlist-tile-art,
