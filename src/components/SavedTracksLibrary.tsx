@@ -11,7 +11,6 @@ import { useTopbarBack, useTopbarTitle, useTopbarMobileTrailingAction } from '@/
 import { useAuth } from '@/lib/useAuth';
 import { isSavedMusicContractMissing, listSavedMusicTracks, setSavedMusicTrack, type SavedMusicTrack } from '@/lib/domain/library';
 import { creatorHref } from '@/lib/platform';
-import { MOBILE_MUSIC_FORMATS, mobileMusicFormat, type MobileMusicFormat } from '@/lib/mobileCatalog';
 import { PlaylistPicker } from '@/components/PlaylistPicker';
 
 type TracksSort = 'recently-added' | 'release-date';
@@ -33,7 +32,6 @@ export function SavedTracksLibrary() {
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [sortMode, setSortMode] = useState<TracksSort>('recently-added');
-  const [formatFilter, setFormatFilter] = useState<MobileMusicFormat | 'all'>('all');
   const [creatorFilter, setCreatorFilter] = useState('all');
   const [playlistTrackId, setPlaylistTrackId] = useState<string | null>(null);
   const { currentTrack, isPlaying, queueNext, toggleTrack } = useMusicPlayer();
@@ -52,16 +50,15 @@ export function SavedTracksLibrary() {
     return () => { active = false; };
   }, [authLoading, user]);
 
-  const availableFormats = useMemo(() => MOBILE_MUSIC_FORMATS.filter(format => tracks.some(track => mobileMusicFormat(track.product) === format)), [tracks]);
-  const availableCreators = useMemo(() => [...new Set(tracks.filter(track => formatFilter === 'all' || mobileMusicFormat(track.product) === formatFilter).map(creatorName))]
-    .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' })), [formatFilter, tracks]);
+  const availableCreators = useMemo(() => [...new Set(tracks.map(creatorName))]
+    .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' })), [tracks]);
   const effectiveCreator = creatorFilter !== 'all' && availableCreators.includes(creatorFilter) ? creatorFilter : 'all';
-  const visibleTracks = useMemo(() => tracks.filter(track => (formatFilter === 'all' || mobileMusicFormat(track.product) === formatFilter) && (effectiveCreator === 'all' || creatorName(track) === effectiveCreator)).sort((left, right) => {
+  const visibleTracks = useMemo(() => tracks.filter(track => effectiveCreator === 'all' || creatorName(track) === effectiveCreator).sort((left, right) => {
     if (sortMode === 'release-date') return releaseDateCompare(left.product.release_date, right.product.release_date)
       || right.saved_at.localeCompare(left.saved_at) || left.number - right.number;
     return right.saved_at.localeCompare(left.saved_at) || left.number - right.number;
-  }), [effectiveCreator, formatFilter, sortMode, tracks]);
-  const activeFilters = sortMode !== 'recently-added' || formatFilter !== 'all' || effectiveCreator !== 'all';
+  }), [effectiveCreator, sortMode, tracks]);
+  const activeFilters = sortMode !== 'recently-added' || effectiveCreator !== 'all';
   const queue = useMemo<MusicQueueTrack[]>(() => visibleTracks.filter(track => track.audio_url).map(track => ({
     id: track.track_id,
     title: track.title,
@@ -84,7 +81,6 @@ export function SavedTracksLibrary() {
 
   const filterMenu = () => <>
     <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-sort" aria-hidden="true" /><StoreFilterSelect ariaLabel="Sort by" value={sortMode} active={sortMode !== 'recently-added'} onChange={value => setSortMode(value as TracksSort)} options={[{ value: 'recently-added', label: 'Recently Added' }, { value: 'release-date', label: 'Release Date' }]} /></span></label>
-    <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-format" aria-hidden="true" /><StoreFilterSelect ariaLabel="Format" value={formatFilter} active={formatFilter !== 'all'} onChange={value => { setFormatFilter(value as typeof formatFilter); if (creatorFilter !== 'all' && value !== 'all' && !tracks.some(track => mobileMusicFormat(track.product) === value && creatorName(track) === creatorFilter)) setCreatorFilter('all'); }} options={[{ value: 'all', label: 'All Formats' }, ...availableFormats.map(format => ({ value: format, label: format }))]} /></span></label>
     <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-creator" aria-hidden="true" /><StoreFilterSelect ariaLabel="Creator" value={effectiveCreator} active={effectiveCreator !== 'all'} onChange={setCreatorFilter} options={[{ value: 'all', label: 'All Creators' }, ...availableCreators.map(creator => ({ value: creator, label: creator }))]} /></span></label>
   </>;
 

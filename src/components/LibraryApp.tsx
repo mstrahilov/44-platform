@@ -14,7 +14,6 @@ import { listSavedMusicReleases, type SavedMusicRelease } from '@/lib/domain/lib
 const libraryViews = [
   { title: 'Playlists', href: '/library/playlists', icon: 'playlists' },
   { title: 'Releases', href: '/library/releases', icon: 'albums' },
-  { title: 'Creators', href: '/library/creators', icon: 'creator' },
   { title: 'Tracks', href: '/library/tracks', icon: 'tracks' },
 ] as const;
 

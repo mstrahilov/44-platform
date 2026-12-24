@@ -1,8 +1,27 @@
 # 44OS CHANGE LOG
 
-Updated: 2026-12-23. Completed significant changes and their supporting evidence.
+Updated: 2026-12-24. Completed significant changes and their supporting evidence.
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
+
+## 2026-12-24 — Mobile web standard panel radius
+
+- Changed the mobile system radius token to 22px for standard Glass panels and
+  row lists, Studio/settings form panels, dialogs, and Paper menus. This matches
+  the Community post-card radius. Compact picker rows remain 14px and nested
+  Community content remains on the existing content radius. iOS and desktop
+  values are unchanged.
+- CSS was regenerated. At a 404px browser viewport, the Library row panel and
+  the system, Glass, and Paper mobile tokens computed to 22px. No deployment
+  was made; owner visual acceptance remains pending.
+
+## 2026-12-24 — Large artwork radius family
+
+- Added a dedicated 22px radius for large Studio artwork and video preview
+  surfaces, Radio artwork, and release/item detail covers. Smaller floating
+  artwork and catalog/profile cards retain their existing radius families.
+- CSS regeneration and focused browser verification are pending; no deployment
+  was made.
 
 ## 2026-12-24 — Library Releases and recent saves
 

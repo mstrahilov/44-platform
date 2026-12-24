@@ -11,6 +11,21 @@ accepted iOS changes and device evidence in the active tasks below.
 
 ## Current focus
 
+- [ ] **Mobile web panel, artwork, Admin, and Account updates — owner review
+  pending.** Standard Glass panels and row lists, form/control panels, dialogs,
+  and Paper menus use the 22px Community post-card radius. Large Studio
+  artwork/video previews, Radio covers, release/item detail covers, and the
+  Home featured artwork use 22px. Compact picker rows remain 14px, other
+  floating/catalog artwork remains unchanged, and nested Community content
+  remains on its 22px content token. Studio and Admin first content start 16px
+  below the toolbar; Admin Users and Releases place their lists 16px below
+  search. The Admin Featured editor uses full-width artwork, centered 22px
+  release title and linked artist, the shared Select Release picker with
+  immediate update, and a 32px gap before Change Log. Account rows show only
+  icons, titles, and chevrons, with Settings above Log Out and Support in the
+  toolbar. CSS was regenerated; local 404px checks confirmed the shared insets,
+  featured artwork and typography, picker, and Change Log spacing. Typecheck,
+  targeted lint, and `git diff --check` passed. iOS has not changed.
 - [ ] **Mobile web Library collections — owner review pending.** The Library
   landing uses title-only account-style rows in the order Playlists, Releases,
   Creators, Tracks, followed by Recently Added with the eight latest saved
@@ -112,14 +127,14 @@ accepted iOS changes and device evidence in the active tasks below.
 - [ ] **Mobile web Studio overview and create actions — owner review pending.**
   Studio combines visible content in one panel, newest added first, with
   Video and Sample Pack subtitles. The mobile browser showed one panel with
-  20 rows and a 24px toolbar gap at 402 × 810. New Music, Video and Event
+  20 rows; its toolbar gap is now 16px to match Community. New Music, Video and Event
   forms use full-width Publish actions at the bottom. Event release selection
   uses the shared attachment row and picker. The discard dialog has equal
   buttons, 16px side insets and a red Discard action.
   Studio editor artwork starts 24px below the toolbar on mobile. New Music,
   Video and Event and existing Music and Video editors were measured locally.
-  Messages and Notifications panels and Admin summary cards also start at
-  24px. Admin card row and column gaps measured 8px at 402 × 810.
+  Messages and Notifications panels start at 24px. Admin summary cards now
+  start at 16px and retain 8px row and column gaps.
 
 - [ ] **Mobile web Studio attachments and scrolling — owner review pending.**
   Selected releases and videos now use the Community mention styling with
@@ -204,6 +219,32 @@ accepted iOS changes and device evidence in the active tasks below.
   Library hides books and games and offers Album, Single, Mixtape and EP
   alongside All Formats. Studio hides the overview metrics and book/game
   creation actions. Verify the signed Release build on iPhone 17.
+
+- [ ] **iOS Library collections and saved-track actions — owner review pending.**
+  Added Playlists, Releases, Creators and Tracks destinations, an eight-release
+  Recently Added shelf, creator sorting, and release filters for Album, Single,
+  EP and Mixtape. Tracks filters by Recently Added and All Creators. Release
+  and track menu actions use the existing saved-music RPCs. Release membership
+  and recency derive from saved tracks, including individually saved tracks.
+  Generic iOS app, unit-test and UI-test builds plus Swift syntax check passed.
+  Test execution and simulator UI review remain pending because CoreSimulator
+  is unavailable; no simulator was restarted. Web track menus say Save Track
+  for unsaved tracks; Tracks no longer filters by format. Focused ESLint and
+  web typecheck passed. The web Library navigation now exposes Playlists,
+  Releases and Tracks; the existing Creators collection implementation stays
+  available but is not linked there. Its Playlist icon is three horizontal
+  lines and its Track note stem joins the notehead. Recently Added uses the
+  same 44px centered heading box, 28px title line and 12px box-to-artwork gap
+  as Home shelves, matching the measured 20px linebox-to-artwork distance
+  despite Home's chevron control. Tracks now displays its title in the mobile
+  toolbar. Owner visual and behavior
+  review remains pending.
+
+- [ ] **Mobile web track-list action rail and Library row icons — review pending.**
+  Shared track-list overflow buttons use a 44px centered trailing column, so
+  their dots align under the toolbar filter/control. Playlist glyph lines are
+  vertically centered; the single-note stem overlaps its notehead. Verify
+  saved Tracks, playlist details and release-page track lists on mobile.
 
 - [ ] **Installed iPhone web app Home artwork — device review pending.**
   Home now requests 600px WebP covers for eligible public catalog items and

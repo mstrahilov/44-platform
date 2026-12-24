@@ -13,13 +13,13 @@ import { Ui44RowChevron, Ui44RowCopy } from '@/components/ui44/Rows';
 type YouLink = {
   href: string;
   label: string;
-  description: string;
-  icon: 'profile' | 'inbox' | 'studio' | 'support' | 'admin';
+  icon: 'profile' | 'inbox' | 'studio' | 'support' | 'settings' | 'admin';
 };
 
 type AccountIconName = YouLink['icon'] | 'logout' | 'albums' | 'creator' | 'tracks' | 'playlists';
 
 export function AccountIcon({ name }: { name: AccountIconName }) {
+  if (name === 'settings') return <span className="os-icon os-icon-settings" aria-hidden="true" />;
   const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...shared}>
@@ -31,8 +31,8 @@ export function AccountIcon({ name }: { name: AccountIconName }) {
       {name === 'logout' && <><path d="M15 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2" /><path d="M11 12h11m-4-4 4 4-4 4" /></>}
       {name === 'albums' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" /></>}
       {name === 'creator' && <><circle cx="12" cy="8" r="3.25" /><path d="M4.5 20c.35-4.2 2.8-6.5 7.5-6.5s7.15 2.3 7.5 6.5" /></>}
-      {name === 'tracks' && <><path d="M13 5v12" /><circle cx="9" cy="18" r="3.5" fill="currentColor" stroke="none" /></>}
-      {name === 'playlists' && <><path d="M4 5h12M4 10h12M4 15h8" /><path d="M16 14v7l6-3.5L16 14Z" /></>}
+      {name === 'tracks' && <g transform="translate(3 0)"><circle cx="9" cy="18" r="3.5" fill="currentColor" stroke="none" /><path d="M11.5 5v14" /></g>}
+      {name === 'playlists' && <path d="M4 7h16M4 12h16M4 17h16" />}
     </svg>
   );
 }
@@ -91,32 +91,27 @@ export function YouApp() {
     {
       href: profileHref,
       label: 'Profile',
-      description: 'View or edit your profile',
       icon: 'profile',
     },
     {
       href: '/inbox',
       label: 'Inbox',
-      description: 'View or send messages',
       icon: 'inbox',
     },
     {
       href: '/studio',
       label: 'Studio',
-      description: 'Publish and manage work',
       icon: 'studio',
     },
     ...(profile?.role === 'admin' ? [{
       href: '/admin',
       label: 'Admin',
-      description: 'Manage people and releases',
       icon: 'admin' as const,
     }] : []),
     {
-      href: '/support',
-      label: 'Support',
-      description: 'Get help with 44OS',
-      icon: 'support',
+      href: '/settings',
+      label: 'Settings',
+      icon: 'settings',
     },
   ];
 
@@ -141,7 +136,6 @@ export function YouApp() {
               <span className="you-navigation-icon" aria-hidden="true"><AccountIcon name={link.icon} /></span>
               <Ui44RowCopy className="you-navigation-copy">
                 <strong>{link.label}</strong>
-                <span>{link.description}</span>
               </Ui44RowCopy>
               <Ui44RowChevron className="you-navigation-chevron" />
             </>;
@@ -160,7 +154,6 @@ export function YouApp() {
             <span className="you-navigation-icon" aria-hidden="true"><AccountIcon name="logout" /></span>
             <Ui44RowCopy className="you-navigation-copy">
               <strong>Log Out</strong>
-              <span>Sign out of 44OS</span>
             </Ui44RowCopy>
             <Ui44RowChevron className="you-navigation-chevron" />
           </button>

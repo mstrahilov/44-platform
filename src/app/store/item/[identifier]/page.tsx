@@ -572,7 +572,7 @@ function ProductStoreDetail({
                 onPlay: () => toggleReleaseTrack(track),
                 actions: [
                   ...(user ? [favoriteTrackAction(track.id)] : []),
-                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Add Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
+                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Save Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
                   { id: 'queue', label: 'Add to Queue', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
                   { id: 'playlist', label: 'Add to Playlist', onSelect: () => openPlaylistPicker(track.id) },
                 ],
@@ -580,7 +580,7 @@ function ProductStoreDetail({
                   { id: 'play', label: 'Play', onSelect: () => toggleReleaseTrack(track), disabled: !track.audio_url },
                   { id: 'play-next', label: 'Play Next', onSelect: () => queueReleaseTrackNext(track), disabled: !track.audio_url },
                   { kind: 'divider', id: 'track-actions' },
-                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Add Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
+                  ...(user ? [{ id: 'saved-track', label: savedTrackIds.has(track.id) ? 'Remove Track' : 'Save Track', onSelect: () => { void saveTrack(track.id); }, disabled: !track.audio_url }] : []),
                   { id: 'creator', label: 'View Creator', href: creatorTabLink },
                 ]),
               };

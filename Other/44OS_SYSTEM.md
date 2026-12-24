@@ -90,9 +90,10 @@ Calendar, Admin, Team, Search, Support, Inbox, Orders, Account, and public
 profiles. `Item` is the permanent domain noun. The canonical database table is
 `catalog_items`, and the universal identifier is `item_id`.
 
-Mobile web Discover excludes Books and Games. Mobile Library excludes them
-and offers Album, Single, Mixtape and EP format filters alongside All Formats.
-Assets remain available in All Formats. Mobile Studio offers Add Music,
+Mobile web Discover excludes Books and Games. Mobile Library excludes them.
+Releases offer All Formats, Album, Single, EP and Mixtape filters; Tracks offer
+Recently Added and All Creators filters. Assets remain available in All Formats.
+Mobile Studio offers Add Music,
 Add Video, Add Asset and Add Event. Desktop presentation remains separate.
 The archived free book catalog has no active Library entries or entitlements
 after the guarded retirement migration. Catalog and entitlement history remain.
@@ -197,10 +198,10 @@ and open comparisons for each surface.
 | --- | --- | --- | --- |
 | Toolbar and primary navigation | `src/components/Topbar.tsx`, `src/components/MobileToolbar.tsx` | `44OS/DesignSystem/OSAppHeader.swift`, `44OS/DesignSystem/OSDesignSystem.swift` | Same destinations and action intent; browser-responsive controls versus native navigation/materials. |
 | Artwork cards and item details | `src/components/PublicArtwork.tsx`, `src/app/store/item/[identifier]/page.tsx`, `src/components/LibraryItemDetail.tsx` | `44OS/Features/Home/HomeContent.swift`, `44OS/Features/Item/ItemDetailView.swift`, `44OS/Features/Library/LibraryItemDetailView.swift` | Digital catalog artwork, including books, uses the square artwork family across cards, item details, and Studio upload surfaces; physical merchandise retains its portrait treatment. Verify metadata, actions, and ambient treatment per state. |
-| Track lists and playlists | `src/components/PlaylistTrackList.tsx`, `src/components/PlaylistApp.tsx`, `src/components/SavedTracksLibrary.tsx` | `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Item/ItemDetailView.swift` | Same track identity, artist navigation, row actions, and playlist editing outcome; native menus and web hover/focus affordances may differ. |
+| Track lists and playlists | `src/components/PlaylistTrackList.tsx`, `src/components/PlaylistApp.tsx`, `src/components/SavedTracksLibrary.tsx` | `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Item/ItemDetailView.swift` | Same track identity, artist navigation, row actions, and playlist editing outcome; native menus and web hover/focus affordances may differ. On mobile web, the track-row overflow action center aligns with the 44px trailing toolbar control rail. |
 | Community and profiles | `src/app/community/page.tsx`, `src/app/community/thread/[id]/page.tsx`, `src/app/profile/[username]/page.tsx` | `44OS/Features/Community/CommunityView.swift`, `44OS/Features/Profile/PublicProfileView.swift` | Same post, mention, follow/message, and profile-navigation intent; record permissions and mutation/error states. |
 | Notifications | `src/app/notifications/page.tsx` | `44OS/Features/Notifications/NotificationView.swift` | Same notification meaning, read state, destination, and achievement/community presentation; device alert delivery is platform-specific. |
-| Library | `src/components/LibraryApp.tsx`, `src/components/LibraryCollectionPages.tsx`, `src/components/SavedTracksLibrary.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Library/PlaylistDetailView.swift` | Web Library separates Playlists, Releases, Creators, and Tracks into dedicated views. Releases include visible saved music releases and releases represented by saved tracks. Creators derive from those saved releases; Tracks displays individual saved tracks. The iOS Library remains its existing unified collection until web review and native parity are scheduled. |
+| Library | `src/components/LibraryApp.tsx`, `src/components/LibraryCollectionPages.tsx`, `src/components/SavedTracksLibrary.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Library/PlaylistDetailView.swift` | The web Library navigation exposes Playlists, Releases, and Tracks. Releases include visible saved music releases and releases represented by saved tracks; Tracks displays individual saved tracks. Creator filtering remains available within collections. The existing Creators collection implementation is retained but is not exposed in the Library navigation. The iOS Library remains its existing unified collection until web review and native parity are scheduled. |
 | Radio | `src/app/radio/page.tsx`, `src/components/Topbar.tsx` | `44OS/Features/Radio/RadioView.swift` | Same synchronized station and now-playing meaning. Web uses a play/stop control on the left and a three-dot context menu on the right containing Add to Playlist and Share; on mobile, artwork uses a 64px side rail and the current title stays on one line with the shared overflow-scroll treatment. Native button/menu presentation may differ. |
 
 Studio is a creator catalog-management surface, not an analytics dashboard. Its
@@ -344,12 +345,13 @@ material overrides keep their purpose-specific recipes.
 
 Community post cards and the New Post composer use the same semantic panel
 border: one CSS pixel/point at 14% in both appearances. Mobile web uses this
-small radius hierarchy: 11px artwork/media, 12px nested fields, 14px compact
-nested surfaces, 16px system surfaces, 22px content/social surfaces, 999px
-pills, and 50px circles. Community post cards and the composer editor use the
-22px content radius; Attach Image and Mention Release controls use 14px; all
-artwork, uploaded images, and featured media use 11px; ordinary system panels
-use 16px.
+small radius hierarchy: 12px nested fields, 14px compact nested surfaces,
+18px floating artwork, and 22px system, content/social, and large hero/upload
+surfaces, plus 999px pills and 50px circles. Community post cards and the
+composer editor use the 22px content radius; ordinary mobile-web Glass and
+Paper panels, large Studio artwork/video previews, Radio artwork, and release
+heroes use that same 22px radius. Attach Image and Mention Release controls use
+14px. Catalog/profile artwork remains in its separate radius family.
 These surfaces have no shadow. The composer editor and controls use the
 recessed input fill. Artwork/media is borderless when an image is present;
 empty upload and fallback artwork targets retain a one-pixel hairline so their

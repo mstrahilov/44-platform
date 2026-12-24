@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/useAuth';
 import { creatorHref } from '@/lib/platform';
 import { isSavedMusicContractMissing, listSavedMusicReleases, type SavedMusicRelease } from '@/lib/domain/library';
 import { listPlaylists, type Playlist } from '@/lib/domain/playlists';
+import { mobileMusicFormat, type MobileMusicFormat } from '@/lib/mobileCatalog';
 
 function CreatePlaylistIcon() {
   return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
@@ -29,14 +30,15 @@ export function SavedReleasesLibrary() {
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [sortMode, setSortMode] = useState<'release-date' | 'recently-added'>('recently-added');
+  const [formatFilter, setFormatFilter] = useState<MobileMusicFormat | 'all'>('all');
   const [creatorFilter, setCreatorFilter] = useState('all');
   const creators = useMemo(() => [...new Set(releases.map(release => release.product.creators?.display_name || release.product.creator || '').filter(Boolean))].sort((left, right) => left.localeCompare(right)), [releases]);
   const effectiveCreator = creatorFilter !== 'all' && creators.includes(creatorFilter) ? creatorFilter : 'all';
-  const sortedReleases = useMemo(() => [...releases].filter(release => effectiveCreator === 'all' || (release.product.creators?.display_name || release.product.creator) === effectiveCreator).sort((left, right) => {
+  const sortedReleases = useMemo(() => [...releases].filter(release => (formatFilter === 'all' || mobileMusicFormat(release.product) === formatFilter) && (effectiveCreator === 'all' || (release.product.creators?.display_name || release.product.creator) === effectiveCreator)).sort((left, right) => {
     if (sortMode === 'release-date') return (right.product.release_date || '').localeCompare(left.product.release_date || '') || right.saved_at.localeCompare(left.saved_at);
     return right.saved_at.localeCompare(left.saved_at);
-  }), [effectiveCreator, releases, sortMode]);
-  const filtersActive = sortMode !== 'recently-added' || effectiveCreator !== 'all';
+  }), [effectiveCreator, formatFilter, releases, sortMode]);
+  const filtersActive = sortMode !== 'recently-added' || formatFilter !== 'all' || effectiveCreator !== 'all';
   useTopbarTitle('Releases');
   useTopbarBack({ href: '/library', label: 'Library', alwaysNavigate: true });
   useCollectionFilterToolbar('Filter Releases', filtersActive);
@@ -58,6 +60,7 @@ export function SavedReleasesLibrary() {
     <FilterPopover label="Filter Releases" active={filtersActive} hideTrigger popoverClassName="store-filter-popover">
       {({ close }) => <>
         <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-sort" aria-hidden="true" /><StoreFilterSelect ariaLabel="Sort by" value={sortMode} active={sortMode !== 'recently-added'} onChange={value => { setSortMode(value as typeof sortMode); close(); }} options={[{ value: 'recently-added', label: 'Recently Added' }, { value: 'release-date', label: 'Release Date' }]} /></span></label>
+        <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-format" aria-hidden="true" /><StoreFilterSelect ariaLabel="Format" value={formatFilter} active={formatFilter !== 'all'} onChange={value => { setFormatFilter(value as typeof formatFilter); close(); }} options={[{ value: 'all', label: 'All Formats' }, ...(['Album', 'Single', 'EP', 'Mixtape'] as const).map(format => ({ value: format, label: format }))]} /></span></label>
         <label className="store-filter-group store-filter-group-inline"><span className="store-filter-select-row"><span className="os-icon os-icon-filter-creator" aria-hidden="true" /><StoreFilterSelect ariaLabel="Creator" value={effectiveCreator} active={effectiveCreator !== 'all'} onChange={value => { setCreatorFilter(value); close(); }} options={[{ value: 'all', label: 'All Creators' }, ...creators.map(creator => ({ value: creator, label: creator }))]} /></span></label>
       </>}
     </FilterPopover>

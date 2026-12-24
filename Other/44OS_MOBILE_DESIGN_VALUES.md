@@ -47,13 +47,14 @@ Sources: [canonical CSS](../src/styles/44-ui/canonical-system.css),
 
 | Surface | Web radius | Notes |
 | --- | ---: | --- |
-| System panels and paper menus | 16 | Ordinary Glass and Paper panels. |
+| System panels and paper menus | 22 | Ordinary Glass and Paper panels; matches Community post cards. |
 | Content and social panels | 22 | Community posts, thread surfaces and the New Post editor. |
 | Compact nested surfaces | 14 | Mention cards, picker rows and the reply button. |
+| Large hero and Studio upload artwork | 22 | Release/item detail covers, Radio cover, Studio music/event artwork and video thumbnail preview. |
 | Mobile text and select fields | 12 | Mobile field token overrides the 16px base field token. |
 | Panel direct artwork | 8 | Studio and Admin row artwork, picker and composer media. |
 | Nested panel artwork | 8 | Release artwork inside a mention card or another panel. |
-| Floating artwork | 18 | Catalog tiles, Studio placeholders, item and Radio hero covers. |
+| Floating artwork | 18 | Other floating artwork surfaces; large item/Radio heroes and Studio upload previews use the dedicated 22px family. |
 | Community post image attachments | 18 | Independently tunable from floating artwork. |
 | Circular avatars and icon controls | Circle | Use a circular shape sized to the control. |
 | Pills | 999 or fully rounded | Search, segmented controls and pill actions. |

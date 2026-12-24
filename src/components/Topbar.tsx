@@ -39,6 +39,12 @@ const IconToolbarSearch = () => (
     <path d="m16 16 5 5" />
   </svg>
 );
+const IconToolbarHelp = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8.9 8.8a3.2 3.2 0 1 1 5.3 2.4c-1.15.9-2.2 1.55-2.2 3.35" />
+    <circle cx="12" cy="17.7" r="1" fill="currentColor" stroke="none" />
+  </svg>
+);
 const IconCart = () => (
   <svg width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 4h2.4l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h7.2a1.6 1.6 0 0 0 1.6-1.2L19.5 7H6.2" />
@@ -469,7 +475,7 @@ export function Topbar() {
   const isSavedTracksPage = pathname === '/library/tracks';
   const isPlaylistDetailPage = /^\/library\/playlists\/[^/]+$/.test(pathname) && !isNewPlaylist;
   const playlistTrackPickerHref = back?.href ?? '/library';
-  const mobileTopbarTitle = isPlaylistDetailPage || isSavedTracksPage || pathname === '/radio' ? '' : toolbarTitle ?? (isNewCommunityPost ? (isEditingCommunityPost ? 'Edit Post' : 'New Post') : isNewPlaylist ? 'New Playlist' : isPlaylistTrackPicker ? 'Add Track' : getMobileTopbarTitle(pathname));
+  const mobileTopbarTitle = isPlaylistDetailPage || pathname === '/radio' ? '' : toolbarTitle ?? (isNewCommunityPost ? (isEditingCommunityPost ? 'Edit Post' : 'New Post') : isNewPlaylist ? 'New Playlist' : isPlaylistTrackPicker ? 'Add Track' : getMobileTopbarTitle(pathname));
   const isCommunityRoot = pathname === '/community';
   const isCommunitySurface = pathname === '/community' || (pathname.startsWith('/community/') && pathname !== '/community/new' && !pathname.startsWith('/community/thread/'));
   const isAccountRoot = pathname === '/you';
@@ -679,8 +685,8 @@ export function Topbar() {
       <IconPlus />
     </button>
   ) : isAccountRoot ? (
-    <Link href="/settings" className="ui44-symbol-button" aria-label="Settings" title="Settings">
-      <span className="os-icon os-icon-settings os-icon-sm" aria-hidden="true" />
+    <Link href="/support" className="ui44-symbol-button" aria-label="Support" title="Support">
+      <IconToolbarHelp />
     </Link>
   ) : isDetailRoute && overflowActions?.length ? (
     <button type="button" className="ui44-symbol-button" aria-label="More actions" title="More actions" aria-expanded={overflowOpen} onClick={() => setOverflowOpen(open => !open)}>

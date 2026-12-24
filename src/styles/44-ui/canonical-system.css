@@ -255,13 +255,13 @@ body:is(.theme-dark, .theme-light) .notification-swipe-row .notification-page-ro
 @media (max-width: 768px) {
   .ui44-panel-paper,
   .ui44-panel-glass {
-    border-radius: 16px;
+    border-radius: var(--44ui-radius-content);
   }
 
   :root,
   body.theme-light,
   body.theme-dark {
-    --44ui-paper-panel-radius: 16px;
+    --44ui-paper-panel-radius: var(--44ui-radius-content);
   }
 }
 
@@ -415,8 +415,11 @@ body.playlist-detail-route .view-hub {
 }
 
 .library-recently-added > h2 {
+  display: flex;
+  align-items: center;
+  min-height: var(--44ui-control-height);
   margin: 0;
-  font: 700 22px/26px var(--44ui-font-app);
+  font: 700 22px/28px var(--44ui-font-app);
   letter-spacing: 0;
 }
 
@@ -608,7 +611,7 @@ body.playlist-detail-route .view-hub {
 }
 
 .playlist-detail-page .playlist-track-row {
-  grid-template-columns: 28px minmax(0, 1fr) 40px;
+  grid-template-columns: 28px minmax(0, 1fr) 44px;
   gap: 4px;
   min-height: 54px;
   padding: 0;
@@ -634,7 +637,7 @@ body.playlist-detail-route .view-hub {
 
 .playlist-detail-page .playlist-shared-track-list .playlist-track-row {
   position: relative;
-  grid-template-columns: 28px minmax(0, 1fr) 40px;
+  grid-template-columns: 28px minmax(0, 1fr) 44px;
   gap: 4px;
   min-height: 62px;
   cursor: default;
@@ -669,9 +672,9 @@ body.playlist-detail-route .view-hub {
 .playlist-shared-track-list .playlist-track-more {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  width: 40px;
-  min-width: 40px;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -700,7 +703,7 @@ body.playlist-detail-route .view-hub {
 
 .playlist-detail-page .playlist-track-more {
   color: var(--os-text-primary);
-  text-align: right;
+  text-align: center;
 }
 .playlist-remove-button,
 .playlist-reorder-button,
@@ -2231,6 +2234,7 @@ body.theme-light {
   --44ui-radius-artwork-nested: 8px;
   --44ui-radius-artwork-community: 18px;
   --44ui-radius-artwork-floating: 18px;
+  --44ui-radius-artwork-hero: 22px;
   --44ui-radius-catalog-artwork: 10px;
   --44ui-radius-artwork: var(--44ui-radius-artwork-floating);
   --44ui-radius-compact: 14px;
@@ -5696,7 +5700,7 @@ body:is(.theme-dark, .theme-light) .ui44-panel.ui44-panel-overflow-visible {
 
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .ui44-panel.ui44-panel-glass {
-    border-radius: 16px;
+    border-radius: var(--44ui-radius-glass);
   }
 }
 
@@ -6743,6 +6747,7 @@ body:is(.theme-dark, .theme-light) .music-player-sheet {
   :root,
   body.theme-light,
   body.theme-dark {
+    --44ui-radius-system: var(--44ui-radius-content);
     --44ui-page-inset: 16px;
     --44ui-section-gap: 32px;
     --44ui-header-content-gap: 16px;
@@ -12688,7 +12693,7 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
   body:is(.theme-dark, .theme-light)
     .dashboard-page.admin-page:has(> .app-header.admin-page-header)
     > .dashboard-overview-grid {
-    margin-top: 24px !important;
+    margin-top: 16px !important;
     gap: 8px !important;
   }
 
@@ -12705,7 +12710,7 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
   body:is(.theme-dark, .theme-light)
     .dashboard-page:has(> .app-header.studio-page-header)
     > .studio-catalog-sections {
-    margin-top: 24px;
+    margin-top: 16px;
   }
 }
 
@@ -12854,7 +12859,7 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list {
 
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row {
   position: relative;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  grid-template-columns: 40px minmax(0, 1fr) 44px;
   gap: 0;
   min-height: 62px;
   padding: 0;
@@ -13000,9 +13005,9 @@ body:is(.theme-dark, .theme-light) .playlist-shared-track-list .view-track-numbe
 body:is(.theme-dark, .theme-light) .playlist-shared-track-list .view-track-more {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  width: 40px;
-  min-width: 40px;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -13036,7 +13041,7 @@ body:is(.theme-dark, .theme-light) .view-album-header .library-creator-chip {
 
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .playlist-shared-track-list .playlist-track-row {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-columns: 40px minmax(0, 1fr) 44px;
     gap: 0;
   }
 
@@ -13891,7 +13896,7 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     min-height: 0;
     display: block;
     aspect-ratio: 1;
-    border-radius: 18px;
+    border-radius: var(--44ui-radius-artwork-hero);
     box-shadow: none;
   }
 
@@ -13901,7 +13906,7 @@ body:has(.social-profile-page[data-profile-background-ready="true"]) .app-shell 
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    border-radius: 18px;
+    border-radius: var(--44ui-radius-artwork-hero);
   }
 
   body:is(.theme-dark, .theme-light) .store-home-page .discover-feature-shade {
@@ -14529,32 +14534,33 @@ body:is(.theme-dark, .theme-light)
     border-radius: var(--44ui-radius-artwork-nested) !important;
   }
 
-  /* Floating artwork has no containing panel: detail heroes, catalog tiles,
-     Home/Library media, Studio placeholders, and Admin previews. */
+  /* Smaller floating artwork remains in its existing family. Large hero and
+     Studio upload/preview artwork use a separate radius below. */
   body:is(.theme-dark, .theme-light)
     :is(
-      .view-album-cover,
-      .radio-hero .radio-hero-cover,
       .product-tile-art:not(.ui44-catalog-art),
-      .store-home-page .discover-feature,
       .library-video-card-artwork,
       .studio-visual-video-artwork,
-      .studio-artwork-surface,
       .playlist-tile-art,
       .playlist-catalog-art,
-      .admin-home-preview img,
-      .admin-home-preview-empty,
-      .admin-content-detail-page .view-album-cover,
       .admin-social-capture-artwork
     ) {
     border-radius: var(--44ui-radius-artwork-floating) !important;
   }
 
-/* Item and Radio heroes are artwork surfaces too; keep the shared 11px radius
-   on desktop as well as mobile so the cover treatment is system-wide. */
+/* Large release/item and Radio heroes share their radius with the Studio
+   artwork upload and video preview surfaces. */
 body:is(.theme-dark, .theme-light)
-  :is(.view-album-cover, .radio-hero .radio-hero-cover) {
-  border-radius: var(--44ui-radius-artwork-floating) !important;
+  :is(
+    .view-album-cover,
+    .radio-hero .radio-hero-cover,
+    .studio-artwork-surface,
+    .studio-video-preview-surface,
+    .admin-home-preview img,
+    .admin-home-preview-empty,
+    .store-home-page .discover-feature
+  ) {
+  border-radius: var(--44ui-radius-artwork-hero) !important;
 }
 
 /* CatalogCard and library tiles share this artwork class. Keep their radius
@@ -14619,11 +14625,11 @@ body:is(.theme-dark, .theme-light)
   }
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page {
-    padding-top: 24px !important;
+    padding-top: 0 !important;
   }
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page > .studio-catalog-sections {
-    margin-top: 0 !important;
+    margin-top: 16px !important;
   }
 
   body:is(.theme-dark, .theme-light) .studio-discard-dialog .os-modal-actions > .os-button-danger {
@@ -14777,6 +14783,68 @@ body:is(.theme-dark, .theme-light) .library-playlist-create-art {
     gap: 16px;
   }
 
+  /* Admin child routes share the same toolbar opening rail as Community.
+     Users and Releases place a search before the list, so keep a separate
+     16px gap between those two surfaces as well. */
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-page > .app-header + * {
+    margin-top: 16px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-users-page {
+    row-gap: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page {
+    row-gap: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page > .dashboard-section + .dashboard-section {
+    margin-top: 32px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    text-align: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview img,
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-empty {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--44ui-radius-artwork-hero);
+    object-fit: cover;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-copy {
+    text-align: center;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-copy h2,
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-copy p {
+    margin: 0;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-copy p {
+    margin-top: 4px;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-home-page .admin-home-preview-copy h2 {
+    font-size: 22px;
+    line-height: 27px;
+    font-weight: 700;
+  }
+
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-users-page > .admin-users-search {
+    margin-top: 16px !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .dashboard-page.admin-users-page > .admin-users-results {
+    margin-top: 16px !important;
+  }
+
   body:is(.theme-dark, .theme-light) .dashboard-page .studio-overview-row {
     gap: 16px;
     padding: 16px;
@@ -14805,7 +14873,6 @@ body:is(.theme-dark, .theme-light)
    while preserving full-bleed routes and compact control internals. */
 @media (max-width: 768px) {
   body:is(.theme-dark, .theme-light) .item-community-empty-state,
-  body:is(.theme-dark, .theme-light) .admin-home-editor,
   body:is(.theme-dark, .theme-light) .admin-content-metadata-rows,
   body:is(.theme-dark, .theme-light) .admin-detail-group {
     padding: 16px;
@@ -14843,16 +14910,16 @@ body:is(.theme-dark, .theme-light)
     padding: 16px 0 max(16px, env(safe-area-inset-bottom));
   }
 
-  /* Track rows keep the established 16px outer rail and right-aligned action
-     column. The index is a true leading column, with an explicit 16px gap to
-     the title/artist copy and one centered anchor for every track number. */
+  /* Track rows keep the established 16px outer rail and align the action
+     column with the toolbar control above. The index is a true leading
+     column, with an explicit 16px gap to the title/artist copy. */
   body:is(.theme-dark, .theme-light)
     .playlist-shared-track-list
     .playlist-track-row {
     /* `2ch` is the measured width of two tabular digits in the active track
        font. Keep that stable leading width for 1–99 and put the requested 16px
        gap after the numeral. */
-    grid-template-columns: 2ch minmax(0, 1fr) 40px;
+    grid-template-columns: 2ch minmax(0, 1fr) 44px;
     column-gap: 16px;
   }
 
