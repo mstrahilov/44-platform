@@ -12718,13 +12718,6 @@ body:is(.theme-dark, .theme-light) .search-page .search-post-results.community-a
     margin-top: 32px !important;
   }
 
-  /* Studio opens on Music now that the analytics summary cards are removed;
-     preserve the same toolbar-to-first-content opening rail. */
-  body:is(.theme-dark, .theme-light)
-    .dashboard-page:has(> .app-header.studio-page-header)
-    > .studio-catalog-sections {
-    margin-top: 16px;
-  }
 }
 
 /* One text-action recipe: OS44Button (including links/Ui44Button) and legacy
@@ -14639,10 +14632,11 @@ body:is(.theme-dark, .theme-light)
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page {
     padding-top: 0 !important;
+    row-gap: 16px !important;
   }
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page > .studio-stats-grid {
-    margin-top: 16px;
+    margin-top: 16px !important;
     gap: 8px;
   }
 

@@ -17,6 +17,9 @@ and maintenance rules live in [System](44OS_SYSTEM.md).
 - Restored Creators to the Library landing and reused the Home horizontal
   release shelf for Recently Added, showing eight latest saved releases with
   exactly two covers visible at a time.
+- A follow-up Studio screenshot showed the parent dashboard grid gap stacking
+  with the card-to-list margin. Mobile Studio now has a 16px toolbar-to-card
+  inset and a 32px card-to-list gap. Local visual confirmation remains open.
 - Restored the Settings toolbar icon/link and Support row in Account. Local
   source checks and owner visual review remain pending. No production changes
   were made.

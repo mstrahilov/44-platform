@@ -30,8 +30,10 @@ accepted iOS changes and device evidence in the active tasks below.
   releases, with exactly two covers in the visible viewport. Studio shows
   Total Plays and Total Saves; Total Saves uses a durable event table and
   requires owner-applied migration `20261225010000_creator_lifetime_save_metrics.sql`.
-  Studio's catalog list sits 16px below the stat cards. Final checks are
-  pending. iOS has not changed.
+  Studio starts the stat cards 16px below the toolbar, matching Community, and
+  keeps the catalog list 32px below the cards. Its hidden mobile page header
+  requires an explicit top margin on the stats grid.
+  Final checks are pending. iOS has not changed.
 - [ ] **Mobile web Library collections — owner review pending.** The Library
   landing uses title-only account-style rows in the order Playlists, Releases,
   Creators, Tracks, followed by Recently Added with the eight latest saved
