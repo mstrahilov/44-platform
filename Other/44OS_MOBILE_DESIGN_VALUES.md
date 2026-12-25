@@ -169,7 +169,7 @@ Sources: [Social](../src/components/Social.tsx),
 
 | Surface | Mobile treatment |
 | --- | --- |
-| Studio overview | Music starts at the top of the catalog section. No Library Saves or Total Plays cards. 8px between overview cards. |
+| Studio overview | Total Plays and Total Saves cards sit 16px below the toolbar content rail, with 16px before the catalog list. Two cards use an 8px gap. |
 | Admin overview | 16px between cards in both directions. |
 | Studio create and edit | 16px between toolbar and artwork on music, video, book, asset, game and event forms. |
 | Studio and Admin artwork rows | 56px artwork, 16px mobile inset and 16px artwork to text gap. Trailing chevron uses the shared 26px affordance where applicable. |

@@ -204,9 +204,15 @@ and open comparisons for each surface.
 | Library | `src/components/LibraryApp.tsx`, `src/components/LibraryCollectionPages.tsx`, `src/components/SavedTracksLibrary.tsx`, `src/components/PlaylistApp.tsx` | `44OS/Features/Library/LibraryView.swift`, `44OS/Features/Library/LibraryExperienceViews.swift`, `44OS/Features/Library/PlaylistDetailView.swift` | The web Library navigation exposes Playlists, Releases, and Tracks. Releases include visible saved music releases and releases represented by saved tracks; Tracks displays individual saved tracks. Creator filtering remains available within collections. The existing Creators collection implementation is retained but is not exposed in the Library navigation. The iOS Library remains its existing unified collection until web review and native parity are scheduled. |
 | Radio | `src/app/radio/page.tsx`, `src/components/Topbar.tsx` | `44OS/Features/Radio/RadioView.swift` | Same synchronized station and now-playing meaning. Web uses a play/stop control on the left and a three-dot context menu on the right containing Add to Playlist and Share; on mobile, artwork uses a 64px side rail and the current title stays on one line with the shared overflow-scroll treatment. Native button/menu presentation may differ. |
 
-Studio is a creator catalog-management surface, not an analytics dashboard. Its
-opening content begins with the Music section; library-save and total-play
-summary metrics are not rendered or queried by the Studio overview.
+Studio's web overview displays Total Plays and Total Saves for creator-owned
+Items. Total Plays counts append-only `item_play_events` through the
+authenticated `get_creator_total_plays()` RPC. Total Saves counts append-only
+`item_save_events` through `get_creator_total_saves()`; removing a saved Item
+from a member's Library does not decrement the count, and saving it again adds
+another event. The initial event backfill uses currently present free
+`library_entries`; historical saves deleted before the event table existed
+cannot be reconstructed. The native Studio overview does not currently show
+these metrics.
 
 ### Standard mobile web catalog filter
 

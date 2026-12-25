@@ -22,10 +22,16 @@ accepted iOS changes and device evidence in the active tasks below.
   search. The Admin Featured editor uses full-width artwork, centered 22px
   release title and linked artist, the shared Select Release picker with
   immediate update, and a 32px gap before Change Log. Account rows show only
-  icons, titles, and chevrons, with Settings above Log Out and Support in the
-  toolbar. CSS was regenerated; local 404px checks confirmed the shared insets,
-  featured artwork and typography, picker, and Change Log spacing. Typecheck,
-  targeted lint, and `git diff --check` passed. iOS has not changed.
+  icons, titles, and chevrons, with Support above Log Out and Settings in the
+  toolbar. The Library landing includes Playlists, Releases, Creators, and
+  Tracks; Creators opens the saved-creator circle grid. Localhost is running
+  on port 3000 for owner review. Recently Added uses the same horizontal
+  release shelf and swipe behavior as Home, showing the eight latest saved
+  releases, with exactly two covers in the visible viewport. Studio shows
+  Total Plays and Total Saves; Total Saves uses a durable event table and
+  requires owner-applied migration `20261225010000_creator_lifetime_save_metrics.sql`.
+  Studio's catalog list sits 16px below the stat cards. Final checks are
+  pending. iOS has not changed.
 - [ ] **Mobile web Library collections — owner review pending.** The Library
   landing uses title-only account-style rows in the order Playlists, Releases,
   Creators, Tracks, followed by Recently Added with the eight latest saved

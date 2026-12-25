@@ -109,9 +109,9 @@ export function YouApp() {
       icon: 'admin' as const,
     }] : []),
     {
-      href: '/settings',
-      label: 'Settings',
-      icon: 'settings',
+      href: '/support',
+      label: 'Support',
+      icon: 'support',
     },
   ];
 

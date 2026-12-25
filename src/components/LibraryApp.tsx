@@ -6,7 +6,7 @@ import { Ui44RowChevron } from '@/components/ui44/Rows';
 import { Ui44RowCopy } from '@/components/ui44/Rows';
 import { Ui44Panel } from '@/components/ui44/Spacing';
 import { AccountIcon } from '@/components/YouApp';
-import { HubHero, PageShell, RouteLoading, EmptyMessage } from '@/components/Ui';
+import { EmptyMessage, HubHero, PageShell, ProductGrid, RouteLoading, SectionHeader } from '@/components/Ui';
 import { PublicArtwork, CATALOG_ARTWORK_SIZES } from '@/components/PublicArtwork';
 import { useAuth } from '@/lib/useAuth';
 import { listSavedMusicReleases, type SavedMusicRelease } from '@/lib/domain/library';
@@ -14,6 +14,7 @@ import { listSavedMusicReleases, type SavedMusicRelease } from '@/lib/domain/lib
 const libraryViews = [
   { title: 'Playlists', href: '/library/playlists', icon: 'playlists' },
   { title: 'Releases', href: '/library/releases', icon: 'albums' },
+  { title: 'Creators', href: '/library/creators', icon: 'creator' },
   { title: 'Tracks', href: '/library/tracks', icon: 'tracks' },
 ] as const;
 
@@ -48,13 +49,13 @@ export default function LibraryApp() {
       </Link>)}
     </Ui44Panel>
     {releasesLoadedFor === user.id && recentReleases.length ? <section className="library-recently-added" aria-labelledby="library-recently-added-title">
-      <h2 id="library-recently-added-title">Recently Added</h2>
-      <div className="app-grid ui44-catalog-grid">
+      <SectionHeader title="Recently Added" />
+      <ProductGrid className="store-mobile-shelf">
         {recentReleases.map(release => <Link className="product-tile ui44-catalog-card" href={`/library/music/${release.item_id}`} key={release.item_id}>
           <span className="product-tile-art product-tile-art-square ui44-catalog-art">{release.product.cover_url || release.product.hero_url ? <PublicArtwork src={release.product.cover_url || release.product.hero_url || ''} alt="" sizes={CATALOG_ARTWORK_SIZES} /> : null}</span>
           <span className="product-tile-info ui44-catalog-copy"><span className="product-tile-title ui44-catalog-title ui44-catalog-title-single-line">{release.product.title}</span><span className="product-tile-subtitle ui44-catalog-subheadline">{release.product.creators?.display_name || release.product.creator || '44 Creator'}</span></span>
         </Link>)}
-      </div>
+      </ProductGrid>
     </section> : null}
   </main></PageShell>;
 }

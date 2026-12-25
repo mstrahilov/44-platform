@@ -4,6 +4,34 @@ Updated: 2026-12-24. Completed significant changes and their supporting evidence
 Open work and research live in [Milestones](44OS_MILESTONES.md); stable contracts
 and maintenance rules live in [System](44OS_SYSTEM.md).
 
+## 2026-12-25 — Mobile web Studio metrics and Library shelf
+
+- Restored Studio Total Plays and Total Saves cards. Total Plays uses the
+  existing creator-wide playback RPC. Git history showed that the old “Library
+  Saves” value counted current `library_entries`, so it decreased when a
+  member removed a save. Added an append-only `item_save_events` migration and
+  owner-scoped total-saves RPC; current free Library entries seed the baseline,
+  and future saves remain counted after removal. Missing RPCs render as a dash
+  without failing the Studio overview. The migration must be applied in
+  Supabase before Total Saves displays a value.
+- Restored Creators to the Library landing and reused the Home horizontal
+  release shelf for Recently Added, showing eight latest saved releases with
+  exactly two covers visible at a time.
+- Restored the Settings toolbar icon/link and Support row in Account. Local
+  source checks and owner visual review remain pending. No production changes
+  were made.
+
+## 2026-12-24 — Mobile web Account destinations and Library shelf
+
+- Restored Settings to the Account toolbar with the existing Settings icon and
+  returned Support to the Account row list with its circled question-mark icon.
+- Added Creators back to the Library collection rows; its existing page shows
+  saved creators as a two-column circle-avatar list. Recently Added now uses
+  the Home horizontal release shelf styling and swipe behavior for the latest
+  eight saved releases.
+- Localhost is running at port 3000 for owner review. No production deployment
+  was made.
+
 ## 2026-12-24 — Mobile web standard panel radius
 
 - Changed the mobile system radius token to 22px for standard Glass panels and

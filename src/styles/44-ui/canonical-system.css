@@ -5349,6 +5349,19 @@ body:is(.theme-dark, .theme-light) .ui44-catalog-card:focus-visible .ui44-catalo
     grid-auto-columns: calc((100% - 12px) / 2);
     gap: var(--44ui-discover-shelf-gap, 12px);
   }
+
+  /* Library Recently Added uses the same two-card horizontal shelf as Home,
+     but stays clipped to the Library page's inset so a third cover never
+     peeks into the initial view. */
+  body:is(.theme-dark, .theme-light) .library-home-page .library-recently-added .store-mobile-shelf.app-grid {
+    width: 100%;
+    margin-inline: 0;
+    padding: 0 0 4px;
+    grid-auto-columns: calc((100% - 14px) / 2);
+    gap: 14px;
+    scroll-padding-inline: 0;
+    scroll-snap-type: inline mandatory;
+  }
 }
 
 @media (max-width: 420px) {
@@ -14626,6 +14639,21 @@ body:is(.theme-dark, .theme-light)
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page {
     padding-top: 0 !important;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-page > .studio-stats-grid {
+    margin-top: 16px;
+    gap: 8px;
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-page .studio-metric-card {
+    min-height: 112px;
+    padding: 16px;
+    border-radius: var(--44ui-radius-system);
+  }
+
+  body:is(.theme-dark, .theme-light) .studio-mobile-page .studio-metric-label {
+    white-space: normal;
   }
 
   body:is(.theme-dark, .theme-light) .studio-mobile-page > .studio-catalog-sections {

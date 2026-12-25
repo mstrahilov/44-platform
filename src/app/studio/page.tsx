@@ -13,7 +13,7 @@ import { comparePublicCatalogItems, type Product } from '@/lib/products';
 import { getProductExperience } from '@/lib/experience';
 import { isCreatorProfile, loadStudioProfile, type StudioProfile } from '@/lib/studioProfiles';
 import { STUDIO_CATALOG_SECTIONS } from '@/lib/studioCatalog';
-import { getCreatorCatalogOverview, listCreatorSubmissionStatuses, type StudioCatalogHealth, type StudioSubmissionStatus } from '@/lib/domain/studio';
+import { getCreatorCatalogOverview, getCreatorTotalPlays, getCreatorTotalSaves, listCreatorSubmissionStatuses, type StudioCatalogHealth, type StudioSubmissionStatus } from '@/lib/domain/studio';
 import { beatReviewSurfacesEnabled } from '@/lib/domain/beats';
 import { listCreatorEvents, type CreatorEvent } from '@/lib/domain/events';
 import { listCreatorUpdates, type CreatorUpdate } from '@/lib/domain/itemCommunity';
@@ -36,6 +36,8 @@ type OverviewState = {
   updates: CreatorUpdate[];
   videos: CreatorVideoPage[];
   metricsError: string;
+  totalPlays: number | null;
+  totalSaves: number | null;
 };
 
 type StudioOverviewEntry = {
@@ -81,6 +83,8 @@ export default function StudioPage() {
     updates: [],
     videos: [],
     metricsError: '',
+    totalPlays: null,
+    totalSaves: null,
   });
 
   useEffect(() => {
@@ -102,6 +106,8 @@ export default function StudioPage() {
         listCreatorSubmissionStatuses(profileId),
         listCreatorUpdates([profileId, activeUserId]),
         listCreatorVideos(200, profileId),
+        getCreatorTotalPlays(),
+        getCreatorTotalSaves(),
       ] as const);
       if (!active) return;
 
@@ -113,8 +119,10 @@ export default function StudioPage() {
         'Could not load submission statuses.',
         'Could not load creator updates.',
         'Could not load creator videos.',
+        'Could not load total plays.',
+        'Could not load total saves.',
       ];
-      setOverview({
+      const nextOverview: OverviewState = {
         products: catalogValue?.items ?? [],
         catalogHealth: catalogValue?.catalogHealth ?? [],
         events: events.status === 'fulfilled' ? events.value.filter(event => event.lifecycle_state !== 'removed') : [],
@@ -124,7 +132,10 @@ export default function StudioPage() {
         metricsError: results.map((result, index) => result.status === 'rejected'
           ? result.reason instanceof Error ? result.reason.message : errorMessages[index]
           : '').filter(Boolean).join(' '),
-      });
+        totalPlays: results[5].status === 'fulfilled' ? results[5].value : null,
+        totalSaves: results[6].status === 'fulfilled' ? results[6].value : null,
+      };
+      setOverview(nextOverview);
       setOverviewLoading(false);
       if (videos.status === 'fulfilled') {
         void enrichCreatorVideoRows(videos.value).then(enriched => {
@@ -279,6 +290,11 @@ export default function StudioPage() {
             Some Studio data could not be loaded: {overview.metricsError}
           </div>
         )}
+
+        {profile && isCreatorProfile(profile) && <div className="dashboard-overview-grid studio-stats-grid" aria-label="Studio totals">
+          <StudioMetric label="Total Plays" value={overview.totalPlays} />
+          <StudioMetric label="Total Saves" value={overview.totalSaves} />
+        </div>}
 
         <div className="studio-catalog-sections">
           {mobile ? <div className="dashboard-list-surface ui44-list-surface ui44-panel ui44-panel-glass ui44-panel-overflow-clip studio-mobile-overview">
@@ -483,6 +499,16 @@ function StudioCreateMenu() {
       </div>
     </div>
   );
+}
+
+function StudioMetric({ label, value }: { label: string; value: number | null }) {
+  const formattedValue = value === null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat().format(value);
+  return <Ui44Panel className="dashboard-metric-card studio-metric-card">
+    <div className="dashboard-overview-card-inner">
+      <div className="os-type-meta studio-metric-label">{label}</div>
+      <div className="os-type-page-title">{formattedValue}</div>
+    </div>
+  </Ui44Panel>;
 }
 
 function StudioProductSection({

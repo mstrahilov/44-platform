@@ -5358,6 +5358,45 @@ export type Database = {
           },
         ]
       }
+      item_save_events: {
+        Row: {
+          id: string
+          item_id: string
+          user_id: string | null
+          library_entry_id: string | null
+          occurred_at: string
+        }
+        Insert: {
+          id?: string
+          item_id: string
+          user_id?: string | null
+          library_entry_id?: string | null
+          occurred_at?: string
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          user_id?: string | null
+          library_entry_id?: string | null
+          occurred_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_save_events_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_save_events_library_entry_id_fkey"
+            columns: ["library_entry_id"]
+            isOneToOne: true
+            referencedRelation: "library_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_rights_attestations: {
         Row: {
           attested_at: string
@@ -10034,6 +10073,7 @@ export type Database = {
         Returns: Json
       }
       get_creator_total_plays: { Args: never; Returns: number }
+      get_creator_total_saves: { Args: never; Returns: number }
       grant_achievement_entitlement: {
         Args: {
           target_achievement_id: string

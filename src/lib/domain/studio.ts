@@ -1,5 +1,6 @@
 import type { Product } from '@/lib/products';
 import type { Database } from '@/lib/database.types';
+import { isMissingFunctionError } from '@/lib/schemaCompat';
 import { supabase } from '@/lib/supabase';
 
 export type StudioCatalogHealth = Database['public']['Functions']['list_managed_catalog_health']['Returns'][number];
@@ -40,6 +41,20 @@ export async function getCreatorCatalogOverview(profileId: string) {
     items,
     catalogHealth: (healthResult.data as StudioCatalogHealth[] | null) ?? [],
   };
+}
+
+export async function getCreatorTotalPlays() {
+  const result = await supabase.rpc('get_creator_total_plays');
+  if (result.error && isMissingFunctionError(result.error)) return null;
+  if (result.error) throw result.error;
+  return Number(result.data ?? 0);
+}
+
+export async function getCreatorTotalSaves() {
+  const result = await supabase.rpc('get_creator_total_saves');
+  if (result.error && isMissingFunctionError(result.error)) return null;
+  if (result.error) throw result.error;
+  return Number(result.data ?? 0);
 }
 
 export async function listCreatorSubmissionStatuses(profileId: string) {
